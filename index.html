@@ -193,6 +193,33 @@
       line-height: 1.2;
     }
 
+    .role-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 0.64rem;
+      font-weight: 900;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .role-pill.host {
+      background: rgba(250, 204, 21, 0.2);
+      border: 1px solid rgba(250, 204, 21, 0.6);
+      color: var(--gold-400);
+    }
+    .role-pill.captain {
+      background: rgba(132, 204, 22, 0.2);
+      border: 1px solid rgba(163, 230, 53, 0.6);
+      color: var(--lime-300);
+    }
+    .role-pill.spectator {
+      background: rgba(249, 115, 22, 0.25);
+      border: 1px solid rgba(251, 146, 60, 0.65);
+      color: var(--coral-100);
+    }
+
     .hero-subtitle {
       font-size: 0.76rem;
       font-weight: 600;
@@ -321,6 +348,11 @@
       align-items: center;
       justify-content: space-between;
       gap: 8px;
+    }
+
+    .lock-banner.spectator {
+      background: linear-gradient(90deg, rgba(234, 88, 12, 0.32), rgba(249, 115, 22, 0.22));
+      border-color: rgba(254, 215, 170, 0.55);
     }
 
     input:disabled, textarea:disabled, button:disabled {
@@ -1483,6 +1515,18 @@
       color: var(--slate-500);
     }
 
+    .footer-admin-link {
+      display: inline-block;
+      margin-top: 6px;
+      font-size: 0.7rem;
+      font-weight: 700;
+      color: var(--slate-400);
+      text-decoration: underline;
+    }
+    .footer-admin-link:hover {
+      color: var(--navy-900);
+    }
+
     /* =====================================================================
        RESPONSIVE BREAKPOINTS
        ===================================================================== */
@@ -1526,7 +1570,8 @@
           <div class="brand-text">
             <div class="brand-title-row">
               <h1 id="hero-tournament-name" class="hero-title">Splendid Pickle KL vs Dinkedin Friendly</h1>
-              <button id="btn-hero-edit-event" type="button" class="pill-btn btn-ghost-gold" title="Edit Tournament Name, Date, Venue & Clubs">
+              <span id="hero-role-badge" class="role-pill host">HOST</span>
+              <button id="btn-hero-edit-event" type="button" class="pill-btn btn-ghost-gold host-only" title="Edit Tournament Name, Date, Venue & Clubs">
                 Edit Event
               </button>
             </div>
@@ -1536,13 +1581,13 @@
 
         <div class="hero-actions">
           <!-- Multi-Phone Firebase Cloud Sync Button & Status Pill -->
-          <button id="btn-cloud-sync" type="button" class="pill-btn btn-sync-offline" title="Configure Multi-Phone Firebase Live Sync">
+          <button id="btn-cloud-sync" type="button" class="pill-btn btn-sync-offline" title="Firebase Live Sync Status">
             <span class="sync-dot"></span>
             <span id="cloud-sync-label">Offline Local</span>
           </button>
 
-          <!-- Host Lock / Unlock Toggle Button -->
-          <button id="btn-hero-lock-toggle" type="button" class="pill-btn btn-lock-unlocked" title="Lock or Unlock Tournament Score Editing with Host PIN">
+          <!-- Host Lock / Unlock Toggle Button (HOST ONLY) -->
+          <button id="btn-hero-lock-toggle" type="button" class="pill-btn btn-lock-unlocked host-only" title="Lock or Unlock Tournament Score Editing with Host PIN">
             <span id="hero-lock-icon">🔓</span>
             <span id="hero-lock-label">Lock Event</span>
           </button>
@@ -1552,8 +1597,8 @@
             <span id="hero-completed-text" class="tabular">0 / 98</span>
           </div>
 
-          <!-- Save to Device History -->
-          <button id="btn-hero-save-history" type="button" class="pill-btn btn-lime" title="Save friendly match to this phone's internal History">
+          <!-- Save to Device History (HOST ONLY) -->
+          <button id="btn-hero-save-history" type="button" class="pill-btn btn-lime host-only" title="Save friendly match to this phone's internal History">
             <span id="hero-save-label">Save to History</span>
           </button>
 
@@ -1636,10 +1681,10 @@
         <span id="hero-status-text">Match Day Ready — Enter scores in Round 1 Mixed Doubles to kick off!</span>
       </div>
 
-      <!-- Read-Only Lock Banner (Shown when Tournament is Locked or opened in ?view=1 Spectator Mode) -->
+      <!-- Read-Only Lock / Spectator Banner -->
       <div id="hero-lock-banner" class="lock-banner hidden">
-        <span id="hero-lock-banner-text">🔒 Tournament Locked — Read-Only Mode (Spectators can view scores & standings)</span>
-        <button id="btn-banner-unlock" type="button" class="pill-btn btn-gold" style="min-height: 30px; padding: 4px 10px; font-size: 0.72rem;">
+        <span id="hero-lock-banner-text">🔒 Tournament Ended &amp; Locked — Read-Only Mode</span>
+        <button id="btn-banner-unlock" type="button" class="pill-btn btn-gold host-only" style="min-height: 30px; padding: 4px 10px; font-size: 0.72rem;">
           Unlock with Host PIN
         </button>
       </div>
@@ -1647,7 +1692,7 @@
   </header>
 
   <!-- =====================================================================
-       STICKY 6-TAB NAVIGATION BAR
+       STICKY NAVIGATION BAR
        ===================================================================== -->
   <nav class="nav-bar">
     <div class="container nav-inner">
@@ -1666,11 +1711,11 @@
         <button data-tab="standings" type="button" role="tab" class="tab-btn">
           <span>Standings</span>
         </button>
-        <button data-tab="history" type="button" role="tab" class="tab-btn">
+        <button data-tab="history" type="button" role="tab" class="tab-btn host-only">
           <span>History</span>
           <span id="tab-badge-history" class="tab-badge tabular">0</span>
         </button>
-        <button data-tab="setup" type="button" role="tab" class="tab-btn">
+        <button data-tab="setup" type="button" role="tab" class="tab-btn host-only">
           <span>Setup &amp; Backup</span>
         </button>
       </div>
@@ -1740,7 +1785,7 @@
           <div>
             <h2 style="font-size: 1.15rem; font-weight: 900; color: var(--navy-900);">Full 7×7 Matchup Matrix</h2>
             <p style="font-size: 0.75rem; color: var(--slate-500); margin-top: 2px;">
-              All <strong>49/49 cells</strong> are active inter-club matches. Tap any cell to enter or edit scores directly.
+              All <strong>49/49 cells</strong> are active inter-club matches. Tap any cell to view or enter scores.
             </p>
           </div>
 
@@ -1849,8 +1894,8 @@
       </div>
     </section>
 
-    <!-- TAB 5: HISTORY (INTERNAL PHONE STORAGE) -->
-    <section id="view-history" class="section-stack hidden">
+    <!-- TAB 5: HISTORY (HOST ONLY) -->
+    <section id="view-history" class="section-stack hidden host-only">
       <div class="card card-pad" style="background: linear-gradient(135deg, var(--navy-900), var(--navy-800)); color: #ffffff; border-color: rgba(245, 183, 0, 0.35);">
         <div style="display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px;">
           <div style="display: flex; flex-direction: column; gap: 6px; max-width: 620px;">
@@ -1896,8 +1941,8 @@
       <div id="history-list-container" class="history-grid"></div>
     </section>
 
-    <!-- TAB 6: SETUP & BACKUP -->
-    <section id="view-setup" class="section-stack hidden">
+    <!-- TAB 6: SETUP & BACKUP (HOST ONLY) -->
+    <section id="view-setup" class="section-stack hidden host-only">
       <!-- Start New Friendly Banner -->
       <div class="card card-pad" style="background: linear-gradient(90deg, var(--navy-900), var(--navy-800)); color: #ffffff; border: 2px solid rgba(245, 183, 0, 0.5); display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 12px;">
         <div style="max-width: 650px;">
@@ -1917,7 +1962,7 @@
           <div>
             <h2 style="font-size: 1.05rem; font-weight: 900; color: var(--navy-900);">Host PIN &amp; Tournament Lock (Read-Only Mode)</h2>
             <p style="font-size: 0.75rem; color: var(--slate-500); margin-top: 2px;">
-              Set a 4-digit Host PIN to lock all score &amp; roster edits once the tournament ends, or share a View-Only link with spectators.
+              Your 4-digit Host PIN protects room settings and lets you lock all Captain phones once the tournament ends.
             </p>
           </div>
           <span id="setup-lock-badge" class="badge badge-lime">UNLOCKED • EDITABLE</span>
@@ -1940,7 +1985,7 @@
                 🔒 Lock Tournament (End Event)
               </button>
               <button id="btn-setup-copy-view-link" type="button" class="pill-btn btn-gold">
-                Copy View-Only Link
+                Copy Spectator Link
               </button>
             </div>
           </div>
@@ -2117,21 +2162,22 @@
   </main>
 
   <!-- =====================================================================
-       FOOTER
+       FOOTER (WITH SUBTLE ADMIN LOGIN FOR CAPTAINS/SPECTATORS)
        ===================================================================== -->
   <footer>
     <p id="footer-title" style="font-weight: 800; color: var(--navy-900);">Splendid Pickle KL vs Dinkedin Friendly • Splendid Pickle KL vs Dinkedin</p>
     <p style="margin-top: 3px; font-size: 0.68rem;">98 Matches (49 Mixed + 49 Men's • Full 7×7 Round Robin) • 50 Wins to Clinch • Multi-Phone Cloud Sync + Offline Ready</p>
+    <button id="btn-footer-admin-login" type="button" class="footer-admin-link hidden">Admin Login</button>
   </footer>
 
   <!-- =====================================================================
-       MODAL 1: CLOUD SYNC (MULTI-PHONE FIREBASE FIRESTORE)
+       MODAL 1: CLOUD SYNC (HOST ONLY — MULTI-PHONE FIREBASE FIRESTORE)
        ===================================================================== -->
   <div id="cloud-sync-modal" class="modal-backdrop hidden">
     <div class="modal-box wide">
       <div class="modal-head">
         <div>
-          <p style="font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold-400);">Multi-Phone Real-Time Sync</p>
+          <p style="font-size: 0.68rem; font-weight: 800; text-transform: uppercase; letter-spacing: 0.05em; color: var(--gold-400);">Host Cloud Control</p>
           <h3 style="font-size: 1rem; font-weight: 900;">Firebase Cloud Sync &amp; Room Invite</h3>
         </div>
         <button id="csm-close-x" type="button" style="color: var(--slate-300); font-size: 1.1rem; padding: 4px 8px;">✕</button>
@@ -2139,13 +2185,13 @@
 
       <div class="modal-body">
         <div id="csm-status-banner" style="padding: 10px 12px; border-radius: 12px; background: var(--slate-100); border: 1px solid var(--slate-200); font-size: 0.78rem; font-weight: 800; color: var(--navy-900);">
-          Status: Offline Local Mode (Paste Firebase Config &amp; Join a Room Code to sync across phones)
+          Status: Offline Local Mode (Paste Firebase Config &amp; Create a Room Code to sync across phones)
         </div>
 
         <!-- Step 1: Firebase Config -->
         <div class="field-box">
           <div style="display: flex; align-items: center; justify-content: space-between; gap: 8px; margin-bottom: 6px;">
-            <label for="csm-config-input" class="field-label" style="margin-bottom: 0;">1. Firebase Config JSON (Saved on Phone)</label>
+            <label for="csm-config-input" class="field-label" style="margin-bottom: 0;">1. Firebase Config JSON (Saved on Host Phone)</label>
             <button id="csm-clear-config" type="button" style="font-size: 0.68rem; font-weight: 800; color: var(--rose-600);">Clear Config</button>
           </div>
           <textarea
@@ -2160,9 +2206,9 @@
           </p>
         </div>
 
-        <!-- Step 2: Room Code -->
+        <!-- Step 2: Room Code & Required Host PIN -->
         <div class="field-box">
-          <label for="csm-room-input" class="field-label">2. Live Friendly Room Code &amp; 4-Digit Host PIN</label>
+          <label for="csm-room-input" class="field-label">2. Live Room Code &amp; Required 4-Digit Host PIN</label>
           <div style="display: flex; flex-wrap: wrap; gap: 8px;">
             <input
               id="csm-room-input"
@@ -2180,30 +2226,30 @@
               class="text-input tabular"
               style="width: 112px; text-align: center; font-weight: 900; letter-spacing: 0.2em;"
               placeholder="PIN (4)"
-              title="4-Digit Host PIN for locking/unlocking the room"
+              title="Required 4-Digit Host PIN to protect this room"
             />
             <button id="csm-generate-room" type="button" class="pill-btn" style="background: var(--slate-200); color: var(--navy-900);">
               Generate Code
             </button>
             <button id="csm-connect-btn" type="button" class="pill-btn btn-lime">
-              Connect &amp; Sync
+              Create / Connect Room
             </button>
           </div>
           <p style="font-size: 0.68rem; color: var(--slate-500); margin-top: 5px;">
-            If the room is new, your current tournament, roster &amp; Host PIN initialize the cloud room. If the room already exists, this phone pulls the live board automatically.
+            A 4-digit Host PIN is required to create or claim a live room. Only your Host device can access settings or lock the tournament.
           </p>
         </div>
 
-        <!-- Step 3: Share Invite Link -->
+        <!-- Step 3: Share Role-Specific Links -->
         <div id="csm-share-box" class="field-box hidden" style="background: rgba(236, 252, 203, 0.55); border-color: var(--lime-500);">
-          <label class="field-label" style="color: var(--navy-900);">3. Share Links &amp; Lock Controls</label>
+          <label class="field-label" style="color: var(--navy-900);">3. Share Captain &amp; Spectator Links</label>
           <div style="display: flex; flex-wrap: wrap; gap: 8px; align-items: center;">
             <input id="csm-invite-url" type="text" readonly class="text-input" style="flex: 1; min-width: 180px; font-size: 0.74rem; background: #ffffff;" />
             <button id="csm-copy-link" type="button" class="pill-btn btn-gold">
               Copy Captain Link
             </button>
             <button id="csm-copy-view-link" type="button" class="pill-btn" style="background: var(--navy-900); color: var(--gold-400);">
-              Copy View-Only Link
+              Copy Spectator Link
             </button>
             <button id="csm-lock-toggle-btn" type="button" class="pill-btn btn-lock-locked">
               🔒 Lock Room
@@ -2213,7 +2259,8 @@
             </button>
           </div>
           <p style="font-size: 0.68rem; color: var(--slate-600); margin-top: 6px;">
-            <strong>Captain Link</strong> allows score entry until locked. <strong>View-Only Link</strong> (<code>?view=1</code>) opens in read-only spectator mode unless the Host PIN is entered.
+            <strong>Captain Link</strong> (<code>?room=...</code>): Score entry only until you lock the event (settings &amp; PIN hidden).<br />
+            <strong>Spectator Link</strong> (<code>?room=...&amp;view=1</code>): Strictly read-only live scoreboard.
           </p>
         </div>
       </div>
@@ -2225,7 +2272,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 2: EDIT TOURNAMENT & CLUBS
+       MODAL 2: EDIT TOURNAMENT & CLUBS (HOST ONLY)
        ===================================================================== -->
   <div id="edit-event-modal" class="modal-backdrop hidden">
     <div class="modal-box">
@@ -2289,7 +2336,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 3: START NEW FRIENDLY WORKFLOW
+       MODAL 3: START NEW FRIENDLY WORKFLOW (HOST ONLY)
        ===================================================================== -->
   <div id="new-friendly-modal" class="modal-backdrop hidden">
     <div class="modal-box">
@@ -2401,7 +2448,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 5: HISTORY REPORT VIEWER
+       MODAL 5: HISTORY REPORT VIEWER (HOST ONLY)
        ===================================================================== -->
   <div id="history-report-modal" class="modal-backdrop hidden">
     <div class="modal-box wide">
@@ -2443,7 +2490,7 @@
   </div>
 
   <!-- =====================================================================
-       MODAL 7: HOST PIN VERIFICATION / SETUP MODAL
+       MODAL 7: HOST PIN VERIFICATION / ADMIN ELEVATION MODAL
        ===================================================================== -->
   <div id="pin-modal" class="modal-backdrop hidden">
     <div class="modal-box" style="max-width: 400px;">
@@ -2471,7 +2518,7 @@
           />
         </div>
         <p id="pm-error" class="hidden" style="font-size: 0.74rem; font-weight: 800; color: var(--rose-600);">
-          Incorrect Host PIN. Please try again.
+          Invalid Host PIN
         </p>
       </div>
       <div class="modal-foot">
@@ -2494,12 +2541,28 @@
       'use strict';
 
       // ---------------------------------------------------------------------
+      // OPTIONAL: PASTE YOUR FIREBASE CONFIG OBJECT HERE SO SHARED LINKS
+      // CONNECT AUTOMATICALLY WITHOUT MANUAL CONFIG ENTRY ON OTHER PHONES.
+      // Example:
+      // const DEFAULT_FIREBASE_CONFIG = {
+      //   apiKey: "AIzaSy...",
+      //   authDomain: "your-project.firebaseapp.com",
+      //   projectId: "your-project",
+      //   storageBucket: "your-project.firebasestorage.app",
+      //   messagingSenderId: "1234567890",
+      //   appId: "1:1234567890:web:abcdef123456"
+      // };
+      // ---------------------------------------------------------------------
+      const DEFAULT_FIREBASE_CONFIG = null;
+
+      // ---------------------------------------------------------------------
       // 1. CONSTANTS & FULL 7x7 ROUND-ROBIN SCHEDULE (98 MATCHES)
       // ---------------------------------------------------------------------
       const ACTIVE_STORAGE_KEY = 'spkl_friendly_active_v3';
       const HISTORY_STORAGE_KEY = 'spkl_friendly_history_v1';
       const FIREBASE_CFG_KEY = 'spkl_firebase_config';
       const HOST_PIN_STORAGE_KEY = 'spkl_host_pin_v1';
+      const HOST_ROOMS_STORAGE_KEY = 'spkl_host_rooms';
 
       const PAIRS_PER_CAT = 7;
       const SETS_PER_CAT = 7;
@@ -2553,14 +2616,6 @@
         };
       }
 
-      /**
-       * Generates all 98 inter-club round-robin matches:
-       * Round 1: Mixed Doubles (49 matches across 7 Sets × 7 Courts)
-       * Round 2: Men's Doubles (49 matches across 7 Sets × 7 Courts)
-       * Cyclic shift rotation:
-       *   Home Pair = (c + 1)
-       *   Away Pair = ((c + s) % 7) + 1
-       */
       function generateSchedule() {
         const list = [];
         let globalNum = 1;
@@ -2598,24 +2653,25 @@
       );
 
       // ---------------------------------------------------------------------
-      // 2. APPLICATION STATE & STORAGE NORMALIZATION
+      // 2. APPLICATION STATE & ROLE-BASED ACCESS CONTROL (HOST / CAPTAIN / SPECTATOR)
       // ---------------------------------------------------------------------
       let activeTournament = createDefaultTournament();
       let historyArchive = [];
       let isStoragePersisted = false;
 
-      // Firebase Multi-Phone Sync Runtime State
       const cloud = {
-        config: null,
+        config: DEFAULT_FIREBASE_CONFIG,
         app: null,
         db: null,
         roomCode: '',
         status: 'offline', // 'offline' | 'connecting' | 'live'
         unsubscribe: null,
         applyingRemote: false,
+        remoteHostPin: '',
       };
 
       const ui = {
+        deviceRole: 'host', // 'host' | 'captain' | 'spectator'
         activeTab: 'mixed',
         filters: {
           mixed: { set: 'all', status: 'all', search: '' },
@@ -2626,9 +2682,60 @@
         historySearch: '',
         activeQuickMatchId: null,
         activeReportHistoryId: null,
-        spectatorLinkLocked: false, // True when opened via ?view=1 until Host PIN entered
-        pinModalMode: 'unlock', // 'unlock' | 'set_and_lock' | 'lock_verify'
+        pinModalMode: 'unlock', // 'unlock' | 'set_and_lock' | 'lock_verify' | 'admin_elevate'
       };
+
+      function getOwnedHostRooms() {
+        try {
+          const raw = localStorage.getItem(HOST_ROOMS_STORAGE_KEY);
+          const parsed = raw ? JSON.parse(raw) : [];
+          return Array.isArray(parsed) ? parsed.map((r) => String(r).toUpperCase()) : [];
+        } catch (_) {
+          return [];
+        }
+      }
+
+      function registerOwnedHostRoom(roomCode) {
+        const clean = String(roomCode || '').trim().toUpperCase();
+        if (!clean) return;
+        try {
+          const rooms = getOwnedHostRooms();
+          if (!rooms.includes(clean)) {
+            rooms.push(clean);
+            localStorage.setItem(HOST_ROOMS_STORAGE_KEY, JSON.stringify(rooms));
+          }
+        } catch (_) {}
+      }
+
+      function isRoomOwnedByThisDevice(roomCode) {
+        const clean = String(roomCode || '').trim().toUpperCase();
+        if (!clean) return false;
+        return getOwnedHostRooms().includes(clean);
+      }
+
+      function detectInitialDeviceRole() {
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const urlRoom = (params.get('room') || '').trim().toUpperCase();
+          const isViewOnly = params.get('view') === '1';
+
+          if (isViewOnly) {
+            ui.deviceRole = 'spectator';
+            return;
+          }
+          if (urlRoom) {
+            ui.deviceRole = isRoomOwnedByThisDevice(urlRoom) ? 'host' : 'captain';
+            return;
+          }
+          ui.deviceRole = 'host';
+        } catch (_) {
+          ui.deviceRole = 'host';
+        }
+      }
+
+      function isHostRole() {
+        return ui.deviceRole === 'host';
+      }
 
       function getSavedHostPin() {
         try {
@@ -2647,21 +2754,61 @@
         activeTournament.hostPin = clean;
       }
 
-      function isReadOnlyMode() {
-        return Boolean(activeTournament.locked || ui.spectatorLinkLocked);
+      function isScoreReadOnlyMode() {
+        if (ui.deviceRole === 'spectator') return true;
+        return Boolean(activeTournament.locked);
       }
 
-      function guardEditableAction(notify = true) {
-        if (!isReadOnlyMode()) return true;
+      function guardScoreEditableAction(notify = true) {
+        if (!isScoreReadOnlyMode()) return true;
         if (notify) {
-          showToast(
-            activeTournament.locked
-              ? 'Tournament is Locked (Read-Only). Unlock with Host PIN to edit.'
-              : 'View-Only Spectator Link — tap "Unlock with Host PIN" to edit.',
-            'warn'
-          );
+          if (ui.deviceRole === 'spectator') {
+            showToast('Spectator Mode: View-only live scoreboard.', 'warn');
+          } else {
+            showToast('Tournament is Locked (Read-Only) by the Host.', 'warn');
+          }
         }
         return false;
+      }
+
+      function guardHostOnlyAction(notify = true) {
+        if (isHostRole()) return true;
+        if (notify) {
+          showToast('Host permission required for this setting.', 'warn');
+        }
+        return false;
+      }
+
+      function applyRoleVisibilityUI() {
+        const isHost = isHostRole();
+
+        // Toggle all .host-only elements (Edit Event, Lock Event, Save to History, History tab, Setup & Backup tab)
+        document.querySelectorAll('.host-only').forEach((el) => {
+          el.classList.toggle('hidden', !isHost);
+        });
+
+        // Role badge in Hero
+        const roleBadge = document.getElementById('hero-role-badge');
+        if (roleBadge) {
+          roleBadge.className = `role-pill ${ui.deviceRole}`;
+          roleBadge.textContent =
+            ui.deviceRole === 'host'
+              ? 'HOST'
+              : ui.deviceRole === 'captain'
+              ? 'CAPTAIN'
+              : 'SPECTATOR';
+        }
+
+        // Subtle Admin Login link in footer for Captain & Spectator devices
+        const adminLink = document.getElementById('btn-footer-admin-login');
+        if (adminLink) {
+          adminLink.classList.toggle('hidden', isHost);
+        }
+
+        // If a non-host was somehow on a host-only tab, redirect to Mixed
+        if (!isHost && (ui.activeTab === 'history' || ui.activeTab === 'setup')) {
+          switchTab('mixed');
+        }
       }
 
       function deepClone(obj) {
@@ -2784,7 +2931,7 @@
           localStorage.setItem(ACTIVE_STORAGE_KEY, JSON.stringify(activeTournament));
         } catch (err) {
           console.warn('Could not save active tournament:', err);
-          showToast('Device storage is full — export JSON backup!', 'warn');
+          if (isHostRole()) showToast('Device storage is full — export JSON backup!', 'warn');
         }
       }
 
@@ -2793,7 +2940,7 @@
           localStorage.setItem(HISTORY_STORAGE_KEY, JSON.stringify(historyArchive));
         } catch (err) {
           console.warn('Could not save history archive:', err);
-          showToast('Device storage quota reached — export JSON backup.', 'warn');
+          if (isHostRole()) showToast('Device storage quota reached — export JSON backup.', 'warn');
         }
       }
 
@@ -2826,14 +2973,18 @@
           const rawFb = localStorage.getItem(FIREBASE_CFG_KEY);
           if (rawFb) {
             cloud.config = JSON.parse(rawFb);
+          } else if (DEFAULT_FIREBASE_CONFIG) {
+            cloud.config = DEFAULT_FIREBASE_CONFIG;
           }
         } catch (err) {
           console.warn('Failed to parse saved Firebase config:', err);
         }
 
-        const localPin = getSavedHostPin();
-        if (localPin && !activeTournament.hostPin) {
-          activeTournament.hostPin = localPin;
+        if (isHostRole()) {
+          const localPin = getSavedHostPin();
+          if (localPin && !activeTournament.hostPin) {
+            activeTournament.hostPin = localPin;
+          }
         }
       }
 
@@ -3100,7 +3251,7 @@
       }
 
       // ---------------------------------------------------------------------
-      // 4. FIREBASE FIRESTORE MULTI-PHONE SYNC ENGINE (GRANULAR UPDATES)
+      // 4. FIREBASE FIRESTORE MULTI-PHONE SYNC ENGINE (ROLE-GATED)
       // ---------------------------------------------------------------------
       function parseFirebaseConfigInput(rawText) {
         const trimmed = String(rawText || '').trim();
@@ -3154,9 +3305,9 @@
           if (banner) {
             banner.style.background = 'var(--lime-100)';
             banner.style.borderColor = 'var(--lime-500)';
-            banner.textContent = `Connected Live to Room "${cloud.roomCode}" — Scores & player names sync across all phones automatically.`;
+            banner.textContent = `Connected Live as HOST to Room "${cloud.roomCode}" — Share Captain or Spectator links below.`;
           }
-          if (shareBox && urlInput) {
+          if (shareBox && urlInput && isHostRole()) {
             shareBox.classList.remove('hidden');
             const inviteUrl = new URL(window.location.href);
             inviteUrl.searchParams.set('room', cloud.roomCode);
@@ -3178,8 +3329,8 @@
             banner.style.background = 'var(--slate-100)';
             banner.style.borderColor = 'var(--slate-200)';
             banner.textContent = cloud.config
-              ? 'Firebase configured — enter or generate a Room Code to go live across multiple phones.'
-              : 'Status: Offline Local Mode (Paste Firebase Config & Join a Room Code to sync across phones)';
+              ? 'Firebase configured — enter or generate a Room Code + 4-digit Host PIN to go live.'
+              : 'Status: Offline Local Mode (Paste Firebase Config & Create a Room Code to sync across phones)';
           }
           if (shareBox) shareBox.classList.add('hidden');
         }
@@ -3218,7 +3369,7 @@
             awayClub: t.awayClub,
             targetScore: t.targetScore,
             locked: Boolean(t.locked),
-            hostPin: String(t.hostPin || ''),
+            hostPin: String(t.hostPin || getSavedHostPin() || ''),
           },
           matches: matchesMap,
           roster: rosterMap,
@@ -3256,7 +3407,11 @@
               activeTournament.locked = m.locked;
             }
             if (typeof m.hostPin === 'string') {
-              activeTournament.hostPin = m.hostPin.replace(/[^\d]/g, '').slice(0, 4);
+              const cleanPin = m.hostPin.replace(/[^\d]/g, '').slice(0, 4);
+              cloud.remoteHostPin = cleanPin;
+              if (isHostRole()) {
+                activeTournament.hostPin = cleanPin;
+              }
             }
           }
 
@@ -3293,7 +3448,9 @@
             activeTournament.scores = nextScores;
           }
 
-          saveActiveTournament();
+          if (isHostRole()) {
+            saveActiveTournament();
+          }
           renderScoreboard();
 
           // Surgical update on active view so typing on this phone never loses keyboard focus!
@@ -3322,7 +3479,7 @@
             renderMatrixView();
           } else if (ui.activeTab === 'standings') {
             renderStandingsView();
-          } else if (ui.activeTab === 'setup' && !isTypingInInput) {
+          } else if (ui.activeTab === 'setup' && isHostRole() && !isTypingInInput) {
             renderSetupView();
           }
           syncLockStateUI();
@@ -3331,7 +3488,7 @@
         }
       }
 
-      async function joinCloudRoom(roomCodeInput) {
+      async function joinCloudRoom(roomCodeInput, { pinForNewRoom = '' } = {}) {
         const cleanRoom = String(roomCodeInput || '')
           .trim()
           .toUpperCase()
@@ -3354,22 +3511,69 @@
         updateCloudStatusUI();
 
         try {
-          const url = new URL(window.location.href);
-          url.searchParams.set('room', cleanRoom);
-          window.history.replaceState({}, '', url.toString());
-        } catch (_) {}
-
-        try {
           const docRef = cloud.db.collection('friendly_rooms').doc(cleanRoom);
           const snap = await docRef.get();
 
           if (!snap.exists) {
+            // Only a HOST device can initialize/create a brand-new room, and a 4-digit PIN is required
+            if (!isHostRole()) {
+              cloud.status = 'offline';
+              cloud.roomCode = '';
+              updateCloudStatusUI();
+              showToast(`Room "${cleanRoom}" does not exist. Only the Host can create rooms.`, 'warn');
+              return;
+            }
+            const pinToSet = (pinForNewRoom || activeTournament.hostPin || getSavedHostPin() || '').replace(/[^\d]/g, '').slice(0, 4);
+            if (pinToSet.length !== 4) {
+              cloud.status = 'offline';
+              cloud.roomCode = '';
+              updateCloudStatusUI();
+              showToast('Enter a 4-digit Host PIN before creating a live room.', 'warn');
+              return;
+            }
+            setSavedHostPin(pinToSet);
+            registerOwnedHostRoom(cleanRoom);
             await docRef.set(buildCloudPayloadFromTournament(activeTournament));
-            showToast(`Created live room "${cleanRoom}"!`, 'success');
+            showToast(`Created live room "${cleanRoom}" as Host!`, 'success');
           } else {
-            applyCloudSnapshotToLocal(snap.data());
-            showToast(`Joined live room "${cleanRoom}"!`, 'success');
+            const remoteData = snap.data() || {};
+            const remotePin = remoteData.meta && remoteData.meta.hostPin ? String(remoteData.meta.hostPin) : '';
+
+            // If this device is a Host (either base URL or owned room) and the room has a PIN, verify ownership
+            if (isHostRole() && !isRoomOwnedByThisDevice(cleanRoom)) {
+              const enteredPin = (pinForNewRoom || getSavedHostPin() || '').replace(/[^\d]/g, '').slice(0, 4);
+              if (remotePin && enteredPin === remotePin) {
+                registerOwnedHostRoom(cleanRoom);
+                setSavedHostPin(enteredPin);
+                showToast(`Verified Host PIN & connected to "${cleanRoom}"!`, 'success');
+              } else {
+                // Demote to Captain if joining an existing room without matching Host PIN
+                ui.deviceRole = 'captain';
+                applyRoleVisibilityUI();
+                showToast(`Joined "${cleanRoom}" in Captain Mode (Score entry only).`, 'info');
+              }
+            } else {
+              showToast(
+                ui.deviceRole === 'spectator'
+                  ? `Connected to "${cleanRoom}" (Spectator View-Only)`
+                  : ui.deviceRole === 'captain'
+                  ? `Connected to "${cleanRoom}" as Captain`
+                  : `Reconnected as Host to "${cleanRoom}"!`,
+                'success'
+              );
+            }
+
+            applyCloudSnapshotToLocal(remoteData);
           }
+
+          // Update URL query string cleanly while preserving role
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.set('room', cleanRoom);
+            if (ui.deviceRole === 'spectator') url.searchParams.set('view', '1');
+            else url.searchParams.delete('view');
+            window.history.replaceState({}, '', url.toString());
+          } catch (_) {}
 
           cloud.status = 'live';
           updateCloudStatusUI();
@@ -3405,6 +3609,7 @@
         try {
           const url = new URL(window.location.href);
           url.searchParams.delete('room');
+          url.searchParams.delete('view');
           window.history.replaceState({}, '', url.toString());
         } catch (_) {}
         updateCloudStatusUI();
@@ -3414,6 +3619,7 @@
       // Conflict-free granular Firestore writes
       function pushCloudMatchScore(matchId, scoreObj) {
         if (cloud.applyingRemote || cloud.status !== 'live' || !cloud.db || !cloud.roomCode) return;
+        if (ui.deviceRole === 'spectator') return;
         const docRef = cloud.db.collection('friendly_rooms').doc(cloud.roomCode);
         const payload =
           scoreObj && (scoreObj.home !== '' || scoreObj.away !== '')
@@ -3429,6 +3635,7 @@
       }
 
       function pushCloudPairRoster(side, category, idx) {
+        if (!isHostRole()) return;
         if (cloud.applyingRemote || cloud.status !== 'live' || !cloud.db || !cloud.roomCode) return;
         const rKey = getPairRosterKey(activeTournament, side, category, idx);
         const pairData = getPairPlayers(activeTournament, side, category, idx);
@@ -3442,6 +3649,7 @@
       }
 
       function pushCloudMeta() {
+        if (!isHostRole()) return;
         if (cloud.applyingRemote || cloud.status !== 'live' || !cloud.db || !cloud.roomCode) return;
         const t = activeTournament;
         const docRef = cloud.db.collection('friendly_rooms').doc(cloud.roomCode);
@@ -3456,7 +3664,7 @@
               awayClub: t.awayClub,
               targetScore: t.targetScore,
               locked: Boolean(t.locked),
-              hostPin: String(t.hostPin || ''),
+              hostPin: String(t.hostPin || getSavedHostPin() || ''),
             },
             updatedAt: Date.now(),
           })
@@ -3464,6 +3672,7 @@
       }
 
       function pushFullCloudState() {
+        if (!isHostRole()) return;
         if (cloud.applyingRemote || cloud.status !== 'live' || !cloud.db || !cloud.roomCode) return;
         const docRef = cloud.db.collection('friendly_rooms').doc(cloud.roomCode);
         docRef
@@ -3472,19 +3681,20 @@
       }
 
       function syncLockStateUI() {
-        const readOnly = isReadOnlyMode();
+        const readOnly = isScoreReadOnlyMode();
         const isLocked = Boolean(activeTournament.locked);
+        const isHost = isHostRole();
 
-        // Hero Lock Button
+        // Hero Lock Button (Host Only)
         const heroBtn = document.getElementById('btn-hero-lock-toggle');
         const heroIcon = document.getElementById('hero-lock-icon');
         const heroLbl = document.getElementById('hero-lock-label');
-        if (heroBtn && heroIcon && heroLbl) {
+        if (heroBtn && heroIcon && heroLbl && isHost) {
           heroBtn.classList.remove('btn-lock-unlocked', 'btn-lock-locked');
-          if (readOnly) {
+          if (isLocked) {
             heroBtn.classList.add('btn-lock-locked');
             heroIcon.textContent = '🔒';
-            heroLbl.textContent = isLocked ? 'Locked (Unlock)' : 'View-Only';
+            heroLbl.textContent = 'Locked (Unlock)';
           } else {
             heroBtn.classList.add('btn-lock-unlocked');
             heroIcon.textContent = '🔓';
@@ -3492,21 +3702,22 @@
           }
         }
 
-        // Hero Read-Only Banner
+        // Hero Read-Only / Spectator Banner
         const lockBanner = document.getElementById('hero-lock-banner');
         const lockBannerText = document.getElementById('hero-lock-banner-text');
         if (lockBanner && lockBannerText) {
           lockBanner.classList.toggle('hidden', !readOnly);
+          lockBanner.classList.toggle('spectator', ui.deviceRole === 'spectator' && !isLocked);
           if (isLocked) {
             lockBannerText.textContent = '🔒 Tournament Ended & Locked — Read-Only Mode across all connected phones.';
-          } else if (ui.spectatorLinkLocked) {
-            lockBannerText.textContent = '👁️ Spectator View-Only Link — Score & roster editing is disabled.';
+          } else if (ui.deviceRole === 'spectator') {
+            lockBannerText.textContent = '👁️ Spectator Mode — Live view-only scoreboard (Score & settings editing disabled).';
           }
         }
 
-        // Edit Event button in Hero
+        // Edit Event button in Hero (Host Only)
         const editEventBtn = document.getElementById('btn-hero-edit-event');
-        if (editEventBtn) editEventBtn.disabled = readOnly;
+        if (editEventBtn) editEventBtn.disabled = !isHost || isLocked;
 
         // Cloud Sync Modal Lock Toggle Button
         const csmLockBtn = document.getElementById('csm-lock-toggle-btn');
@@ -3519,8 +3730,8 @@
         const setupBadge = document.getElementById('setup-lock-badge');
         const setupLockBtn = document.getElementById('btn-setup-lock-toggle');
         if (setupBadge && setupLockBtn) {
-          if (readOnly) {
-            setupBadge.textContent = isLocked ? 'LOCKED • READ-ONLY' : 'VIEW-ONLY LINK';
+          if (isLocked) {
+            setupBadge.textContent = 'LOCKED • READ-ONLY';
             setupBadge.style.background = 'var(--rose-100)';
             setupBadge.style.color = 'var(--rose-700)';
             setupLockBtn.textContent = '🔓 Unlock with Host PIN';
@@ -3542,7 +3753,7 @@
           btn.disabled = readOnly;
         });
 
-        // Disable/enable Setup form inputs & destructive buttons when read-only
+        // Disable/enable Setup form inputs & destructive buttons when locked
         [
           'setup-tournament-name',
           'setup-event-date',
@@ -3556,22 +3767,20 @@
           'btn-clear-scores',
         ].forEach((id) => {
           const el = document.getElementById(id);
-          if (el) el.disabled = readOnly;
+          if (el) el.disabled = !isHost || isLocked;
         });
 
         document.querySelectorAll('.target-btn').forEach((btn) => {
-          btn.disabled = readOnly;
+          btn.disabled = !isHost || isLocked;
         });
         document.querySelectorAll('.pair-editor-row input').forEach((inp) => {
-          inp.disabled = readOnly;
+          inp.disabled = !isHost || isLocked;
         });
       }
 
       function applyTournamentLockState(locked) {
+        if (!guardHostOnlyAction(true)) return;
         activeTournament.locked = Boolean(locked);
-        if (!locked) {
-          ui.spectatorLinkLocked = false;
-        }
         saveActiveTournament();
         pushCloudMeta();
         syncLockStateUI();
@@ -3579,8 +3788,8 @@
         else if (ui.activeTab === 'setup') renderSetupView();
         showToast(
           locked
-            ? '🔒 Tournament Locked! All phones are now in Read-Only mode.'
-            : '🔓 Tournament Unlocked! Score & roster editing enabled.',
+            ? '🔒 Tournament Locked! All Captain & Spectator phones are now Read-Only.'
+            : '🔓 Tournament Unlocked! Captains can enter scores again.',
           locked ? 'info' : 'success'
         );
       }
@@ -3604,10 +3813,14 @@
           eyebrow.textContent = 'End Tournament';
           title.textContent = 'Confirm Host PIN to Lock Event';
           desc.textContent = 'Enter your 4-digit Host PIN to lock score editing across all connected phones.';
+        } else if (mode === 'admin_elevate') {
+          eyebrow.textContent = 'Admin Login';
+          title.textContent = 'Enter Room Host PIN';
+          desc.textContent = 'Enter the 4-digit Host PIN set by the tournament organizer to unlock Host controls on this device.';
         } else {
-          eyebrow.textContent = 'Read-Only Active';
+          eyebrow.textContent = 'Tournament Locked';
           title.textContent = 'Enter 4-Digit Host PIN to Unlock';
-          desc.textContent = 'Enter the Host PIN to unlock score & roster editing on this device.';
+          desc.textContent = 'Enter the Host PIN to unlock score & roster editing.';
         }
 
         document.getElementById('pin-modal').classList.remove('hidden');
@@ -3628,7 +3841,32 @@
           return;
         }
 
-        const expectedPin = activeTournament.hostPin || getSavedHostPin();
+        const expectedPin = cloud.remoteHostPin || activeTournament.hostPin || getSavedHostPin();
+
+        if (ui.pinModalMode === 'admin_elevate') {
+          if (!expectedPin || entered !== expectedPin) {
+            err.textContent = 'Invalid Host PIN';
+            err.classList.remove('hidden');
+            return;
+          }
+          ui.deviceRole = 'host';
+          setSavedHostPin(entered);
+          if (cloud.roomCode) {
+            registerOwnedHostRoom(cloud.roomCode);
+          }
+          try {
+            const url = new URL(window.location.href);
+            url.searchParams.delete('view');
+            window.history.replaceState({}, '', url.toString());
+          } catch (_) {}
+          closePinModal();
+          applyRoleVisibilityUI();
+          updateCloudStatusUI();
+          syncLockStateUI();
+          if (ui.activeTab === 'mixed' || ui.activeTab === 'mens') renderMatchesView(ui.activeTab);
+          showToast('Admin Login verified — Host controls unlocked!', 'success');
+          return;
+        }
 
         if (ui.pinModalMode === 'set_and_lock') {
           setSavedHostPin(entered);
@@ -3638,7 +3876,7 @@
         }
 
         if (expectedPin && entered !== expectedPin) {
-          err.textContent = 'Incorrect Host PIN. Please try again.';
+          err.textContent = 'Invalid Host PIN';
           err.classList.remove('hidden');
           return;
         }
@@ -3654,7 +3892,8 @@
       }
 
       function handleLockButtonClick() {
-        if (isReadOnlyMode()) {
+        if (!guardHostOnlyAction(true)) return;
+        if (activeTournament.locked) {
           openPinModal('unlock');
           return;
         }
@@ -3674,7 +3913,7 @@
       }
 
       // ---------------------------------------------------------------------
-      // 5. HISTORY ARCHIVE MANAGEMENT
+      // 5. HISTORY ARCHIVE MANAGEMENT (HOST ONLY)
       // ---------------------------------------------------------------------
       function getTournamentSignature(t) {
         return JSON.stringify({
@@ -3707,6 +3946,7 @@
       }
 
       function archiveTournamentToHistory(tournamentObj, { asSeparateSnapshot = false, silent = false } = {}) {
+        if (!guardHostOnlyAction(true)) return;
         const snapshot = deepClone(tournamentObj);
         const nowIso = new Date().toISOString();
         if (asSeparateSnapshot) snapshot.id = generateId();
@@ -3910,13 +4150,13 @@
         const saveBtn = document.getElementById('btn-hero-save-history');
         const saveLabel = document.getElementById('hero-save-label');
         if (sync.isArchived && sync.isSynced) {
-          saveBtn.className = 'pill-btn btn-saved-outline';
+          saveBtn.className = 'pill-btn btn-saved-outline host-only';
           saveLabel.textContent = 'Saved ✓';
         } else if (sync.isArchived) {
-          saveBtn.className = 'pill-btn btn-lime';
+          saveBtn.className = 'pill-btn btn-lime host-only';
           saveLabel.textContent = 'Update History';
         } else {
-          saveBtn.className = 'pill-btn btn-lime';
+          saveBtn.className = 'pill-btn btn-lime host-only';
           saveLabel.textContent = 'Save to History';
         }
 
@@ -4070,7 +4310,7 @@
         const homeInput = cardEl.querySelector('.input-home');
         const awayInput = cardEl.querySelector('.input-away');
 
-        clearBtn.classList.toggle('hidden', !ev.hasAnyInput);
+        clearBtn.classList.toggle('hidden', !ev.hasAnyInput || isScoreReadOnlyMode());
         tieAlert.classList.toggle('hidden', ev.status !== 'tie');
 
         cardEl.className = 'match-card';
@@ -4110,7 +4350,7 @@
       }
 
       function handleLiveScoreChange(matchId, side, cleanedValue, cardEl) {
-        if (!guardEditableAction(true)) return;
+        if (!guardScoreEditableAction(true)) return;
         if (!activeTournament.scores[matchId]) {
           activeTournament.scores[matchId] = { home: '', away: '' };
         }
@@ -4120,7 +4360,9 @@
           delete activeTournament.scores[matchId];
         }
 
-        saveActiveTournament();
+        if (isHostRole()) {
+          saveActiveTournament();
+        }
         pushCloudMatchScore(matchId, activeTournament.scores[matchId] || null);
         applyMatchCardVisuals(cardEl, matchId);
 
@@ -4337,9 +4579,9 @@
             });
 
             clearBtn.addEventListener('click', () => {
-              if (!guardEditableAction(true)) return;
+              if (!guardScoreEditableAction(true)) return;
               delete activeTournament.scores[m.id];
-              saveActiveTournament();
+              if (isHostRole()) saveActiveTournament();
               pushCloudMatchScore(m.id, null);
               homeInput.value = '';
               awayInput.value = '';
@@ -4482,13 +4724,13 @@
         aInput.value = rec.away;
         syncQuickModalTieWarning();
 
-        const readOnly = isReadOnlyMode();
+        const readOnly = isScoreReadOnlyMode();
         hInput.disabled = readOnly;
         aInput.disabled = readOnly;
         document.getElementById('qsm-save').disabled = readOnly;
         document.getElementById('qsm-clear').disabled = readOnly;
         document.getElementById('qsm-title').textContent = readOnly
-          ? `View Score (${m.id}) — Locked`
+          ? `View Score (${m.id}) — Read-Only`
           : `Edit Score (${m.id})`;
 
         document.getElementById('quick-score-modal').classList.remove('hidden');
@@ -4506,7 +4748,7 @@
       }
 
       function saveQuickScoreModal() {
-        if (!guardEditableAction(true)) return;
+        if (!guardScoreEditableAction(true)) return;
         const matchId = ui.activeQuickMatchId;
         if (!matchId) return;
 
@@ -4519,7 +4761,7 @@
           activeTournament.scores[matchId] = { home: hClean, away: aClean };
         }
 
-        saveActiveTournament();
+        if (isHostRole()) saveActiveTournament();
         pushCloudMatchScore(matchId, activeTournament.scores[matchId] || null);
         closeQuickScoreModal();
         renderScoreboard();
@@ -4665,9 +4907,10 @@
       }
 
       // ---------------------------------------------------------------------
-      // 12. TAB 5: HISTORY ARCHIVE VIEW
+      // 12. TAB 5: HISTORY ARCHIVE VIEW (HOST ONLY)
       // ---------------------------------------------------------------------
       function renderHistoryView() {
+        if (!isHostRole()) return;
         updateStorageStatusLabel();
         const count = historyArchive.length;
         document.getElementById('history-count-pill').textContent = `${count} Archived ${count === 1 ? 'Friendly' : 'Friendlies'}`;
@@ -4897,6 +5140,7 @@
       }
 
       function loadHistoryEntryIntoWorkspace(historyId) {
+        if (!guardHostOnlyAction(true)) return;
         const entry = findArchivedEntryById(historyId);
         if (!entry) return;
         activeTournament = sanitizeTournament(deepClone(entry));
@@ -4908,6 +5152,7 @@
       }
 
       function requestLoadHistoryEntry(historyId) {
+        if (!guardHostOnlyAction(true)) return;
         const entry = findArchivedEntryById(historyId);
         if (!entry) return;
 
@@ -4944,6 +5189,7 @@
       }
 
       function requestDeleteHistoryEntry(historyId) {
+        if (!guardHostOnlyAction(true)) return;
         const entry = findArchivedEntryById(historyId);
         if (!entry) return;
         openConfirmModal({
@@ -4967,9 +5213,10 @@
       }
 
       // ---------------------------------------------------------------------
-      // 13. TAB 6: SETUP & BACKUP VIEW (WITH PLAYER 1 & PLAYER 2 INPUTS)
+      // 13. TAB 6: SETUP & BACKUP VIEW (HOST ONLY)
       // ---------------------------------------------------------------------
       function renderSetupView() {
+        if (!isHostRole()) return;
         const t = activeTournament;
 
         document.querySelectorAll('.target-btn').forEach((btn) => {
@@ -5025,14 +5272,14 @@
             p2Input.setAttribute('aria-label', `${g.side} ${g.prefix}${i + 1} Player 2`);
 
             p1Input.addEventListener('input', (e) => {
-              if (!guardEditableAction(true)) return;
+              if (!guardHostOnlyAction(true) || activeTournament.locked) return;
               activeTournament.teams[g.side][g.cat][i].player1 = e.target.value;
               saveActiveTournament();
               pushCloudPairRoster(g.side, g.cat, i);
             });
 
             p2Input.addEventListener('input', (e) => {
-              if (!guardEditableAction(true)) return;
+              if (!guardHostOnlyAction(true) || activeTournament.locked) return;
               activeTournament.teams[g.side][g.cat][i].player2 = e.target.value;
               saveActiveTournament();
               pushCloudPairRoster(g.side, g.cat, i);
@@ -5055,10 +5302,14 @@
       }
 
       // ---------------------------------------------------------------------
-      // 14. EDIT EVENT & START NEW FRIENDLY MODALS
+      // 14. EDIT EVENT & START NEW FRIENDLY MODALS (HOST ONLY)
       // ---------------------------------------------------------------------
       function openEditEventModal() {
-        if (!guardEditableAction(true)) return;
+        if (!guardHostOnlyAction(true)) return;
+        if (activeTournament.locked) {
+          showToast('Tournament is Locked. Unlock with Host PIN to edit event info.', 'warn');
+          return;
+        }
         const t = activeTournament;
         document.getElementById('eem-tournament-name').value = t.tournamentName;
         document.getElementById('eem-date').value = t.date;
@@ -5075,7 +5326,7 @@
       }
 
       function saveEditEventModal() {
-        if (!guardEditableAction(true)) return;
+        if (!guardHostOnlyAction(true) || activeTournament.locked) return;
         const nameVal = document.getElementById('eem-tournament-name').value.trim();
         const dateVal = document.getElementById('eem-date').value;
         const venueVal = document.getElementById('eem-venue').value.trim();
@@ -5101,6 +5352,7 @@
       }
 
       function openNewFriendlyModal() {
+        if (!guardHostOnlyAction(true)) return;
         const s = computeStats(activeTournament);
         const hasScores = Object.keys(activeTournament.scores || {}).length > 0;
         const archiveChk = document.getElementById('nfm-archive-current');
@@ -5126,156 +5378,141 @@
       }
 
       function confirmStartNewFriendly() {
-        const shouldArchive = document.getElementById('nfm-archive-current').checked;
+        if (!guardHostOnlyAction(true)) return;
+        const archiveFirst = document.getElementById('nfm-archive-current').checked;
         const keepHome = document.getElementById('nfm-keep-home').checked;
+        const awayName = document.getElementById('nfm-away-name').value.trim() || 'Guest Pickleball Club';
+        const awayTagInput = document.getElementById('nfm-away-tag').value.trim().toUpperCase().slice(0, 6);
+        const awayTag = awayTagInput || deriveTagFromName(awayName, 'AWAY');
 
-        if (shouldArchive) {
+        const rawTitle = document.getElementById('nfm-tournament-name').value.trim();
+        const homeName = getClubName(activeTournament, 'home');
+        const homeTag = getClubTag(activeTournament, 'home');
+        const finalTitle =
+          !rawTitle || rawTitle === 'Inter-Club Friendly Match'
+            ? `${homeName} vs ${awayName} Friendly`
+            : rawTitle;
+
+        const newDate = document.getElementById('nfm-date').value || getTodayISODate();
+        const newVenue = document.getElementById('nfm-venue').value.trim();
+
+        if (archiveFirst) {
           archiveTournamentToHistory(activeTournament, { silent: true });
         }
 
-        const newTitle = document.getElementById('nfm-tournament-name').value.trim() || 'Inter-Club Friendly Match';
-        const newDate = document.getElementById('nfm-date').value || getTodayISODate();
-        const newVenue = document.getElementById('nfm-venue').value.trim() || 'Inter-Club 7×7 Friendly';
-        const newAwayName = document.getElementById('nfm-away-name').value.trim() || 'Guest Club';
-        const newAwayTag =
-          document.getElementById('nfm-away-tag').value.trim().toUpperCase().slice(0, 6) ||
-          deriveTagFromName(newAwayName, 'GUEST');
-
-        const homeClub = keepHome
-          ? deepClone(activeTournament.homeClub)
-          : { name: 'Splendid Pickle KL', tag: 'SPKL' };
-        const homeTeams = keepHome
+        const preservedHomeRoster = keepHome
           ? deepClone(activeTournament.teams.home)
-          : buildDefaultPairRoster(homeClub.tag);
+          : buildDefaultPairRoster(homeTag);
+
+        const existingPin = activeTournament.hostPin || getSavedHostPin();
 
         activeTournament = {
           id: generateId(),
-          tournamentName: newTitle,
+          tournamentName: finalTitle.slice(0, 56),
           date: newDate,
-          venue: newVenue,
-          homeClub,
-          awayClub: { name: newAwayName, tag: newAwayTag },
+          venue: newVenue.slice(0, 64),
+          homeClub: { name: homeName, tag: homeTag },
+          awayClub: { name: awayName.slice(0, 36), tag: awayTag },
           targetScore: activeTournament.targetScore,
           locked: false,
-          hostPin: activeTournament.hostPin || getSavedHostPin() || '',
+          hostPin: existingPin,
           teams: {
-            home: homeTeams,
-            away: buildDefaultPairRoster(newAwayTag),
+            home: preservedHomeRoster,
+            away: buildDefaultPairRoster(awayTag),
           },
           scores: {},
           updatedAt: new Date().toISOString(),
         };
-        ui.spectatorLinkLocked = false;
 
         saveActiveTournament();
         pushFullCloudState();
         closeNewFriendlyModal();
         renderScoreboard();
         syncLockStateUI();
-        switchTab('mixed');
+        switchTab('setup');
         showToast(
-          shouldArchive
-            ? `Archived previous friendly & started ${homeClub.tag} vs ${newAwayTag}!`
-            : `Started fresh friendly: ${homeClub.tag} vs ${newAwayTag}!`,
+          archiveFirst
+            ? `Archived previous friendly & started "${finalTitle}"!`
+            : `Started new friendly "${finalTitle}"!`,
           'success'
         );
       }
 
       // ---------------------------------------------------------------------
-      // 15. DEMO SCORES & JSON BACKUP
+      // 15. DEMO DATA & JSON BACKUP
       // ---------------------------------------------------------------------
-      function generateDemoScores(mode = 'full') {
-        if (!guardEditableAction(true)) return;
-        const target = activeTournament.targetScore;
-        const newScores = {};
-        const bias = {};
-        for (let i = 0; i < PAIRS_PER_CAT; i++) {
-          bias[`home_mixed_${i}`] = (Math.random() - 0.46) * 0.34;
-          bias[`away_mixed_${i}`] = (Math.random() - 0.5) * 0.34;
-          bias[`home_mens_${i}`] = (Math.random() - 0.48) * 0.34;
-          bias[`away_mens_${i}`] = (Math.random() - 0.48) * 0.34;
+      function loadSampleDemoData() {
+        if (!guardHostOnlyAction(true)) return;
+        if (activeTournament.locked) {
+          showToast('Tournament is Locked. Unlock with Host PIN first.', 'warn');
+          return;
         }
+        const target = activeTournament.targetScore || 15;
+        const demoScores = {};
+        let seed = 17;
+        const nextRand = () => {
+          seed = (seed * 48271) % 2147483647;
+          return seed / 2147483647;
+        };
 
         SCHEDULE.forEach((m) => {
-          if (mode === 'partial' && m.category === 'mens' && m.set > 3) return;
-          const homeWins =
-            Math.random() +
-              (bias[`home_${m.category}_${m.homeIdx}`] || 0) -
-              (bias[`away_${m.category}_${m.awayIdx}`] || 0) >
-            0.5;
-          const isClose = Math.random() < 0.25;
-          let winScore = target;
-          let loseScore;
-          if (isClose) {
-            winScore = target + Math.floor(Math.random() * 3);
-            loseScore = winScore - 2;
-          } else {
-            loseScore = Math.floor(Math.random() * Math.max(2, target - 4)) + 3;
-          }
-          newScores[m.id] = {
-            home: String(homeWins ? winScore : loseScore),
-            away: String(homeWins ? loseScore : winScore),
-          };
+          const shouldComplete = m.category === 'mixed' ? m.set <= 5 : m.set <= 4;
+          if (!shouldComplete) return;
+          const homeSkill = 0.56 - m.homeIdx * 0.025;
+          const awaySkill = 0.52 - m.awayIdx * 0.022;
+          const homeWins = nextRand() < 0.5 + (homeSkill - awaySkill);
+          const loserPts = Math.max(4, Math.min(target - 2, Math.floor(nextRand() * (target - 3)) + 3));
+          demoScores[m.id] = homeWins
+            ? { home: String(target), away: String(loserPts) }
+            : { home: String(loserPts), away: String(target) };
         });
 
-        activeTournament.scores = newScores;
+        activeTournament.scores = demoScores;
         saveActiveTournament();
         pushFullCloudState();
         renderScoreboard();
-        switchTab(ui.activeTab);
-        showToast(
-          mode === 'full' ? 'Loaded sample demo scores for all 98 matches!' : 'Loaded in-progress demo scores (70/98)!',
-          'success'
-        );
+        switchTab('mixed');
+        showToast('Loaded sample tournament scores (63/98 matches)!', 'success');
       }
 
-      function exportFullBackupJson() {
-        try {
-          const payload = {
-            app: 'Inter-Club Pickleball Friendly Manager',
-            schemaVersion: 3,
-            exportedAt: new Date().toISOString(),
-            activeTournament,
-            historyArchive,
-          };
-          const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = `pickleball-friendly-backup-${getTodayISODate()}.json`;
-          document.body.appendChild(a);
-          a.click();
-          document.body.removeChild(a);
-          URL.revokeObjectURL(url);
-          showToast(`Exported active board + ${historyArchive.length} history entries!`, 'success');
-        } catch (err) {
-          showToast('Could not export JSON backup.', 'warn');
-        }
+      function exportFullDeviceBackup() {
+        if (!guardHostOnlyAction(true)) return;
+        const payload = {
+          app: 'InterClubPickleballFriendlyManager',
+          version: 3,
+          exportedAt: new Date().toISOString(),
+          activeTournament,
+          historyArchive,
+        };
+        const blob = new Blob([JSON.stringify(payload, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const link = document.createElement('a');
+        const slug = getTournamentTitle(activeTournament).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+        link.href = url;
+        link.download = `${slug || 'pickleball-friendly'}-backup-${getTodayISODate()}.json`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        URL.revokeObjectURL(url);
+        showToast(`Exported backup (${historyArchive.length} history entries + active)!`, 'success');
       }
 
       function handleImportJsonFile(file) {
+        if (!guardHostOnlyAction(true)) return;
         if (!file) return;
         const reader = new FileReader();
-        reader.onload = (e) => {
+        reader.onload = (ev) => {
           try {
-            const parsed = JSON.parse(String(e.target.result || ''));
-            if (!parsed || typeof parsed !== 'object') throw new Error('Invalid JSON');
-
-            let importedHistoryCount = 0;
-            if (parsed.activeTournament || Array.isArray(parsed.historyArchive)) {
-              if (parsed.activeTournament) {
-                activeTournament = sanitizeTournament(parsed.activeTournament);
-                saveActiveTournament();
-                pushFullCloudState();
-              }
+            const parsed = JSON.parse(String(ev.target.result || ''));
+            if (parsed && parsed.activeTournament) {
+              activeTournament = sanitizeTournament(parsed.activeTournament);
               if (Array.isArray(parsed.historyArchive)) {
                 const existingIds = new Set(historyArchive.map((h) => h.id));
-                parsed.historyArchive.forEach((rawEntry) => {
-                  const clean = sanitizeTournament(rawEntry);
-                  if (!existingIds.has(clean.id)) {
-                    historyArchive.push(clean);
-                    existingIds.add(clean.id);
-                    importedHistoryCount++;
+                parsed.historyArchive.forEach((item) => {
+                  const cleanItem = sanitizeTournament(item);
+                  if (!existingIds.has(cleanItem.id)) {
+                    historyArchive.push(cleanItem);
+                    existingIds.add(cleanItem.id);
                   }
                 });
                 historyArchive.sort((a, b) =>
@@ -5284,20 +5521,14 @@
                 saveHistoryArchive();
               }
             } else {
-              activeTournament = sanitizeTournament(parsed.data ? parsed.data : parsed);
-              saveActiveTournament();
-              pushFullCloudState();
+              activeTournament = sanitizeTournament(parsed);
             }
 
+            saveActiveTournament();
+            pushFullCloudState();
             renderScoreboard();
-            syncLockStateUI();
             switchTab(ui.activeTab);
-            showToast(
-              importedHistoryCount > 0
-                ? `Backup restored (+${importedHistoryCount} history entries)!`
-                : 'Backup restored successfully!',
-              'success'
-            );
+            showToast('Backup imported successfully!', 'success');
           } catch (err) {
             showToast('Invalid JSON backup file.', 'warn');
           }
@@ -5306,165 +5537,36 @@
       }
 
       // ---------------------------------------------------------------------
-      // 16. TAB NAVIGATION
+      // 16. TAB NAVIGATION & EVENT LISTENERS
       // ---------------------------------------------------------------------
       function switchTab(tabName) {
+        if (!isHostRole() && (tabName === 'history' || tabName === 'setup')) {
+          tabName = 'mixed';
+        }
         ui.activeTab = tabName;
+
         document.querySelectorAll('.tab-btn').forEach((btn) => {
           btn.classList.toggle('active', btn.getAttribute('data-tab') === tabName);
         });
 
-        ['view-matches', 'view-matrix', 'view-standings', 'view-history', 'view-setup'].forEach((id) => {
-          document.getElementById(id).classList.add('hidden');
-        });
+        document.getElementById('view-matches').classList.toggle('hidden', tabName !== 'mixed' && tabName !== 'mens');
+        document.getElementById('view-matrix').classList.toggle('hidden', tabName !== 'matrix');
+        document.getElementById('view-standings').classList.toggle('hidden', tabName !== 'standings');
+        document.getElementById('view-history').classList.toggle('hidden', tabName !== 'history' || !isHostRole());
+        document.getElementById('view-setup').classList.toggle('hidden', tabName !== 'setup' || !isHostRole());
 
-        if (tabName === 'mixed' || tabName === 'mens') {
-          document.getElementById('view-matches').classList.remove('hidden');
-          renderMatchesView(tabName);
-        } else if (tabName === 'matrix') {
-          document.getElementById('view-matrix').classList.remove('hidden');
-          renderMatrixView();
-        } else if (tabName === 'standings') {
-          document.getElementById('view-standings').classList.remove('hidden');
-          renderStandingsView();
-        } else if (tabName === 'history') {
-          document.getElementById('view-history').classList.remove('hidden');
-          renderHistoryView();
-        } else if (tabName === 'setup') {
-          document.getElementById('view-setup').classList.remove('hidden');
-          renderSetupView();
-        }
+        if (tabName === 'mixed' || tabName === 'mens') renderMatchesView(tabName);
+        else if (tabName === 'matrix') renderMatrixView();
+        else if (tabName === 'standings') renderStandingsView();
+        else if (tabName === 'history') renderHistoryView();
+        else if (tabName === 'setup') renderSetupView();
       }
 
-      // ---------------------------------------------------------------------
-      // 17. EVENT BINDINGS & STARTUP
-      // ---------------------------------------------------------------------
-      function bindEvents() {
+      function bindAllEvents() {
         document.querySelectorAll('.tab-btn').forEach((btn) => {
           btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
         });
 
-        // Hero Actions
-        document.getElementById('btn-hero-edit-event').addEventListener('click', openEditEventModal);
-        document.getElementById('btn-hero-lock-toggle').addEventListener('click', handleLockButtonClick);
-        document.getElementById('btn-banner-unlock').addEventListener('click', () => openPinModal('unlock'));
-        document.getElementById('btn-hero-save-history').addEventListener('click', () => {
-          archiveTournamentToHistory(activeTournament);
-        });
-        document.getElementById('btn-copy-summary').addEventListener('click', () => {
-          const ok = copyTextToClipboard(buildWhatsAppSummary(activeTournament));
-          showToast(ok ? 'WhatsApp summary copied to clipboard!' : 'Unable to copy automatically.', ok ? 'success' : 'warn');
-        });
-
-        // PIN Modal Events
-        document.getElementById('pm-close-x').addEventListener('click', closePinModal);
-        document.getElementById('pm-cancel').addEventListener('click', closePinModal);
-        document.getElementById('pm-submit').addEventListener('click', submitPinModal);
-        document.getElementById('pm-input').addEventListener('keydown', (e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            submitPinModal();
-          }
-        });
-
-        // Setup Tab PIN & Lock Controls
-        document.getElementById('btn-setup-save-pin').addEventListener('click', () => {
-          if (isReadOnlyMode()) {
-            openPinModal('unlock');
-            return;
-          }
-          const pinVal = document.getElementById('setup-host-pin').value.replace(/[^\d]/g, '').slice(0, 4);
-          if (pinVal.length !== 4) {
-            showToast('Enter a 4-digit numeric Host PIN.', 'warn');
-            return;
-          }
-          setSavedHostPin(pinVal);
-          saveActiveTournament();
-          pushCloudMeta();
-          showToast('4-digit Host PIN saved!', 'success');
-        });
-        document.getElementById('btn-setup-lock-toggle').addEventListener('click', handleLockButtonClick);
-        document.getElementById('btn-setup-copy-view-link').addEventListener('click', () => {
-          const ok = copyTextToClipboard(getSpectatorViewUrl());
-          showToast(
-            ok
-              ? 'View-Only Spectator Link copied! Anyone opening it sees Read-Only mode.'
-              : 'Unable to copy automatically.',
-            ok ? 'success' : 'warn'
-          );
-        });
-
-        // Cloud Sync Modal
-        document.getElementById('btn-cloud-sync').addEventListener('click', () => {
-          const cfgEl = document.getElementById('csm-config-input');
-          const roomEl = document.getElementById('csm-room-input');
-          const pinEl = document.getElementById('csm-pin-input');
-          if (cloud.config && !cfgEl.value.trim()) {
-            cfgEl.value = JSON.stringify(cloud.config, null, 2);
-          }
-          if (cloud.roomCode) roomEl.value = cloud.roomCode;
-          if (!pinEl.value) pinEl.value = activeTournament.hostPin || getSavedHostPin() || '';
-          updateCloudStatusUI();
-          document.getElementById('cloud-sync-modal').classList.remove('hidden');
-        });
-        document.getElementById('csm-close-x').addEventListener('click', () => {
-          document.getElementById('cloud-sync-modal').classList.add('hidden');
-        });
-        document.getElementById('csm-close-btn').addEventListener('click', () => {
-          document.getElementById('cloud-sync-modal').classList.add('hidden');
-        });
-        document.getElementById('csm-clear-config').addEventListener('click', () => {
-          localStorage.removeItem(FIREBASE_CFG_KEY);
-          cloud.config = null;
-          document.getElementById('csm-config-input').value = '';
-          disconnectCloudRoom(true);
-          updateCloudStatusUI();
-          showToast('Saved Firebase config cleared.', 'info');
-        });
-        document.getElementById('csm-generate-room').addEventListener('click', () => {
-          const hTag = getClubTag(activeTournament, 'home');
-          const aTag = getClubTag(activeTournament, 'away');
-          const rand = Math.floor(100 + Math.random() * 900);
-          document.getElementById('csm-room-input').value = `${hTag}-${aTag}-${rand}`;
-        });
-        document.getElementById('csm-connect-btn').addEventListener('click', () => {
-          const rawCfg = document.getElementById('csm-config-input').value.trim();
-          const pinInputVal = document.getElementById('csm-pin-input').value.replace(/[^\d]/g, '').slice(0, 4);
-          if (pinInputVal.length === 4) {
-            setSavedHostPin(pinInputVal);
-            saveActiveTournament();
-          }
-          if (rawCfg) {
-            try {
-              const parsed = parseFirebaseConfigInput(rawCfg);
-              cloud.config = parsed;
-              localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(parsed));
-              cloud.app = null;
-              cloud.db = null;
-            } catch (err) {
-              showToast(err.message || 'Invalid Firebase Config format.', 'warn');
-              return;
-            }
-          }
-          const roomCode = document.getElementById('csm-room-input').value;
-          joinCloudRoom(roomCode);
-        });
-        document.getElementById('csm-copy-link').addEventListener('click', () => {
-          const urlVal = document.getElementById('csm-invite-url').value;
-          const ok = copyTextToClipboard(urlVal);
-          showToast(ok ? 'Captain invite link copied! Share via WhatsApp.' : 'Unable to copy link.', ok ? 'success' : 'warn');
-        });
-        document.getElementById('csm-copy-view-link').addEventListener('click', () => {
-          const ok = copyTextToClipboard(getSpectatorViewUrl());
-          showToast(ok ? 'Spectator View-Only link copied! (?view=1)' : 'Unable to copy link.', ok ? 'success' : 'warn');
-        });
-        document.getElementById('csm-lock-toggle-btn').addEventListener('click', () => {
-          document.getElementById('cloud-sync-modal').classList.add('hidden');
-          handleLockButtonClick();
-        });
-        document.getElementById('csm-disconnect-btn').addEventListener('click', () => disconnectCloudRoom(false));
-
-        // Matches Filters
         document.querySelectorAll('.status-filter-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             if (ui.activeTab !== 'mixed' && ui.activeTab !== 'mens') return;
@@ -5473,19 +5575,19 @@
           });
         });
 
-        document.getElementById('match-search-input').addEventListener('input', (e) => {
+        const matchSearch = document.getElementById('match-search-input');
+        matchSearch.addEventListener('input', (e) => {
           if (ui.activeTab !== 'mixed' && ui.activeTab !== 'mens') return;
           ui.filters[ui.activeTab].search = e.target.value;
           renderMatchesView(ui.activeTab);
         });
-
         document.getElementById('btn-clear-search').addEventListener('click', () => {
           if (ui.activeTab !== 'mixed' && ui.activeTab !== 'mens') return;
           ui.filters[ui.activeTab].search = '';
           renderMatchesView(ui.activeTab);
+          matchSearch.focus();
         });
 
-        // Matrix Category Toggle & Quick Score Modal
         document.querySelectorAll('.matrix-cat-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             ui.matrixCategory = btn.getAttribute('data-matrix-cat');
@@ -5493,25 +5595,22 @@
           });
         });
 
-        document.getElementById('qsm-input-home').addEventListener('input', (e) => {
-          e.target.value = e.target.value.replace(/[^\d]/g, '').slice(0, 2);
-          syncQuickModalTieWarning();
-        });
-        document.getElementById('qsm-input-away').addEventListener('input', (e) => {
-          e.target.value = e.target.value.replace(/[^\d]/g, '').slice(0, 2);
-          syncQuickModalTieWarning();
+        ['qsm-input-home', 'qsm-input-away'].forEach((id) => {
+          document.getElementById(id).addEventListener('input', (e) => {
+            e.target.value = e.target.value.replace(/[^\d]/g, '').slice(0, 2);
+            syncQuickModalTieWarning();
+          });
         });
         document.getElementById('qsm-save').addEventListener('click', saveQuickScoreModal);
-        document.getElementById('qsm-cancel').addEventListener('click', closeQuickScoreModal);
-        document.getElementById('qsm-close-x').addEventListener('click', closeQuickScoreModal);
         document.getElementById('qsm-clear').addEventListener('click', () => {
-          if (!guardEditableAction(true)) return;
+          if (!guardScoreEditableAction(true)) return;
           document.getElementById('qsm-input-home').value = '';
           document.getElementById('qsm-input-away').value = '';
           saveQuickScoreModal();
         });
+        document.getElementById('qsm-cancel').addEventListener('click', closeQuickScoreModal);
+        document.getElementById('qsm-close-x').addEventListener('click', closeQuickScoreModal);
 
-        // Leaderboard Filters
         document.querySelectorAll('.lb-cat-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
             ui.leaderboard.category = btn.getAttribute('data-lb-cat');
@@ -5525,32 +5624,179 @@
           });
         });
 
-        // History Tab
+        // Hero buttons
+        document.getElementById('btn-hero-edit-event').addEventListener('click', openEditEventModal);
+        document.getElementById('btn-hero-save-history').addEventListener('click', () => {
+          archiveTournamentToHistory(activeTournament, { asSeparateSnapshot: false });
+        });
+        document.getElementById('btn-copy-summary').addEventListener('click', () => {
+          const ok = copyTextToClipboard(buildWhatsAppSummary(activeTournament));
+          showToast(ok ? 'WhatsApp summary copied to clipboard!' : 'Unable to copy automatically.', ok ? 'success' : 'warn');
+        });
+
+        // Lock / Unlock & Host PIN Modal Events
+        document.getElementById('btn-hero-lock-toggle').addEventListener('click', handleLockButtonClick);
+        document.getElementById('btn-banner-unlock').addEventListener('click', () => {
+          if (!guardHostOnlyAction(true)) return;
+          openPinModal('unlock');
+        });
+        document.getElementById('btn-setup-lock-toggle').addEventListener('click', handleLockButtonClick);
+        document.getElementById('csm-lock-toggle-btn').addEventListener('click', handleLockButtonClick);
+
+        document.getElementById('btn-footer-admin-login').addEventListener('click', () => {
+          openPinModal('admin_elevate');
+        });
+
+        document.getElementById('btn-setup-save-pin').addEventListener('click', () => {
+          if (!guardHostOnlyAction(true)) return;
+          const pinVal = document.getElementById('setup-host-pin').value.replace(/[^\d]/g, '').slice(0, 4);
+          if (pinVal.length !== 4) {
+            showToast('Enter a 4-digit numeric Host PIN.', 'warn');
+            return;
+          }
+          setSavedHostPin(pinVal);
+          saveActiveTournament();
+          pushCloudMeta();
+          showToast('4-digit Host PIN saved!', 'success');
+        });
+
+        document.getElementById('btn-setup-copy-view-link').addEventListener('click', () => {
+          const ok = copyTextToClipboard(getSpectatorViewUrl());
+          showToast(ok ? 'Copied Spectator Link (?view=1)!' : 'Unable to copy link.', ok ? 'success' : 'warn');
+        });
+
+        document.getElementById('pm-submit').addEventListener('click', submitPinModal);
+        document.getElementById('pm-cancel').addEventListener('click', closePinModal);
+        document.getElementById('pm-close-x').addEventListener('click', closePinModal);
+        document.getElementById('pm-input').addEventListener('keydown', (e) => {
+          if (e.key === 'Enter') {
+            e.preventDefault();
+            submitPinModal();
+          }
+        });
+
+        // Cloud Sync Pill — STRICTLY BLOCKED FOR CAPTAIN & SPECTATOR ROLES!
+        document.getElementById('btn-cloud-sync').addEventListener('click', () => {
+          if (!isHostRole()) {
+            const roomLabel = cloud.roomCode || 'LIVE';
+            if (ui.deviceRole === 'spectator') {
+              showToast(`Spectator Mode: View-only live scoreboard (Room ${roomLabel})`, 'info');
+            } else {
+              showToast(`Captain Mode: Live connected to room ${roomLabel} (Host controls settings)`, 'info');
+            }
+            return;
+          }
+          if (cloud.config) {
+            document.getElementById('csm-config-input').value = JSON.stringify(cloud.config, null, 2);
+          }
+          if (cloud.roomCode) {
+            document.getElementById('csm-room-input').value = cloud.roomCode;
+          }
+          document.getElementById('csm-pin-input').value = activeTournament.hostPin || getSavedHostPin() || '';
+          updateCloudStatusUI();
+          document.getElementById('cloud-sync-modal').classList.remove('hidden');
+        });
+
+        document.getElementById('csm-generate-room').addEventListener('click', () => {
+          if (!guardHostOnlyAction(true)) return;
+          const hTag = getClubTag(activeTournament, 'home');
+          const aTag = getClubTag(activeTournament, 'away');
+          const rand = Math.floor(100 + Math.random() * 900);
+          document.getElementById('csm-room-input').value = `${hTag}-${aTag}-${rand}`;
+        });
+
+        document.getElementById('csm-connect-btn').addEventListener('click', () => {
+          if (!guardHostOnlyAction(true)) return;
+          const rawCfg = document.getElementById('csm-config-input').value.trim();
+          const pinInput = document.getElementById('csm-pin-input').value.replace(/[^\d]/g, '').slice(0, 4);
+          if (rawCfg) {
+            try {
+              const parsed = parseFirebaseConfigInput(rawCfg);
+              cloud.config = parsed;
+              cloud.app = null;
+              cloud.db = null;
+              localStorage.setItem(FIREBASE_CFG_KEY, JSON.stringify(parsed));
+            } catch (err) {
+              showToast(err.message || 'Invalid Firebase Config format.', 'warn');
+              return;
+            }
+          }
+          if (pinInput.length === 4) {
+            setSavedHostPin(pinInput);
+          }
+          const roomVal = document.getElementById('csm-room-input').value;
+          joinCloudRoom(roomVal, { pinForNewRoom: pinInput });
+        });
+
+        document.getElementById('csm-clear-config').addEventListener('click', () => {
+          if (!guardHostOnlyAction(true)) return;
+          disconnectCloudRoom(true);
+          cloud.config = null;
+          cloud.app = null;
+          cloud.db = null;
+          localStorage.removeItem(FIREBASE_CFG_KEY);
+          document.getElementById('csm-config-input').value = '';
+          updateCloudStatusUI();
+          showToast('Cleared saved Firebase config.', 'info');
+        });
+
+        document.getElementById('csm-copy-link').addEventListener('click', () => {
+          const inviteUrl = new URL(window.location.href);
+          if (cloud.roomCode) inviteUrl.searchParams.set('room', cloud.roomCode);
+          inviteUrl.searchParams.delete('view');
+          const ok = copyTextToClipboard(inviteUrl.toString());
+          showToast(ok ? 'Captain score-entry link copied!' : 'Unable to copy link.', ok ? 'success' : 'warn');
+        });
+
+        document.getElementById('csm-copy-view-link').addEventListener('click', () => {
+          const ok = copyTextToClipboard(getSpectatorViewUrl());
+          showToast(ok ? 'Spectator view-only link copied (?view=1)!' : 'Unable to copy link.', ok ? 'success' : 'warn');
+        });
+
+        document.getElementById('csm-disconnect-btn').addEventListener('click', () => {
+          if (!guardHostOnlyAction(true)) return;
+          disconnectCloudRoom(false);
+        });
+        document.getElementById('csm-close-btn').addEventListener('click', () => {
+          document.getElementById('cloud-sync-modal').classList.add('hidden');
+        });
+        document.getElementById('csm-close-x').addEventListener('click', () => {
+          document.getElementById('cloud-sync-modal').classList.add('hidden');
+        });
+
+        // Edit Event modal
+        document.getElementById('eem-save').addEventListener('click', saveEditEventModal);
+        document.getElementById('eem-cancel').addEventListener('click', closeEditEventModal);
+        document.getElementById('eem-close-x').addEventListener('click', closeEditEventModal);
+
+        // History tab buttons
         document.getElementById('btn-history-save-current').addEventListener('click', () => {
-          archiveTournamentToHistory(activeTournament);
+          archiveTournamentToHistory(activeTournament, { asSeparateSnapshot: false });
         });
         document.getElementById('btn-history-save-snapshot').addEventListener('click', () => {
           archiveTournamentToHistory(activeTournament, { asSeparateSnapshot: true });
         });
         document.getElementById('btn-history-start-new').addEventListener('click', openNewFriendlyModal);
 
-        document.getElementById('history-search-input').addEventListener('input', (e) => {
+        const histSearch = document.getElementById('history-search-input');
+        histSearch.addEventListener('input', (e) => {
           ui.historySearch = e.target.value;
           renderHistoryView();
         });
         document.getElementById('btn-clear-history-search').addEventListener('click', () => {
           ui.historySearch = '';
           renderHistoryView();
+          histSearch.focus();
         });
 
-        // History Report Modal
+        // History report modal
         document.getElementById('hrm-close-x').addEventListener('click', closeHistoryReportModal);
         document.getElementById('hrm-close-btn').addEventListener('click', closeHistoryReportModal);
         document.getElementById('hrm-copy-btn').addEventListener('click', () => {
           const entry = findArchivedEntryById(ui.activeReportHistoryId);
           if (!entry) return;
           const ok = copyTextToClipboard(buildWhatsAppSummary(entry));
-          showToast(ok ? 'Report copied for WhatsApp!' : 'Unable to copy automatically.', ok ? 'success' : 'warn');
+          showToast(ok ? 'Historical WhatsApp report copied!' : 'Unable to copy.', ok ? 'success' : 'warn');
         });
         document.getElementById('hrm-load-btn').addEventListener('click', () => {
           const id = ui.activeReportHistoryId;
@@ -5558,92 +5804,86 @@
           if (id) requestLoadHistoryEntry(id);
         });
 
-        // Edit Event Modal
-        document.getElementById('eem-close-x').addEventListener('click', closeEditEventModal);
-        document.getElementById('eem-cancel').addEventListener('click', closeEditEventModal);
-        document.getElementById('eem-save').addEventListener('click', saveEditEventModal);
-
-        // Start New Friendly Modal
+        // Start New Friendly modal
         document.getElementById('btn-setup-start-new').addEventListener('click', openNewFriendlyModal);
-        document.getElementById('nfm-close-x').addEventListener('click', closeNewFriendlyModal);
         document.getElementById('nfm-cancel').addEventListener('click', closeNewFriendlyModal);
+        document.getElementById('nfm-close-x').addEventListener('click', closeNewFriendlyModal);
         document.getElementById('nfm-confirm').addEventListener('click', confirmStartNewFriendly);
 
         document.getElementById('nfm-away-name').addEventListener('input', (e) => {
-          const awayName = e.target.value.trim();
-          const tagInput = document.getElementById('nfm-away-tag');
-          const titleInput = document.getElementById('nfm-tournament-name');
-          if (!tagInput.dataset.manual) {
-            tagInput.value = awayName ? deriveTagFromName(awayName, '') : '';
+          const tagEl = document.getElementById('nfm-away-tag');
+          if (!tagEl.dataset.manual) {
+            tagEl.value = deriveTagFromName(e.target.value, '');
           }
-          const keepHome = document.getElementById('nfm-keep-home').checked;
-          const homeLabel = keepHome ? getClubName(activeTournament, 'home') : 'Splendid Pickle KL';
-          titleInput.value = awayName ? `${homeLabel} vs ${awayName} Friendly` : 'Inter-Club Friendly Match';
         });
         document.getElementById('nfm-away-tag').addEventListener('input', (e) => {
           e.target.dataset.manual = e.target.value.trim() ? '1' : '';
         });
 
-        // Setup Form Live Sync
+        // Setup tab live bindings
         document.querySelectorAll('.target-btn').forEach((btn) => {
           btn.addEventListener('click', () => {
-            if (!guardEditableAction(true)) return;
+            if (!guardHostOnlyAction(true) || activeTournament.locked) return;
             activeTournament.targetScore = Number(btn.getAttribute('data-target'));
             saveActiveTournament();
             pushCloudMeta();
             renderSetupView();
-            showToast(`Target game score set to ${activeTournament.targetScore} points`, 'info');
+            showToast(`Target score set to ${activeTournament.targetScore} points`, 'info');
           });
         });
 
         document.getElementById('setup-tournament-name').addEventListener('input', (e) => {
-          if (!guardEditableAction(true)) return;
-          activeTournament.tournamentName = e.target.value;
+          if (!guardHostOnlyAction(true) || activeTournament.locked) return;
+          activeTournament.tournamentName = e.target.value.slice(0, 56);
           saveActiveTournament();
           pushCloudMeta();
           renderScoreboard();
         });
-        document.getElementById('setup-event-date').addEventListener('change', (e) => {
-          if (!guardEditableAction(true)) return;
-          activeTournament.date = e.target.value || getTodayISODate();
+        document.getElementById('setup-event-date').addEventListener('input', (e) => {
+          if (!guardHostOnlyAction(true) || activeTournament.locked) return;
+          activeTournament.date = e.target.value;
           saveActiveTournament();
           pushCloudMeta();
           renderScoreboard();
         });
         document.getElementById('setup-event-venue').addEventListener('input', (e) => {
-          if (!guardEditableAction(true)) return;
-          activeTournament.venue = e.target.value;
+          if (!guardHostOnlyAction(true) || activeTournament.locked) return;
+          activeTournament.venue = e.target.value.slice(0, 64);
           saveActiveTournament();
           pushCloudMeta();
           renderScoreboard();
         });
+
         document.getElementById('setup-home-name').addEventListener('input', (e) => {
-          if (!guardEditableAction(true)) return;
-          activeTournament.homeClub.name = e.target.value;
+          if (!guardHostOnlyAction(true) || activeTournament.locked) return;
+          activeTournament.homeClub.name = e.target.value.slice(0, 36);
           saveActiveTournament();
           pushCloudMeta();
           syncRosterHeaders();
           renderScoreboard();
         });
         document.getElementById('setup-home-tag').addEventListener('input', (e) => {
-          if (!guardEditableAction(true)) return;
+          if (!guardHostOnlyAction(true) || activeTournament.locked) return;
           activeTournament.homeClub.tag = e.target.value.toUpperCase().slice(0, 6);
+          e.target.value = activeTournament.homeClub.tag;
           saveActiveTournament();
           pushCloudMeta();
           syncRosterHeaders();
           renderScoreboard();
         });
+
         document.getElementById('setup-away-name').addEventListener('input', (e) => {
-          if (!guardEditableAction(true)) return;
-          activeTournament.awayClub.name = e.target.value;
+          if (!guardHostOnlyAction(true) || activeTournament.locked) return;
+          activeTournament.awayClub.name = e.target.value.slice(0, 36);
           saveActiveTournament();
           pushCloudMeta();
           syncRosterHeaders();
           renderScoreboard();
         });
         document.getElementById('setup-away-tag').addEventListener('input', (e) => {
-          if (!guardEditableAction(true)) return;
+          if (!guardHostOnlyAction(true) || activeTournament.locked) return;
           activeTournament.awayClub.tag = e.target.value.toUpperCase().slice(0, 6);
+          e.target.value = activeTournament.awayClub.tag;
           saveActiveTournament();
           pushCloudMeta();
           syncRosterHeaders();
@@ -5651,11 +5891,11 @@
         });
 
         document.getElementById('btn-reset-away-roster').addEventListener('click', () => {
-          if (!guardEditableAction(true)) return;
+          if (!guardHostOnlyAction(true) || activeTournament.locked) return;
           const awayTag = getClubTag(activeTournament, 'away');
           openConfirmModal({
-            title: `Reset ${getClubName(activeTournament, 'away')} Player Names?`,
-            body: `Reset all 14 Away pairs to default slot labels (${awayTag} Mix 1A/1B .. ${awayTag} Men 7A/7B)?`,
+            title: 'Reset Away Pair Names?',
+            body: `Reset all 14 ${getClubName(activeTournament, 'away')} pairs back to default (${awayTag} Mix 1A / ${awayTag} Mix 1B, etc.)?`,
             actions: [
               { label: 'Cancel', style: 'background: var(--slate-200); color: var(--slate-700);' },
               {
@@ -5666,54 +5906,50 @@
                   saveActiveTournament();
                   pushFullCloudState();
                   renderSetupView();
-                  showToast('Away club pair names reset to defaults.', 'info');
+                  showToast('Away roster reset to default slot names.', 'info');
                 },
               },
             ],
           });
         });
 
-        // Demo & Backup Buttons
         document.getElementById('btn-load-demo').addEventListener('click', () => {
-          if (!guardEditableAction(true)) return;
+          if (!guardHostOnlyAction(true)) return;
           openConfirmModal({
             title: 'Load Sample Demo Scores?',
-            body: 'Populate realistic pickleball scores so you can preview live standings, 7×7 matrix, and clinch banners.',
+            body: 'This populates 63 of the 98 matches with realistic scores so you can preview standings, leaderboard rankings, and WhatsApp reports.',
             actions: [
               { label: 'Cancel', style: 'background: var(--slate-200); color: var(--slate-700);' },
               {
-                label: '70/98 In-Progress',
-                style: 'background: var(--slate-200); color: var(--navy-900);',
-                onClick: () => generateDemoScores('partial'),
-              },
-              {
-                label: 'All 98 Matches',
+                label: 'Load Demo Scores',
                 style: 'background: var(--navy-900); color: var(--gold-400);',
-                onClick: () => generateDemoScores('full'),
+                onClick: loadSampleDemoData,
               },
             ],
           });
         });
 
-        document.getElementById('btn-export-json').addEventListener('click', exportFullBackupJson);
+        document.getElementById('btn-export-json').addEventListener('click', exportFullDeviceBackup);
 
-        const fileInput = document.getElementById('import-json-input');
-        document.getElementById('btn-import-json').addEventListener('click', () => fileInput.click());
-        fileInput.addEventListener('change', (e) => {
-          const file = e.target.files && e.target.files[0];
-          handleImportJsonFile(file);
-          e.target.value = '';
+        const importInput = document.getElementById('import-json-input');
+        document.getElementById('btn-import-json').addEventListener('click', () => {
+          if (!guardHostOnlyAction(true)) return;
+          importInput.value = '';
+          importInput.click();
+        });
+        importInput.addEventListener('change', (e) => {
+          if (e.target.files && e.target.files[0]) handleImportJsonFile(e.target.files[0]);
         });
 
         document.getElementById('btn-clear-scores').addEventListener('click', () => {
-          if (!guardEditableAction(true)) return;
+          if (!guardHostOnlyAction(true)) return;
           openConfirmModal({
-            title: 'Reset Current Match Scores?',
-            body: 'Clear all 98 match scores on the active board? Your club names, player rosters, and Device History archive will remain intact.',
+            title: 'Reset Current Friendly Scores?',
+            body: 'Clear all 98 match scores on the active board? All 28 pair player names and your Device History archive will remain untouched.',
             actions: [
               { label: 'Cancel', style: 'background: var(--slate-200); color: var(--slate-700);' },
               {
-                label: 'Reset Scores',
+                label: 'Clear Scores',
                 style: 'background: var(--rose-600); color: #ffffff;',
                 onClick: () => {
                   activeTournament.scores = {};
@@ -5721,49 +5957,57 @@
                   pushFullCloudState();
                   renderScoreboard();
                   switchTab(ui.activeTab);
-                  showToast('Current board scores reset.', 'info');
+                  showToast('All current match scores cleared.', 'info');
                 },
               },
             ],
           });
         });
+
+        // Escape key closes open modals
+        document.addEventListener('keydown', (e) => {
+          if (e.key === 'Escape') {
+            closeQuickScoreModal();
+            closeEditEventModal();
+            closeNewFriendlyModal();
+            closeHistoryReportModal();
+            closePinModal();
+            document.getElementById('cloud-sync-modal').classList.add('hidden');
+            document.getElementById('app-modal').classList.add('hidden');
+          }
+        });
       }
 
       // ---------------------------------------------------------------------
-      // 18. INITIALIZE APPLICATION
+      // 17. BOOTSTRAP APPLICATION
       // ---------------------------------------------------------------------
-      function initApp() {
+      function init() {
+        detectInitialDeviceRole();
         loadAllFromStorage();
         requestPersistentDeviceStorage();
-
-        // Check URL parameters (?room=CODE and ?view=1)
-        try {
-          const params = new URLSearchParams(window.location.search);
-          if (params.get('view') === '1') {
-            ui.spectatorLinkLocked = true;
-          }
-          const urlRoom = params.get('room');
-          if (urlRoom && cloud.config) {
-            document.getElementById('csm-room-input').value = urlRoom.toUpperCase();
-            joinCloudRoom(urlRoom);
-          } else if (urlRoom && !cloud.config) {
-            document.getElementById('csm-room-input').value = urlRoom.toUpperCase();
-            showToast(`Room "${urlRoom.toUpperCase()}" detected — tap Cloud Sync to paste Firebase config.`, 'info');
-          }
-        } catch (_) {}
-
-        bindEvents();
-        updateCloudStatusUI();
+        bindAllEvents();
+        applyRoleVisibilityUI();
         renderScoreboard();
         syncLockStateUI();
         switchTab('mixed');
+
+        // Auto-join room if ?room=ROOMCODE is present in the URL
+        try {
+          const params = new URLSearchParams(window.location.search);
+          const urlRoom = params.get('room');
+          if (urlRoom) {
+            if (cloud.config) {
+              joinCloudRoom(urlRoom);
+            } else if (isHostRole()) {
+              showToast(`Room "${urlRoom.toUpperCase()}" detected — paste Firebase Config in Cloud Sync to connect.`, 'info');
+            } else {
+              showToast('Cloud config not embedded yet — ask the Host for a pre-configured link.', 'warn');
+            }
+          }
+        } catch (_) {}
       }
 
-      if (document.readyState === 'loading') {
-        document.addEventListener('DOMContentLoaded', initApp);
-      } else {
-        initApp();
-      }
+      init();
     })();
   </script>
 </body>
