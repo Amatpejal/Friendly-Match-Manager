@@ -63,9 +63,13 @@
     letter-spacing: 0.2px;
   }
   .pill-sync { background: rgba(255,255,255,0.12); color: #e2e8f0; }
-  .pill-sync.live { background: rgba(132,204,22,0.2); color: #bef264; border: 1px solid rgba(132,204,22,0.45); }
+  .pill-sync.ready { background: rgba(56,189,248,0.2); color: #bae6fd; border: 1px solid rgba(56,189,248,0.45); }
+  .pill-sync.live { background: rgba(132,204,22,0.22); color: #bef264; border: 1px solid rgba(132,204,22,0.5); }
+  .pill-sync.err { background: rgba(220,38,38,0.24); color: #fecaca; border: 1px solid rgba(248,113,113,0.5); }
   .dot { width: 7px; height: 7px; border-radius: 50%; background: #94a3b8; display: inline-block; }
+  .pill-sync.ready .dot { background: #38bdf8; box-shadow: 0 0 8px #38bdf8; }
   .pill-sync.live .dot { background: var(--lime); box-shadow: 0 0 8px var(--lime); }
+  .pill-sync.err .dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
   .pill-role { background: rgba(245,183,0,0.18); color: var(--gold); border: 1px solid rgba(245,183,0,0.45); }
   .pill-lock { background: rgba(220,38,38,0.22); color: #fecaca; border: 1px solid rgba(248,113,113,0.45); }
   .btn-mini {
@@ -286,6 +290,14 @@
   .btn-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
   .btn-row button { padding: 10px 14px; }
 
+  .conn-banner {
+    padding: 9px 12px; border-radius: 10px; font-size: 12px; font-weight: 700;
+    margin-bottom: 10px; background: #f1f5f9; color: #334155; border: 1px solid var(--border);
+  }
+  .conn-banner.ready { background: #e0f2fe; color: #075985; border-color: #7dd3fc; }
+  .conn-banner.live { background: #ecfccb; color: #365314; border-color: #a3e635; }
+  .conn-banner.err { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+
   /* Fixed Bottom Navigation */
   .bottom-nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 120;
@@ -475,6 +487,7 @@
     <!-- Live Room & Host Lock -->
     <div class="panel">
       <h3>Live Room, Access Codes & Event Lock</h3>
+      <div id="manageConnBanner" class="conn-banner">Offline Local — Configure Firebase below, then enter a Room Code and tap Create / Sync Live Room.</div>
       <div class="form-grid two">
         <div class="field">
           <label>Room Code (e.g. SPKL-DK-21)</label>
@@ -695,7 +708,7 @@
 <div id="cloudModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('cloudModal')">
   <div class="modal-card">
     <h3>Firebase Cloud Sync Setup</h3>
-    <p class="modal-sub">Paste your Firebase web app config directly from Firebase Console (either the raw JS snippet <code>const firebaseConfig = { ... };</code> or JSON).</p>
+    <p class="modal-sub">Step 1: Paste your Firebase web config snippet (<code>const firebaseConfig = { ... };</code> or JSON) and tap <strong>Save &amp; Connect</strong>.<br>Step 2: In <strong>Manage</strong>, enter a Room Code and tap <strong>Create / Sync Live Room</strong>.</p>
     <div class="field">
       <label>Firebase Config (JS Snippet or JSON)</label>
       <textarea id="firebaseJsonInput" rows="7" placeholder='const firebaseConfig = { apiKey: "...", projectId: "...", appId: "..." };'></textarea>
@@ -762,7 +775,7 @@ function showToast(msg) {
   el.textContent = msg;
   el.style.display = 'block';
   clearTimeout(showToast._t);
-  showToast._t = setTimeout(() => { el.style.display = 'none'; }, 2600);
+  showToast._t = setTimeout(() => { el.style.display = 'none'; }, 3000);
 }
 
 function defaultRoster(categories, pairCount) {
@@ -810,13 +823,14 @@ let activeCatMatch = state.meta.categories[0] || 'MX';
 let activeCatMatrix = state.meta.categories[0] || 'MX';
 let editingMatchId = null;
 
-// Room & Role State
+// Room, Cloud & Role State
 const urlParams = new URLSearchParams(location.search);
 let roomCode = (urlParams.get('room') || '').trim().toUpperCase();
 let currentRole = roomCode ? (sessionStorage.getItem(`spkl_role_${roomCode}`) || '') : 'host';
 let db = null;
 let roomUnsub = null;
 let isLiveRoom = false;
+let cloudErrorMsg = '';
 
 function loadLocalState() {
   try {
@@ -1062,6 +1076,45 @@ function renderAll() {
   if (activeTab === 'manage') renderManage();
 }
 
+function updateSyncStatusUI() {
+  const pill = $('syncPill');
+  const txt = $('syncText');
+  const banner = $('manageConnBanner');
+
+  pill.classList.remove('ready', 'live', 'err');
+  if (banner) banner.classList.remove('ready', 'live', 'err');
+
+  if (isLiveRoom && roomCode) {
+    pill.classList.add('live');
+    txt.textContent = `Live: ${roomCode}`;
+    if (banner) {
+      banner.classList.add('live');
+      banner.textContent = `Live Sync Active — Connected to room "${roomCode}" (${(currentRole || 'SPECTATOR').toUpperCase()}).`;
+    }
+  } else if (cloudErrorMsg) {
+    pill.classList.add('err');
+    txt.textContent = 'Sync Error';
+    if (banner) {
+      banner.classList.add('err');
+      banner.textContent = cloudErrorMsg;
+    }
+  } else if (db) {
+    pill.classList.add('ready');
+    txt.textContent = roomCode ? `Connecting: ${roomCode}` : 'Cloud Ready';
+    if (banner) {
+      banner.classList.add('ready');
+      banner.textContent = roomCode
+        ? `Cloud Ready — Connecting to room "${roomCode}"...`
+        : 'Cloud Ready — Firebase connected! Enter a Room Code below and tap "Create / Sync Live Room" to go Live.';
+    }
+  } else {
+    txt.textContent = 'Offline Local';
+    if (banner) {
+      banner.textContent = 'Offline Local — Tap "Firebase Config" to connect cloud sync, then create a Live Room.';
+    }
+  }
+}
+
 function updateHeaderAndScoreboard() {
   const { meta } = state;
   $('hdrTitle').textContent = meta.title;
@@ -1071,8 +1124,7 @@ function updateHeaderAndScoreboard() {
   $('homeClubName').textContent = meta.homeName;
   $('awayClubName').textContent = meta.awayName;
 
-  $('syncPill').classList.toggle('live', isLiveRoom);
-  $('syncText').textContent = isLiveRoom ? `Live: ${roomCode}` : 'Offline Local';
+  updateSyncStatusUI();
   $('rolePill').textContent = (currentRole || 'SPECTATOR').toUpperCase();
   $('lockPill').style.display = meta.locked ? 'inline-flex' : 'none';
 
@@ -1629,6 +1681,7 @@ function renderManage() {
   $('inpCaptainCode').value = meta.captainCode || '';
   $('inpSpectatorCode').value = meta.spectatorCode || '';
   $('btnToggleLock').textContent = meta.locked ? 'Unlock Event' : 'Lock Event';
+  updateSyncStatusUI();
 
   $('inpEventName').value = meta.title;
   $('inpEventDate').value = meta.date;
@@ -1902,25 +1955,21 @@ function parseFlexibleFirebaseConfig(rawInput) {
   let raw = String(rawInput || '').trim();
   if (!raw) throw new Error('Empty config');
 
-  // Strip JS comments (// ... and /* ... */)
   raw = raw
     .replace(/\/\*[\s\S]*?\*\//g, '')
     .replace(/^\s*\/\/.*$/gm, '');
 
-  // Extract the { ... } object block if pasted with `const firebaseConfig = { ... };`
   const start = raw.indexOf('{');
   const end = raw.lastIndexOf('}');
   if (start !== -1 && end !== -1 && end > start) {
     raw = raw.slice(start, end + 1);
   }
 
-  // Convert single-quoted string literals to double-quoted JSON strings safely
   raw = raw.replace(/'([^'\\]*(?:\\.[^'\\]*)*)'/g, (_, inner) => {
     const escaped = inner.replace(/\\'/g, "'").replace(/"/g, '\\"');
     return `"${escaped}"`;
   });
 
-  // Quote unquoted JS object keys (e.g. apiKey: -> "apiKey":) and strip trailing commas
   const normalized = raw
     .replace(/([{,]\s*)([A-Za-z_$][A-Za-z0-9_$]*)\s*:/g, '$1"$2":')
     .replace(/,\s*([}\]])/g, '$1');
@@ -1940,11 +1989,28 @@ function initFirebase() {
     return false;
   }
   try {
-    if (!firebase.apps.length) firebase.initializeApp(cfg);
+    if (!firebase.apps.length) {
+      firebase.initializeApp(cfg);
+    } else {
+      const existing = firebase.app();
+      if (existing.options?.projectId !== cfg.projectId || existing.options?.apiKey !== cfg.apiKey) {
+        existing.delete().then(() => {
+          firebase.initializeApp(cfg);
+          db = firebase.firestore();
+          cloudErrorMsg = '';
+          updateHeaderAndScoreboard();
+        }).catch(() => {});
+        return true;
+      }
+    }
     db = firebase.firestore();
+    cloudErrorMsg = '';
+    updateHeaderAndScoreboard();
     return true;
   } catch (e) {
     db = null;
+    cloudErrorMsg = `Firebase init error: ${e.message || 'Check config'}`;
+    updateHeaderAndScoreboard();
     return false;
   }
 }
@@ -1965,8 +2031,12 @@ function saveFirebaseConfig() {
     localStorage.setItem(STORAGE_FB_CFG, JSON.stringify(parsed));
     if (initFirebase()) {
       closeModal('cloudModal');
-      showToast('Firebase connected!');
-      if (roomCode) connectToRoom(roomCode);
+      if (roomCode) {
+        connectToRoom(roomCode);
+        showToast(`Firebase connected — syncing room ${roomCode}...`);
+      } else {
+        showToast('Cloud Ready! Now create or join a Room Code in Manage.');
+      }
     } else {
       showToast('Could not initialize Firebase');
     }
@@ -1981,6 +2051,7 @@ function clearFirebaseConfig() {
   if (roomUnsub) { roomUnsub(); roomUnsub = null; }
   db = null;
   isLiveRoom = false;
+  cloudErrorMsg = '';
   roomCode = '';
   currentRole = 'host';
 
@@ -2028,12 +2099,20 @@ function createOrJoinLiveRoom() {
     return;
   }
 
+  cloudErrorMsg = '';
+  updateHeaderAndScoreboard();
+
   db.collection('friendly_rooms').doc(roomCode).set(state, { merge: true })
     .then(() => {
       connectToRoom(roomCode);
       showToast(`Live Room ${roomCode} active!`);
     })
-    .catch(() => showToast('Firestore write failed — check rules'));
+    .catch(err => {
+      isLiveRoom = false;
+      cloudErrorMsg = `Firestore blocked (${err.code || 'error'}) — allow read/write on friendly_rooms in Firebase Rules.`;
+      updateHeaderAndScoreboard();
+      showToast(`Firestore write failed (${err.code || 'check rules'})`);
+    });
 }
 
 function connectToRoom(code) {
@@ -2047,7 +2126,15 @@ function connectToRoom(code) {
   let initialSyncDone = false;
 
   roomUnsub = db.collection('friendly_rooms').doc(code).onSnapshot(snap => {
-    if (!snap.exists) return;
+    if (!snap.exists) {
+      isLiveRoom = false;
+      cloudErrorMsg = `Room "${code}" not found in Firestore. Host must create it first.`;
+      updateHeaderAndScoreboard();
+      showToast(`Room "${code}" not found yet`);
+      return;
+    }
+
+    cloudErrorMsg = '';
     isLiveRoom = true;
     const remote = snap.data() || {};
 
@@ -2088,6 +2175,11 @@ function connectToRoom(code) {
     }
 
     if (!currentRole) openAccessGate(false);
+  }, err => {
+    isLiveRoom = false;
+    cloudErrorMsg = `Firestore listener error (${err.code || 'offline'}) — check internet & Firestore rules.`;
+    updateHeaderAndScoreboard();
+    showToast(`Sync error: ${err.code || 'check rules'}`);
   });
 }
 
@@ -2095,7 +2187,9 @@ function pushScoreToFirestore(matchId, scoreObj) {
   if (!db || !isLiveRoom || !roomCode) return;
   const payload = {};
   payload[`scores.${matchId}`] = scoreObj === null ? firebase.firestore.FieldValue.delete() : scoreObj;
-  db.collection('friendly_rooms').doc(roomCode).update(payload).catch(() => {});
+  db.collection('friendly_rooms').doc(roomCode).update(payload).catch(() => {
+    showToast('Offline — score saved locally & will sync on reconnect');
+  });
 }
 
 function pushCourtOverrideToFirestore(matchId, courtNum) {
