@@ -72,6 +72,7 @@
   .pill-sync.err .dot { background: #f87171; box-shadow: 0 0 8px #f87171; }
   .pill-role { background: rgba(245,183,0,0.18); color: var(--gold); border: 1px solid rgba(245,183,0,0.45); }
   .pill-lock { background: rgba(220,38,38,0.22); color: #fecaca; border: 1px solid rgba(248,113,113,0.45); }
+  .pill-closed { background: #dc2626; color: #ffffff; border: 1px solid #fca5a5; }
   .btn-mini {
     background: rgba(255,255,255,0.12); color: #fff; padding: 5px 10px;
     border-radius: 999px; font-size: 11px; font-weight: 700;
@@ -131,6 +132,12 @@
     margin-top: 8px; padding: 6px 10px; border-radius: 8px;
     background: rgba(245,183,0,0.2); border: 1px solid var(--gold);
     color: #fef08a; font-size: 12px; font-weight: 800; text-align: center;
+  }
+  .closed-banner {
+    margin-top: 8px; padding: 9px 11px; border-radius: 10px;
+    background: rgba(220,38,38,0.24); border: 1.5px solid #f87171;
+    color: #fff; font-size: 12px; font-weight: 800;
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
   }
 
   /* Main Container & Views */
@@ -370,6 +377,7 @@
         </button>
         <span id="rolePill" class="pill pill-role">HOST</span>
         <span id="lockPill" class="pill pill-lock" style="display:none">LOCKED</span>
+        <span id="closedPill" class="pill pill-closed" style="display:none">SESSION CLOSED</span>
       </div>
       <div class="pill-group">
         <button id="btnSwitchRole" class="btn-mini" type="button" onclick="openAccessGate(true)">Switch Role</button>
@@ -412,6 +420,10 @@
           <div id="tugAway" class="tug-away" style="width:0%"></div>
         </div>
         <div id="clinchBanner" class="clinch-banner" style="display:none"></div>
+        <div id="closedBanner" class="closed-banner" style="display:none">
+          <span id="closedBannerText">Final Session Closed — All scores are archived and read-only.</span>
+          <button class="btn-lime" style="padding:6px 11px;font-size:11.5px" type="button" onclick="copyWhatsAppSummary()">Copy WhatsApp Summary</button>
+        </div>
       </div>
     </div>
   </div>
@@ -484,9 +496,9 @@
 
   <!-- TAB 5: MANAGE -->
   <section id="view-manage" class="view-section">
-    <!-- Live Room & Host Lock -->
+    <!-- Live Room, Access Codes, Event Lock & Close Session -->
     <div class="panel">
-      <h3>Live Room, Access Codes & Event Lock</h3>
+      <h3>Live Room, Access Codes & Session Control</h3>
       <div id="manageConnBanner" class="conn-banner">Offline Local — Configure Firebase below, then enter a Room Code and tap Create / Sync Live Room.</div>
       <div class="form-grid two">
         <div class="field">
@@ -509,6 +521,7 @@
       <div class="btn-row">
         <button class="btn-navy" type="button" onclick="createOrJoinLiveRoom()">Create / Sync Live Room</button>
         <button id="btnToggleLock" class="btn-gold" type="button" onclick="toggleEventLock()">Lock Event</button>
+        <button id="btnCloseSession" class="btn-danger" type="button" onclick="toggleCloseSession()">Close Session</button>
         <button class="btn-outline" type="button" onclick="openCloudModal()">Firebase Config</button>
       </div>
     </div>
@@ -657,9 +670,9 @@
       <select id="mmCourtSel"></select>
     </div>
     <div class="btn-row">
-      <button class="btn-lime" type="button" onclick="saveMatchModal()">Save Match</button>
-      <button class="btn-outline" type="button" onclick="resetMatchCourtModal()">Reset Court</button>
-      <button class="btn-danger" type="button" onclick="clearMatchModal()">Clear Score</button>
+      <button id="mmSaveBtn" class="btn-lime" type="button" onclick="saveMatchModal()">Save Match</button>
+      <button id="mmResetCourtBtn" class="btn-outline" type="button" onclick="resetMatchCourtModal()">Reset Court</button>
+      <button id="mmClearBtn" class="btn-danger" type="button" onclick="clearMatchModal()">Clear Score</button>
       <button class="btn-outline" type="button" onclick="closeModal('matchModal')">Close</button>
     </div>
   </div>
@@ -691,7 +704,7 @@
 
     <div class="role-card">
       <h4>Host Admin</h4>
-      <p>Full tournament control, rosters, court pools, and event lock.</p>
+      <p>Full tournament control, rosters, court pools, and session lock/close.</p>
       <div class="role-inline">
         <input id="gateHostInput" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit Host PIN">
         <button class="btn-navy" type="button" onclick="verifyRole('host')">Host Login</button>
@@ -717,6 +730,22 @@
       <button class="btn-navy" type="button" onclick="saveFirebaseConfig()">Save & Connect</button>
       <button class="btn-danger" type="button" onclick="clearFirebaseConfig()">Use Offline Local</button>
       <button class="btn-outline" type="button" onclick="closeModal('cloudModal')">Close</button>
+    </div>
+  </div>
+</div>
+
+<!-- HOST PIN VERIFICATION MODAL (FOR LOCK / CLOSE / REOPEN) -->
+<div id="pinModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('pinModal')">
+  <div class="modal-card">
+    <h3 id="pinModalTitle">Host PIN Verification</h3>
+    <p id="pinModalDesc" class="modal-sub">Enter your 4-digit Host PIN to continue.</p>
+    <div class="field" style="margin-bottom:12px">
+      <label>4-Digit Host PIN</label>
+      <input id="pinModalInput" type="password" inputmode="numeric" maxlength="4" placeholder="1234" onkeydown="if(event.key==='Enter')submitPinModal()">
+    </div>
+    <div class="btn-row">
+      <button id="pinModalConfirmBtn" class="btn-navy" type="button" onclick="submitPinModal()">Confirm</button>
+      <button class="btn-outline" type="button" onclick="closeModal('pinModal')">Cancel</button>
     </div>
   </div>
 </div>
@@ -807,6 +836,8 @@ function defaultState() {
       courtCount: 6,
       catCourtPools: { MX: '', MD: '', WD: '', OD: '' },
       locked: false,
+      closed: false,
+      closedAt: '',
       hostPin: '1234',
       captainCode: 'CAPT21',
       spectatorCode: ''
@@ -822,6 +853,7 @@ let activeTab = 'matches';
 let activeCatMatch = state.meta.categories[0] || 'MX';
 let activeCatMatrix = state.meta.categories[0] || 'MX';
 let editingMatchId = null;
+let pendingPinAction = null;
 
 // Room, Cloud & Role State
 const urlParams = new URLSearchParams(location.search);
@@ -849,6 +881,7 @@ function loadLocalState() {
     }
     merged.meta.pairCount = Math.min(16, Math.max(2, Number(merged.meta.pairCount) || 7));
     merged.meta.courtCount = Math.min(16, Math.max(1, Number(merged.meta.courtCount) || 6));
+    merged.meta.closed = Boolean(merged.meta.closed);
     ensureRosterSlots(merged);
     return merged;
   } catch (e) {
@@ -879,7 +912,9 @@ function saveLocalState() {
   } catch (e) {}
 }
 
+// When session is closed, all score & court inputs are strictly read-only across Host, Captain & Spectator
 function canEditScores() {
+  if (state.meta.closed) return false;
   if (state.meta.locked && currentRole !== 'host') return false;
   return currentRole === 'host' || currentRole === 'captain';
 }
@@ -1126,7 +1161,8 @@ function updateHeaderAndScoreboard() {
 
   updateSyncStatusUI();
   $('rolePill').textContent = (currentRole || 'SPECTATOR').toUpperCase();
-  $('lockPill').style.display = meta.locked ? 'inline-flex' : 'none';
+  $('lockPill').style.display = (meta.locked && !meta.closed) ? 'inline-flex' : 'none';
+  $('closedPill').style.display = meta.closed ? 'inline-flex' : 'none';
 
   const { allMatches } = buildFullSchedule();
   const total = allMatches.length;
@@ -1156,6 +1192,16 @@ function updateHeaderAndScoreboard() {
   $('tugHome').style.width = `${homePct}%`;
   $('tugAway').style.width = `${awayPct}%`;
 
+  let seriesOutcome = '';
+  if (homeWins > awayWins) seriesOutcome = `${meta.homeName} leads/wins ${homeWins}–${awayWins}`;
+  else if (awayWins > homeWins) seriesOutcome = `${meta.awayName} leads/wins ${awayWins}–${homeWins}`;
+  else {
+    const hDiff = homePF - awayPF;
+    if (hDiff > 0) seriesOutcome = `${meta.homeName} ahead on Point Diff (+${hDiff})`;
+    else if (hDiff < 0) seriesOutcome = `${meta.awayName} ahead on Point Diff (+${-hDiff})`;
+    else seriesOutcome = `Tied ${homeWins}–${awayWins} (Equal PF ${homePF})`;
+  }
+
   const banner = $('clinchBanner');
   if (completed === total && total > 0) {
     let champ = '';
@@ -1180,7 +1226,16 @@ function updateHeaderAndScoreboard() {
     $('clinchStatusLbl').textContent = 'Clinched!';
   } else {
     banner.style.display = 'none';
-    $('clinchStatusLbl').textContent = `Race to ${clinchNeed} wins`;
+    $('clinchStatusLbl').textContent = meta.closed ? 'Session Closed' : `Race to ${clinchNeed} wins`;
+  }
+
+  const closedBanner = $('closedBanner');
+  if (meta.closed) {
+    closedBanner.style.display = 'flex';
+    const closedTimeStr = meta.closedAt ? ` (${meta.closedAt})` : '';
+    $('closedBannerText').textContent = `Final Session Closed${closedTimeStr} — ${seriesOutcome} (${completed}/${total} played). Read-only.`;
+  } else {
+    closedBanner.style.display = 'none';
   }
 }
 
@@ -1457,6 +1512,9 @@ function openMatchModal(matchId) {
   $('mmHomeScore').disabled = !editable;
   $('mmAwayScore').disabled = !editable;
   $('mmCourtSel').disabled = !editable;
+  $('mmSaveBtn').style.display = editable ? 'inline-block' : 'none';
+  $('mmResetCourtBtn').style.display = editable ? 'inline-block' : 'none';
+  $('mmClearBtn').style.display = editable ? 'inline-block' : 'none';
 
   $('matchModal').classList.add('open');
 }
@@ -1583,7 +1641,8 @@ function copyWhatsAppSummary() {
     return `• ${CAT_INFO[cat]?.name || cat}: ${meta.homeTag} ${chw} – ${caw} ${meta.awayTag} (${cdone}/${list.length})`;
   });
 
-  const text = `*${meta.title}*\n${meta.date} · ${meta.subtitle}\n\n*Overall Score:* ${meta.homeName} *${hw}* – *${aw}* ${meta.awayName} (${done}/${allMatches.length} played)\n\n${catLines.join('\n')}`;
+  const statusTag = meta.closed ? ' [FINAL - CLOSED]' : '';
+  const text = `*${meta.title}*${statusTag}\n${meta.date} · ${meta.subtitle}\n\n*Overall Score:* ${meta.homeName} *${hw}* – *${aw}* ${meta.awayName} (${done}/${allMatches.length} played)\n\n${catLines.join('\n')}`;
   navigator.clipboard?.writeText(text).then(() => showToast('WhatsApp summary copied!')).catch(() => showToast('Copy failed'));
 }
 
@@ -1681,6 +1740,16 @@ function renderManage() {
   $('inpCaptainCode').value = meta.captainCode || '';
   $('inpSpectatorCode').value = meta.spectatorCode || '';
   $('btnToggleLock').textContent = meta.locked ? 'Unlock Event' : 'Lock Event';
+  $('btnToggleLock').disabled = Boolean(meta.closed);
+
+  const closeBtn = $('btnCloseSession');
+  if (meta.closed) {
+    closeBtn.textContent = 'Reopen Session';
+    closeBtn.className = 'btn-lime';
+  } else {
+    closeBtn.textContent = 'Close Session';
+    closeBtn.className = 'btn-danger';
+  }
   updateSyncStatusUI();
 
   $('inpEventName').value = meta.title;
@@ -1826,15 +1895,15 @@ function getHistory() {
   } catch (e) { return []; }
 }
 
-function saveCurrentToHistory() {
+function saveCurrentToHistory(silent) {
   const list = getHistory();
   list.unshift({
     savedAt: new Date().toLocaleString(),
     snapshot: JSON.parse(JSON.stringify(state))
   });
   localStorage.setItem(STORAGE_HISTORY, JSON.stringify(list.slice(0, 30)));
-  renderHistoryList();
-  showToast('Saved to device History');
+  if (activeTab === 'manage') renderHistoryList();
+  if (!silent) showToast('Saved to device History');
 }
 
 function renderHistoryList() {
@@ -1878,12 +1947,14 @@ function deleteHistoryItem(idx) {
 function startNewFriendly() {
   if (!isHost()) return;
   if (Object.keys(state.scores).length > 0 && confirm('Save current friendly to History before starting a new one?')) {
-    saveCurrentToHistory();
+    saveCurrentToHistory(true);
   }
   state.scores = {};
   state.courtOverrides = {};
   state.meta.date = todayISO();
   state.meta.locked = false;
+  state.meta.closed = false;
+  state.meta.closedAt = '';
   saveLocalState();
   pushFullStateToFirestore();
   renderAll();
@@ -1892,6 +1963,10 @@ function startNewFriendly() {
 
 function fillDemoScores() {
   if (!isHost()) return;
+  if (state.meta.closed) {
+    showToast('Reopen session first to edit scores');
+    return;
+  }
   const { allMatches } = buildFullSchedule();
   allMatches.forEach((m, i) => {
     state.scores[m.id] = i % 3 === 2 ? { h: 12, a: 15 } : { h: 15, a: 11 + (i % 3) };
@@ -1940,6 +2015,86 @@ function importBackupJson(ev) {
   };
   reader.readAsText(file);
   ev.target.value = '';
+}
+
+// Host PIN Modal for Lock / Close / Reopen Session
+function openPinModal(action) {
+  if (!isHost()) return;
+  pendingPinAction = action;
+  $('pinModalInput').value = '';
+
+  if (action === 'lock') {
+    $('pinModalTitle').textContent = state.meta.locked ? 'Unlock Event' : 'Lock Event';
+    $('pinModalDesc').textContent = state.meta.locked
+      ? 'Enter 4-digit Host PIN to allow Captains to edit scores again.'
+      : 'Enter 4-digit Host PIN to freeze score editing for Captains.';
+    $('pinModalConfirmBtn').textContent = state.meta.locked ? 'Unlock Event' : 'Lock Event';
+    $('pinModalConfirmBtn').className = 'btn-gold';
+  } else if (action === 'close') {
+    $('pinModalTitle').textContent = 'Close Friendly Session';
+    $('pinModalDesc').textContent = 'Archives the final result to History, locks all scores across Host/Captain/Spectator phones, and marks the session closed.';
+    $('pinModalConfirmBtn').textContent = 'Close Session';
+    $('pinModalConfirmBtn').className = 'btn-danger';
+  } else if (action === 'reopen') {
+    $('pinModalTitle').textContent = 'Reopen Friendly Session';
+    $('pinModalDesc').textContent = 'Enter 4-digit Host PIN to reopen this session and allow score updates again.';
+    $('pinModalConfirmBtn').textContent = 'Reopen Session';
+    $('pinModalConfirmBtn').className = 'btn-lime';
+  }
+
+  $('pinModal').classList.add('open');
+  setTimeout(() => $('pinModalInput').focus(), 60);
+}
+
+function submitPinModal() {
+  const entered = ($('pinModalInput').value || '').trim();
+  if (entered !== String(state.meta.hostPin)) {
+    showToast('Incorrect 4-digit Host PIN');
+    return;
+  }
+
+  const action = pendingPinAction;
+  pendingPinAction = null;
+  closeModal('pinModal');
+
+  if (action === 'lock') {
+    state.meta.locked = !state.meta.locked;
+    saveLocalState();
+    pushFullStateToFirestore();
+    renderAll();
+    showToast(state.meta.locked ? 'Event locked (read-only for captains)' : 'Event unlocked');
+  } else if (action === 'close') {
+    state.meta.closed = true;
+    state.meta.locked = true;
+    state.meta.closedAt = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    saveCurrentToHistory(true);
+    saveLocalState();
+    pushFullStateToFirestore();
+    renderAll();
+    showToast('Session closed & archived to History');
+  } else if (action === 'reopen') {
+    state.meta.closed = false;
+    state.meta.locked = false;
+    state.meta.closedAt = '';
+    saveLocalState();
+    pushFullStateToFirestore();
+    renderAll();
+    showToast('Session reopened');
+  }
+}
+
+function toggleEventLock() {
+  if (!isHost()) return;
+  if (state.meta.closed) {
+    showToast('Session is closed — tap Reopen Session to unlock');
+    return;
+  }
+  openPinModal('lock');
+}
+
+function toggleCloseSession() {
+  if (!isHost()) return;
+  openPinModal(state.meta.closed ? 'reopen' : 'close');
 }
 
 // Firebase Multi-Phone Sync, Flexible Config Parser & Offline-to-Live Merge
@@ -2031,9 +2186,11 @@ function saveFirebaseConfig() {
     localStorage.setItem(STORAGE_FB_CFG, JSON.stringify(parsed));
     if (initFirebase()) {
       closeModal('cloudModal');
-      if (roomCode) {
-        connectToRoom(roomCode);
-        showToast(`Firebase connected — syncing room ${roomCode}...`);
+      const typedRoom = ($('inpRoomCode')?.value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
+      const targetRoom = roomCode || typedRoom;
+      if (targetRoom) {
+        connectToRoom(targetRoom);
+        showToast(`Firebase connected — syncing room ${targetRoom}...`);
       } else {
         showToast('Cloud Ready! Now create or join a Room Code in Manage.');
       }
@@ -2144,7 +2301,7 @@ function connectToRoom(code) {
     const hasLocalScores = Object.keys(state.scores || {}).length > 0;
     const hasLocalOverrides = Object.keys(state.courtOverrides || {}).length > 0;
 
-    if (!initialSyncDone && isSameRoomReconnect && (hasLocalScores || hasLocalOverrides)) {
+    if (!initialSyncDone && isSameRoomReconnect && !state.meta.closed && (hasLocalScores || hasLocalOverrides)) {
       initialSyncDone = true;
       state.scores = { ...(remote.scores || {}), ...state.scores };
       state.courtOverrides = { ...(remote.courtOverrides || {}), ...state.courtOverrides };
@@ -2167,7 +2324,7 @@ function connectToRoom(code) {
 
     const activeEl = document.activeElement;
     const isTypingScore = activeEl && activeEl.matches && activeEl.matches('[data-score]');
-    if (isTypingScore) {
+    if (isTypingScore && !state.meta.closed) {
       updateHeaderAndScoreboard();
       renderCatStrips();
     } else {
@@ -2202,21 +2359,6 @@ function pushCourtOverrideToFirestore(matchId, courtNum) {
 function pushFullStateToFirestore() {
   if (!db || !isLiveRoom || !roomCode) return;
   db.collection('friendly_rooms').doc(roomCode).set(state, { merge: true }).catch(() => {});
-}
-
-function toggleEventLock() {
-  if (!isHost()) return;
-  const pin = prompt(state.meta.locked ? 'Enter 4-digit Host PIN to UNLOCK:' : 'Enter 4-digit Host PIN to LOCK event:');
-  if (pin === null) return;
-  if (pin.trim() !== String(state.meta.hostPin)) {
-    showToast('Incorrect Host PIN');
-    return;
-  }
-  state.meta.locked = !state.meta.locked;
-  saveLocalState();
-  pushFullStateToFirestore();
-  renderAll();
-  showToast(state.meta.locked ? 'Event locked (read-only for captains)' : 'Event unlocked');
 }
 
 function copyShareLink() {
