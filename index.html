@@ -735,6 +735,7 @@ const DEFAULT_FIREBASE_CONFIG = {
 const STORAGE_ACTIVE = 'spkl_friendly_active_v3';
 const STORAGE_HISTORY = 'spkl_friendly_history_v1';
 const STORAGE_FB_CFG = 'spkl_firebase_config';
+const STORAGE_ROOM = 'spkl_active_room';
 
 const CAT_INFO = {
   MX: { code: 'MX', name: 'Mixed Doubles', short: 'Mix' },
@@ -1888,7 +1889,7 @@ function importBackupJson(ev) {
   ev.target.value = '';
 }
 
-// Firebase Multi-Phone Sync & Flexible Config Parser
+// Firebase Multi-Phone Sync, Flexible Config Parser & Offline-to-Live Merge
 function getActiveFirebaseConfig() {
   try {
     const saved = localStorage.getItem(STORAGE_FB_CFG);
@@ -1976,11 +1977,21 @@ function saveFirebaseConfig() {
 
 function clearFirebaseConfig() {
   localStorage.removeItem(STORAGE_FB_CFG);
+  localStorage.removeItem(STORAGE_ROOM);
   if (roomUnsub) { roomUnsub(); roomUnsub = null; }
   db = null;
   isLiveRoom = false;
+  roomCode = '';
+  currentRole = 'host';
+
+  try {
+    const url = new URL(location.href);
+    url.searchParams.delete('room');
+    history.replaceState({}, '', url.toString());
+  } catch (e) {}
+
   closeModal('cloudModal');
-  updateHeaderAndScoreboard();
+  renderAll();
   showToast('Switched to Offline Local mode');
 }
 
@@ -2003,6 +2014,7 @@ function createOrJoinLiveRoom() {
   roomCode = code;
   currentRole = 'host';
   sessionStorage.setItem(`spkl_role_${roomCode}`, 'host');
+  localStorage.setItem(STORAGE_ROOM, roomCode);
 
   try {
     const url = new URL(location.href);
@@ -2028,14 +2040,41 @@ function connectToRoom(code) {
   if (!db) return;
   if (roomUnsub) roomUnsub();
   roomCode = code;
+
+  const savedRoom = (localStorage.getItem(STORAGE_ROOM) || '').trim().toUpperCase();
+  const isSameRoomReconnect = savedRoom === code;
+  localStorage.setItem(STORAGE_ROOM, code);
+  let initialSyncDone = false;
+
   roomUnsub = db.collection('friendly_rooms').doc(code).onSnapshot(snap => {
     if (!snap.exists) return;
     isLiveRoom = true;
     const remote = snap.data() || {};
+
     state.meta = { ...state.meta, ...(remote.meta || {}) };
     state.roster = { ...state.roster, ...(remote.roster || {}) };
-    state.scores = remote.scores || {};
-    state.courtOverrides = remote.courtOverrides || {};
+
+    const hasLocalScores = Object.keys(state.scores || {}).length > 0;
+    const hasLocalOverrides = Object.keys(state.courtOverrides || {}).length > 0;
+
+    if (!initialSyncDone && isSameRoomReconnect && (hasLocalScores || hasLocalOverrides)) {
+      initialSyncDone = true;
+      state.scores = { ...(remote.scores || {}), ...state.scores };
+      state.courtOverrides = { ...(remote.courtOverrides || {}), ...state.courtOverrides };
+
+      const mergePayload = {};
+      Object.entries(state.scores).forEach(([mid, sc]) => { mergePayload[`scores.${mid}`] = sc; });
+      Object.entries(state.courtOverrides).forEach(([mid, ct]) => { mergePayload[`courtOverrides.${mid}`] = ct; });
+      if (Object.keys(mergePayload).length > 0) {
+        db.collection('friendly_rooms').doc(code).update(mergePayload).catch(() => {});
+      }
+      showToast('Offline scores synced to live room');
+    } else {
+      initialSyncDone = true;
+      state.scores = remote.scores || {};
+      state.courtOverrides = remote.courtOverrides || {};
+    }
+
     ensureRosterSlots(state);
     saveLocalState();
 
