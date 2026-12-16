@@ -7,7 +7,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="SPKL Friendly">
-<title>Splendid Pickle KL vs Dinkedin — Inter-Club Friendly Manager</title>
+<title>Inter-Club Friendly Manager — Splendid Pickle KL</title>
 <style>
   :root {
     --navy: #0B1F3A;
@@ -43,6 +43,104 @@
   }
   button:active { transform: scale(0.98); }
   button:disabled { opacity: 0.45; cursor: not-allowed; transform: none; }
+
+  /* PUBLIC LANDING LOBBY */
+  #publicLobby {
+    min-height: 100vh;
+    background: var(--bg);
+  }
+  .lobby-hero {
+    background: linear-gradient(135deg, var(--navy) 0%, var(--navy-2) 100%);
+    color: #fff;
+    padding: calc(18px + env(safe-area-inset-top)) 16px 26px;
+    border-bottom: 4px solid var(--gold);
+  }
+  .lobby-hero-inner {
+    max-width: 980px; margin: 0 auto;
+  }
+  .lobby-brand-row {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 14px;
+  }
+  .lobby-badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    background: rgba(245,183,0,0.16); color: var(--gold);
+    border: 1px solid rgba(245,183,0,0.45);
+    padding: 4px 10px; border-radius: 999px; font-size: 11px; font-weight: 900;
+    letter-spacing: 0.4px;
+  }
+  .lobby-hero h1 {
+    margin: 0 0 6px; font-size: 24px; font-weight: 900; letter-spacing: -0.3px;
+  }
+  .lobby-hero p {
+    margin: 0; font-size: 13px; color: #cbd5e1; max-width: 620px;
+  }
+  .lobby-wrap {
+    max-width: 980px; margin: 0 auto;
+    padding: 16px 12px 48px;
+  }
+  .portal-grid {
+    display: grid; grid-template-columns: 1fr; gap: 12px;
+    margin-bottom: 18px;
+  }
+  @media (min-width: 760px) {
+    .portal-grid { grid-template-columns: repeat(3, 1fr); }
+  }
+  .portal-card {
+    background: var(--card); border: 1.5px solid var(--border);
+    border-radius: 16px; padding: 16px; box-shadow: var(--shadow);
+    display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .portal-card.host-card { border-top: 4px solid var(--gold); }
+  .portal-card.cap-card { border-top: 4px solid var(--lime); }
+  .portal-card.spec-card { border-top: 4px solid #38bdf8; }
+  .portal-tag {
+    display: inline-block; font-size: 10.5px; font-weight: 900;
+    padding: 3px 8px; border-radius: 6px; margin-bottom: 8px;
+    letter-spacing: 0.4px; text-transform: uppercase;
+  }
+  .portal-card.host-card .portal-tag { background: #fef3c7; color: #92400e; }
+  .portal-card.cap-card .portal-tag { background: #ecfccb; color: #365314; }
+  .portal-card.spec-card .portal-tag { background: #e0f2fe; color: #075985; }
+  .portal-card h2 {
+    margin: 0 0 6px; font-size: 16px; font-weight: 900; color: var(--navy);
+  }
+  .portal-card p {
+    margin: 0 0 12px; font-size: 12.5px; color: var(--muted);
+  }
+  .portal-inputs { display: grid; gap: 8px; margin-bottom: 10px; }
+  .portal-inputs input {
+    width: 100%; padding: 10px 11px; border-radius: 10px;
+    border: 1.5px solid #cbd5e1; background: #f8fafc; font-weight: 700;
+  }
+  .portal-inputs input:focus { outline: none; border-color: var(--navy); background: #fff; }
+  .portal-btn { width: 100%; padding: 11px 14px; font-size: 13.5px; }
+
+  .dir-head {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; margin-bottom: 10px;
+  }
+  .dir-head h3 { margin: 0; font-size: 16px; font-weight: 900; color: var(--navy); }
+  .team-dir-grid {
+    display: grid; grid-template-columns: 1fr; gap: 10px;
+  }
+  @media (min-width: 660px) {
+    .team-dir-grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  .team-dir-card {
+    background: #f8fafc; border: 1.5px solid var(--border);
+    border-radius: 12px; padding: 12px;
+  }
+  .team-dir-top {
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;
+  }
+  .team-dir-name { font-size: 14px; font-weight: 900; color: var(--navy); }
+  .team-dir-tag {
+    background: var(--navy); color: var(--gold); padding: 2px 8px;
+    border-radius: 6px; font-size: 10.5px; font-weight: 900;
+  }
+  .team-dir-meta { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+  .team-dir-notes { font-size: 12px; color: #334155; }
 
   /* Sticky Compact Bar on Scroll */
   .sticky-mini {
@@ -344,6 +442,46 @@
   .sync-diag.err { background: #fee2e2; color: var(--danger); }
   .sync-diag.ok { background: #dcfce7; color: var(--ok); }
 
+  /* Activity Audit Log */
+  .log-list {
+    display: grid; gap: 8px; max-height: 440px; overflow-y: auto;
+  }
+  .log-item {
+    background: #f8fafc; border: 1px solid var(--border);
+    border-left: 4px solid var(--navy);
+    border-radius: 10px; padding: 9px 11px;
+  }
+  .log-item.log-score { border-left-color: var(--lime); }
+  .log-item.log-court { border-left-color: var(--coral); }
+  .log-item.log-roster { border-left-color: var(--gold); }
+  .log-top {
+    display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center;
+    gap: 6px; margin-bottom: 3px;
+  }
+  .log-actor {
+    display: inline-block; padding: 2px 7px; border-radius: 6px;
+    font-size: 10.5px; font-weight: 900; background: #e2e8f0; color: var(--navy);
+  }
+  .log-actor.host { background: #fef3c7; color: #92400e; }
+  .log-actor.cap-a { background: #ecfccb; color: #365314; }
+  .log-actor.cap-b { background: #ffedd5; color: #9a3412; }
+  .log-time { font-size: 11px; font-weight: 700; color: var(--muted); }
+  .log-msg { font-size: 12.5px; font-weight: 700; color: var(--text); }
+  .log-detail { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+
+  /* Code Box in Manage */
+  .code-cards {
+    display: grid; grid-template-columns: 1fr; gap: 8px; margin-top: 8px;
+  }
+  @media (min-width: 640px) { .code-cards { grid-template-columns: repeat(2, 1fr); } }
+  .code-pill-box {
+    background: #f8fafc; border: 1.5px solid var(--border);
+    border-radius: 10px; padding: 9px 11px;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  }
+  .code-pill-box strong { display: block; font-size: 11px; color: var(--muted); }
+  .code-pill-box span { font-size: 14px; font-weight: 900; color: var(--navy); letter-spacing: 0.4px; }
+
   /* Fixed Bottom Navigation */
   .bottom-nav {
     position: fixed; left: 0; right: 0; bottom: 0; z-index: 120;
@@ -353,14 +491,14 @@
   }
   .bottom-nav-inner {
     max-width: 980px; margin: 0 auto;
-    display: grid; grid-template-columns: repeat(5, 1fr); gap: 4px;
+    display: grid; grid-template-columns: repeat(6, 1fr); gap: 3px;
   }
   .nav-btn {
     background: transparent; color: var(--muted); padding: 6px 2px;
     border-radius: 10px; display: flex; flex-direction: column; align-items: center; gap: 3px;
-    font-size: 11px; font-weight: 800;
+    font-size: 10.5px; font-weight: 800;
   }
-  .nav-btn svg { width: 20px; height: 20px; stroke: currentColor; fill: none; stroke-width: 2; }
+  .nav-btn svg { width: 19px; height: 19px; stroke: currentColor; fill: none; stroke-width: 2; }
   .nav-btn.active { color: var(--navy); background: #eff6ff; }
 
   /* Modals */
@@ -371,7 +509,7 @@
   }
   .modal-backdrop.open { display: flex; }
   .modal-card {
-    background: #fff; width: 100%; max-width: 440px; max-height: 90vh; overflow-y: auto;
+    background: #fff; width: 100%; max-width: 450px; max-height: 90vh; overflow-y: auto;
     border-radius: 16px; padding: 18px; box-shadow: 0 20px 45px rgba(0,0,0,0.35);
   }
   .modal-card h3 { margin: 0 0 6px; font-size: 17px; font-weight: 900; color: var(--navy); }
@@ -423,7 +561,6 @@
   .sched-export-bar span { font-size: 12px; font-weight: 800; color: var(--navy); }
   .sched-export-btns { display: flex; flex-wrap: wrap; gap: 6px; }
   .sched-export-btns button { padding: 6px 11px; font-size: 11.5px; }
-
 </style>
 </head>
 <body>
@@ -433,328 +570,548 @@
   <button id="toastUndoBtn" class="toast-undo" type="button" style="display:none" onclick="undoLastScore()">Undo</button>
 </div>
 
-<!-- STICKY COMPACT SCOREBAR ON SCROLL -->
-<div id="stickyMini" class="sticky-mini" onclick="window.scrollTo({top:0,behavior:'smooth'})">
-  <div class="sticky-mini-score" id="stickyMiniScore">SPKL 0 – 0 DK</div>
-  <div class="sticky-mini-sub" id="stickyMiniSub">0 / 98 · Top ↑</div>
-</div>
-
-<header class="topbar" id="mainTopbar">
-  <div class="topbar-inner">
-    <div class="status-strip">
-      <div class="pill-group">
-        <button id="syncPill" class="pill pill-sync" type="button" onclick="openCloudModal()">
+<!-- ========================================================= -->
+<!-- 1. PUBLIC LANDING LOBBY (DEFAULT ENTRY FOR ALL VISITORS)   -->
+<!-- ========================================================= -->
+<div id="publicLobby">
+  <div class="lobby-hero">
+    <div class="lobby-hero-inner">
+      <div class="lobby-brand-row">
+        <span class="lobby-badge">SPLENDID PICKLE KL · INTER-CLUB PORTAL</span>
+        <button id="lobbySyncPill" class="pill pill-sync" type="button" onclick="openCloudModal()">
           <span class="dot"></span>
-          <span id="syncText">Offline Local</span>
+          <span id="lobbySyncText">Connecting Cloud...</span>
         </button>
-        <span id="rolePill" class="pill pill-role">HOST</span>
-        <span id="lockPill" class="pill pill-lock" style="display:none">LOCKED</span>
-        <span id="closedPill" class="pill pill-closed" style="display:none">SESSION CLOSED</span>
       </div>
-      <div class="pill-group">
-        <button id="btnSwitchRole" class="btn-mini" type="button" onclick="openAccessGate(true)">Switch Role</button>
-        <button id="btnShareLink" class="btn-mini btn-gold" type="button" onclick="copyShareLink()">Share Link</button>
-      </div>
-    </div>
-
-    <div class="event-head">
-      <h1 id="hdrTitle" class="event-title">Splendid Pickle KL vs Dinkedin Friendly</h1>
-      <div id="hdrSub" class="event-meta">2026-12-16 · Inter-Club 7×7 Friendly</div>
-    </div>
-
-    <div class="scoreboard">
-      <div class="sb-grid">
-        <div class="club-box">
-          <span id="homeTagBadge" class="club-tag tag-home">SPKL</span>
-          <div id="homeClubName" class="club-name">Splendid Pickle KL</div>
-          <div id="homeTotalWins" class="club-wins wins-home">0</div>
-        </div>
-        <div class="sb-center">
-          <strong id="playedCounter">0 / 98</strong>
-          <span id="clinchTargetLbl">Clinch: 50</span>
-        </div>
-        <div class="club-box">
-          <span id="awayTagBadge" class="club-tag tag-away">DK</span>
-          <div id="awayClubName" class="club-name">Dinkedin</div>
-          <div id="awayTotalWins" class="club-wins wins-away">0</div>
-        </div>
-      </div>
-
-      <div class="clinch-wrap">
-        <div class="clinch-labels">
-          <span id="homePointsLbl">PF: 0</span>
-          <span id="clinchStatusLbl">Race to 50 wins</span>
-          <span id="awayPointsLbl">PF: 0</span>
-        </div>
-        <div class="tug-bar">
-          <div id="tugHome" class="tug-home" style="width:0%"></div>
-          <div class="tug-mid"></div>
-          <div id="tugAway" class="tug-away" style="width:0%"></div>
-        </div>
-        <div id="clinchBanner" class="clinch-banner" style="display:none"></div>
-      </div>
+      <h1>Inter-Club Pickleball Friendly Hub</h1>
+      <p>Private match rooms with role-based access and full change logs. Create a friendly room as Host, join with your Captain ID, or enter a Spectator ID to watch live scores.</p>
     </div>
   </div>
-</header>
 
-<main>
-  <!-- TAB 1: MATCHES -->
-  <section id="view-matches" class="view-section active">
-    <!-- COLLAPSIBLE ON-COURT NOW / NEXT UP BOARD -->
-    <div class="court-board" id="liveCourtBoard">
-      <div class="cb-head" onclick="toggleCourtBoard()">
-        <span class="cb-title"><span class="cb-live-dot"></span> On-Court Now / Next Up</span>
-        <span id="cbToggleTxt" style="font-size:11px;font-weight:800;color:var(--muted)">Hide ▴</span>
+  <div class="lobby-wrap">
+    <!-- 3 ROLE ENTRY CARDS -->
+    <div class="portal-grid">
+      <!-- HOST -->
+      <div class="portal-card host-card">
+        <div>
+          <span class="portal-tag">Host Admin</span>
+          <h2>Create or Resume Friendly</h2>
+          <p>Set up clubs, categories, courts, and generate Room ID, Captain IDs, and Spectator ID.</p>
+          <div class="portal-inputs">
+            <input id="lobbyHostRoom" type="text" placeholder="Existing Room ID (optional)">
+            <input id="lobbyHostPin" type="password" inputmode="numeric" maxlength="4" placeholder="Host PIN (if resuming)">
+          </div>
+        </div>
+        <div style="display:grid;gap:7px">
+          <button class="btn-gold portal-btn" type="button" onclick="openCreateFriendlyModal()">+ Create New Friendly Room</button>
+          <button class="btn-outline portal-btn" style="padding:8px 12px;font-size:12.5px" type="button" onclick="enterAsHostFromLobby()">Resume Existing Room</button>
+        </div>
       </div>
-      <div class="cb-grid" id="cbGrid"></div>
-    </div>
 
-    <div id="matchCatStrip" class="cat-strip"></div>
-    <div class="toolbar">
-      <select id="groupBySel" onchange="renderMatches()">
-        <option value="wave">By Wave</option>
-        <option value="set">By Set</option>
-      </select>
-      <select id="setFilterSel" onchange="renderMatches()"></select>
-      <select id="courtFilterSel" onchange="renderMatches()"></select>
-      <select id="statusFilterSel" onchange="renderMatches()">
-        <option value="all">All Status</option>
-        <option value="pending">Pending</option>
-        <option value="completed">Completed</option>
-        <option value="tie">Ties / Warnings</option>
-      </select>
-      <input id="searchInput" type="search" placeholder="Search pair, player, court or wave..." oninput="renderMatches()">
-    </div>
-    <div class="sched-export-bar">
-      <span>Schedule Export (All Categories)</span>
-      <div class="sched-export-btns">
-        <button class="btn-outline" type="button" onclick="exportScheduleCsv()">Export Schedule CSV</button>
-        <button class="btn-navy" type="button" onclick="exportSchedulePdf()">Export Schedule PDF</button>
+      <!-- CAPTAIN -->
+      <div class="portal-card cap-card">
+        <div>
+          <span class="portal-tag">Team Captain</span>
+          <h2>Captain Court & Score Login</h2>
+          <p>Enter your Room ID and Captain ID (Home or Away) to log scores, change courts, and manage your roster.</p>
+          <div class="portal-inputs">
+            <input id="lobbyCapRoom" type="text" placeholder="Room ID (e.g. SPKL-842)">
+            <input id="lobbyCapId" type="text" placeholder="Captain ID (e.g. CAP-A12 or CAP-B34)">
+          </div>
+        </div>
+        <button class="btn-lime portal-btn" type="button" onclick="enterAsCaptainFromLobby()">Enter as Captain</button>
+      </div>
+
+      <!-- SPECTATOR -->
+      <div class="portal-card spec-card">
+        <div>
+          <span class="portal-tag">Live Spectator</span>
+          <h2>Watch Live Scoreboard</h2>
+          <p>Enter the Spectator ID shared by the Host to follow live scores, standings, and activity updates.</p>
+          <div class="portal-inputs">
+            <input id="lobbySpecId" type="text" placeholder="Spectator ID (e.g. SPEC-9041)">
+            <input id="lobbySpecRoom" type="text" placeholder="Room ID (optional if unique Spec ID)">
+          </div>
+        </div>
+        <button class="btn-navy portal-btn" type="button" onclick="enterAsSpectatorFromLobby()">Watch Live Friendly</button>
       </div>
     </div>
-    <div id="matchesContainer"></div>
-  </section>
 
-  <!-- TAB 2: MATRIX -->
-  <section id="view-matrix" class="view-section">
-    <div id="matrixCatStrip" class="cat-strip"></div>
+    <!-- PUBLIC CLUB DIRECTORY -->
     <div class="panel">
-      <h3 id="matrixHeading">Head-to-Head Matchup Matrix</h3>
-      <p style="margin:0 0 10px;font-size:12px;color:var(--muted)">Tap any cell to log or edit scores and court assignment.</p>
-      <div id="matrixContainer" class="table-wrap"></div>
+      <div class="dir-head">
+        <h3>Public Club & Friendly Directory</h3>
+        <button class="btn-gold" style="padding:8px 13px;font-size:12.5px" type="button" onclick="openTeamListingModal()">+ List Your Club</button>
+      </div>
+      <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted)">Public clubs open for inter-club friendlies. Live match rooms remain private until accessed with a valid Room / Captain / Spectator ID.</p>
+      <div id="publicTeamDirGrid" class="team-dir-grid"></div>
     </div>
-  </section>
+  </div>
+</div>
 
-  <!-- TAB 3: STANDINGS -->
-  <section id="view-standings" class="view-section">
-    <div class="panel">
-      <h3>Club Breakdown by Category</h3>
-      <div id="standingsContainer" class="table-wrap"></div>
-      <div class="field" style="margin-top:12px;max-width:340px">
-        <label>Summary & Result Card MVP Ranking Mode</label>
-        <select id="mvpModeSel">
-          <option value="overall">Top 3 Overall Performers + Category Top 1</option>
-          <option value="per_team">Top 3 Performers from Each Team + Category Top 1</option>
+<!-- ========================================================= -->
+<!-- 2. PRIVATE FRIENDLY ROOM WORKSPACE (AFTER ROLE LOGIN)      -->
+<!-- ========================================================= -->
+<div id="roomApp" style="display:none">
+  <!-- STICKY COMPACT SCOREBAR ON SCROLL -->
+  <div id="stickyMini" class="sticky-mini" onclick="window.scrollTo({top:0,behavior:'smooth'})">
+    <div class="sticky-mini-score" id="stickyMiniScore">SPKL 0 – 0 DK</div>
+    <div class="sticky-mini-sub" id="stickyMiniSub">0 / 98 · Top ↑</div>
+  </div>
+
+  <header class="topbar" id="mainTopbar">
+    <div class="topbar-inner">
+      <div class="status-strip">
+        <div class="pill-group">
+          <button id="syncPill" class="pill pill-sync" type="button" onclick="openCloudModal()">
+            <span class="dot"></span>
+            <span id="syncText">Offline Local</span>
+          </button>
+          <span id="rolePill" class="pill pill-role">HOST</span>
+          <span id="lockPill" class="pill pill-lock" style="display:none">LOCKED</span>
+          <span id="closedPill" class="pill pill-closed" style="display:none">SESSION CLOSED</span>
+        </div>
+        <div class="pill-group">
+          <button class="btn-mini" type="button" onclick="exitToPublicLobby()">← Public Lobby</button>
+          <button id="btnSwitchRole" class="btn-mini" type="button" onclick="openAccessGate(true)">Switch Role</button>
+          <button id="btnShareLink" class="btn-mini btn-gold" type="button" onclick="copyShareLink()">Share Access</button>
+        </div>
+      </div>
+
+      <div class="event-head">
+        <h1 id="hdrTitle" class="event-title">Splendid Pickle KL vs Dinkedin Friendly</h1>
+        <div id="hdrSub" class="event-meta">2026-12-16 · Inter-Club 7×7 Friendly</div>
+      </div>
+
+      <div class="scoreboard">
+        <div class="sb-grid">
+          <div class="club-box">
+            <span id="homeTagBadge" class="club-tag tag-home">SPKL</span>
+            <div id="homeClubName" class="club-name">Splendid Pickle KL</div>
+            <div id="homeTotalWins" class="club-wins wins-home">0</div>
+          </div>
+          <div class="sb-center">
+            <strong id="playedCounter">0 / 98</strong>
+            <span id="clinchTargetLbl">Clinch: 50</span>
+          </div>
+          <div class="club-box">
+            <span id="awayTagBadge" class="club-tag tag-away">DK</span>
+            <div id="awayClubName" class="club-name">Dinkedin</div>
+            <div id="awayTotalWins" class="club-wins wins-away">0</div>
+          </div>
+        </div>
+
+        <div class="clinch-wrap">
+          <div class="clinch-labels">
+            <span id="homePointsLbl">PF: 0</span>
+            <span id="clinchStatusLbl">Race to 50 wins</span>
+            <span id="awayPointsLbl">PF: 0</span>
+          </div>
+          <div class="tug-bar">
+            <div id="tugHome" class="tug-home" style="width:0%"></div>
+            <div class="tug-mid"></div>
+            <div id="tugAway" class="tug-away" style="width:0%"></div>
+          </div>
+          <div id="clinchBanner" class="clinch-banner" style="display:none"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- TAB 1: MATCHES -->
+    <section id="view-matches" class="view-section active">
+      <!-- COLLAPSIBLE ON-COURT NOW / NEXT UP BOARD -->
+      <div class="court-board" id="liveCourtBoard">
+        <div class="cb-head" onclick="toggleCourtBoard()">
+          <span class="cb-title"><span class="cb-live-dot"></span> On-Court Now / Next Up</span>
+          <span id="cbToggleTxt" style="font-size:11px;font-weight:800;color:var(--muted)">Hide ▴</span>
+        </div>
+        <div class="cb-grid" id="cbGrid"></div>
+      </div>
+
+      <div id="matchCatStrip" class="cat-strip"></div>
+      <div class="toolbar">
+        <select id="groupBySel" onchange="renderMatches()">
+          <option value="wave">By Wave</option>
+          <option value="set">By Set</option>
         </select>
+        <select id="setFilterSel" onchange="renderMatches()"></select>
+        <select id="courtFilterSel" onchange="renderMatches()"></select>
+        <select id="statusFilterSel" onchange="renderMatches()">
+          <option value="all">All Status</option>
+          <option value="pending">Pending</option>
+          <option value="completed">Completed</option>
+          <option value="tie">Ties / Warnings</option>
+        </select>
+        <input id="searchInput" type="search" placeholder="Search pair, player, court or wave..." oninput="renderMatches()">
       </div>
-      <div class="btn-row">
-        <button class="btn-lime" type="button" onclick="copyWhatsAppSummary()">Copy WhatsApp Summary</button>
-        <button class="btn-navy" type="button" onclick="downloadScorecardPng()">Download Result Card (PNG)</button>
+      <div class="sched-export-bar">
+        <span>Schedule Export (All Categories)</span>
+        <div class="sched-export-btns">
+          <button class="btn-outline" type="button" onclick="exportScheduleCsv()">Export Schedule CSV</button>
+          <button class="btn-navy" type="button" onclick="exportSchedulePdf()">Export Schedule PDF</button>
+        </div>
       </div>
-    </div>
-  </section>
+      <div id="matchesContainer"></div>
+    </section>
 
-  <!-- TAB 4: LEADERS -->
-  <section id="view-leaders" class="view-section">
-    <div class="panel">
-      <h3>Pair Leaderboard</h3>
-      <div class="form-grid two" style="margin-bottom:10px">
-        <div class="field">
-          <label>Filter by Club</label>
-          <select id="leaderClubSel" onchange="renderLeaders()">
-            <option value="all">All Clubs</option>
-            <option value="home">Home Club</option>
-            <option value="away">Away Club</option>
+    <!-- TAB 2: MATRIX -->
+    <section id="view-matrix" class="view-section">
+      <div id="matrixCatStrip" class="cat-strip"></div>
+      <div class="panel">
+        <h3 id="matrixHeading">Head-to-Head Matchup Matrix</h3>
+        <p style="margin:0 0 10px;font-size:12px;color:var(--muted)">Tap any cell to log or edit scores and court assignment.</p>
+        <div id="matrixContainer" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 3: STANDINGS -->
+    <section id="view-standings" class="view-section">
+      <div class="panel">
+        <h3>Club Breakdown by Category</h3>
+        <div id="standingsContainer" class="table-wrap"></div>
+        <div class="field" style="margin-top:12px;max-width:340px">
+          <label>Summary & Result Card MVP Ranking Mode</label>
+          <select id="mvpModeSel">
+            <option value="overall">Top 3 Overall Performers + Category Top 1</option>
+            <option value="per_team">Top 3 Performers from Each Team + Category Top 1</option>
           </select>
         </div>
-        <div class="field">
-          <label>Filter by Category</label>
-          <select id="leaderCatSel" onchange="renderLeaders()"></select>
+        <div class="btn-row">
+          <button class="btn-lime" type="button" onclick="copyWhatsAppSummary()">Copy WhatsApp Summary</button>
+          <button class="btn-navy" type="button" onclick="downloadScorecardPng()">Download Result Card (PNG)</button>
         </div>
       </div>
-      <div id="leadersContainer" class="table-wrap"></div>
-    </div>
-  </section>
+    </section>
 
-  <!-- TAB 5: MANAGE -->
-  <section id="view-manage" class="view-section">
-    <!-- Live Room & Session Control -->
-    <div class="panel">
-      <h3>Live Room, Access Codes & Session Control</h3>
+    <!-- TAB 4: LEADERS -->
+    <section id="view-leaders" class="view-section">
+      <div class="panel">
+        <h3>Pair Leaderboard</h3>
+        <div class="form-grid two" style="margin-bottom:10px">
+          <div class="field">
+            <label>Filter by Club</label>
+            <select id="leaderClubSel" onchange="renderLeaders()">
+              <option value="all">All Clubs</option>
+              <option value="home">Home Club</option>
+              <option value="away">Away Club</option>
+            </select>
+          </div>
+          <div class="field">
+            <label>Filter by Category</label>
+            <select id="leaderCatSel" onchange="renderLeaders()"></select>
+          </div>
+        </div>
+        <div id="leadersContainer" class="table-wrap"></div>
+      </div>
+    </section>
+
+    <!-- TAB 5: AUDIT LOG -->
+    <section id="view-log" class="view-section">
+      <div class="panel">
+        <div style="display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin-bottom:10px">
+          <h3 style="margin:0">Activity & Audit Change Log</h3>
+          <select id="logFilterSel" style="padding:6px 10px;border-radius:8px;border:1px solid var(--border);font-weight:700" onchange="renderActivityLog()">
+            <option value="all">All Changes</option>
+            <option value="score">Score Updates</option>
+            <option value="court">Court Changes</option>
+            <option value="roster">Roster & Settings</option>
+          </select>
+        </div>
+        <p style="margin:0 0 10px;font-size:12px;color:var(--muted)">Every score entry, court reassignment, and roster edit by Host or either Captain is automatically logged with timestamp and identity.</p>
+        <div id="activityLogList" class="log-list"></div>
+      </div>
+    </section>
+
+    <!-- TAB 6: MANAGE (HOST & CAPTAIN ROSTER) -->
+    <section id="view-manage" class="view-section">
+      <!-- Host-Only Room & Session Control -->
+      <div id="hostOnlyManageBlocks">
+        <div class="panel">
+          <h3>Room Credentials & Session Control</h3>
+          <p style="margin:0 0 10px;font-size:12px;color:var(--muted)">Share the Room ID + Captain ID with each team captain, or the Spectator ID for read-only live viewing.</p>
+
+          <div class="code-cards" id="credentialSummaryCards"></div>
+
+          <div class="form-grid two" style="margin-top:12px">
+            <div class="field">
+              <label>Room ID (e.g. SPKL-842)</label>
+              <input id="inpRoomCode" type="text" placeholder="SPKL-842">
+            </div>
+            <div class="field">
+              <label>4-Digit Host PIN (Required)</label>
+              <input id="inpHostPin" type="password" inputmode="numeric" maxlength="4" placeholder="1234">
+            </div>
+            <div class="field">
+              <label>Home Team Captain ID</label>
+              <input id="inpCaptainHomeCode" type="text" placeholder="CAP-A123">
+            </div>
+            <div class="field">
+              <label>Away Team Captain ID</label>
+              <input id="inpCaptainAwayCode" type="text" placeholder="CAP-B456">
+            </div>
+            <div class="field">
+              <label>Spectator ID (Unique Live Access Code)</label>
+              <input id="inpSpectatorCode" type="text" placeholder="SPEC-9041">
+            </div>
+          </div>
+          <div id="syncDiagBox" class="sync-diag">Status: Offline Local</div>
+          <div class="btn-row">
+            <button class="btn-navy" type="button" onclick="createOrJoinLiveRoom()">Save & Sync Live Room</button>
+            <button class="btn-outline" type="button" onclick="copyFullInviteText()">Copy All Room Codes</button>
+            <button id="btnToggleLock" class="btn-gold" type="button" onclick="promptHostAction('lock')">Lock Event</button>
+            <button id="btnCloseSession" class="btn-danger" type="button" onclick="promptHostAction('close')">Close Session</button>
+          </div>
+        </div>
+
+        <!-- Event & Club Details -->
+        <div class="panel">
+          <h3>Event & Club Setup</h3>
+          <div class="form-grid two">
+            <div class="field">
+              <label>Tournament Name</label>
+              <input id="inpEventName" type="text">
+            </div>
+            <div class="field">
+              <label>Event Date</label>
+              <input id="inpEventDate" type="date">
+            </div>
+            <div class="field">
+              <label>Subtitle / Venue</label>
+              <input id="inpEventSub" type="text">
+            </div>
+            <div class="field">
+              <label>Global Default Courts (1–16)</label>
+              <input id="inpCourtCount" type="number" min="1" max="16">
+            </div>
+            <div class="field">
+              <label>Home Club Name</label>
+              <input id="inpHomeName" type="text">
+            </div>
+            <div class="field">
+              <label>Home Tag (≤6 chars)</label>
+              <input id="inpHomeTag" type="text" maxlength="6">
+            </div>
+            <div class="field">
+              <label>Away Club Name</label>
+              <input id="inpAwayName" type="text">
+            </div>
+            <div class="field">
+              <label>Away Tag (≤6 chars)</label>
+              <input id="inpAwayTag" type="text" maxlength="6">
+            </div>
+          </div>
+          <div class="btn-row">
+            <button class="btn-navy" type="button" onclick="saveEventMeta()">Save Event & Court Setup</button>
+          </div>
+        </div>
+
+        <!-- Competition Format & Balanced Court Pools -->
+        <div class="panel">
+          <h3>Competition Format & Balanced Court Pools</h3>
+          <div class="field" style="margin-bottom:10px">
+            <label>Active Categories (At least 1 required)</label>
+            <div id="catCheckboxRow" class="chip-row"></div>
+          </div>
+          <div class="form-grid two">
+            <div class="field">
+              <label>Pairs per Club per Category (2–16)</label>
+              <input id="inpPairCount" type="number" min="2" max="16">
+            </div>
+            <div class="field">
+              <label>Total Scheduled Matches</label>
+              <input id="inpTotalPreview" type="text" readonly style="background:#f1f5f9;font-weight:800">
+            </div>
+          </div>
+          <div id="catCourtPoolsBox" class="form-grid two" style="margin-top:10px"></div>
+          <div id="courtLoadSummary" class="court-load-pills"></div>
+          <div class="btn-row">
+            <button class="btn-navy" type="button" onclick="applyFormatChanges()">Apply Format & Court Pools</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Player Roster & Bulk WhatsApp Paste (Host edits both; Captains edit their own side) -->
+      <div class="panel">
+        <h3 id="rosterPanelTitle">Player Roster</h3>
+        <div class="field" style="margin-bottom:10px">
+          <label>Category Roster</label>
+          <select id="rosterCatSel" onchange="renderRosterEditor()"></select>
+        </div>
+
+        <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px">
+          <label style="display:block;font-size:11.5px;font-weight:800;color:var(--navy);margin-bottom:4px">
+            Quick Paste WhatsApp Lineup (1 pair per line, e.g. "1. Ali / Abu")
+          </label>
+          <textarea id="bulkRosterInput" rows="4" placeholder="1. Ahmad Faizal / Zaki&#10;2. Amir / Fahmy&#10;3. Player 3A / Player 3B"></textarea>
+          <div class="btn-row">
+            <button id="btnBulkHome" class="btn-lime" type="button" style="padding:7px 12px;font-size:12px" onclick="applyBulkRoster('home')">Fill Home Pairs</button>
+            <button id="btnBulkAway" class="btn-outline" type="button" style="padding:7px 12px;font-size:12px" onclick="applyBulkRoster('away')">Fill Away Pairs</button>
+          </div>
+        </div>
+
+        <div id="rosterEditorBox"></div>
+        <div class="btn-row">
+          <button class="btn-navy" type="button" onclick="saveRosterEdits()">Save Player Names</button>
+        </div>
+      </div>
+
+      <!-- History & JSON Backup (Host Only) -->
+      <div id="hostOnlyHistoryBlock" class="panel">
+        <h3>History, Demo & JSON Backup</h3>
+        <div class="btn-row">
+          <button class="btn-lime" type="button" onclick="saveCurrentToHistory()">Save to History</button>
+          <button class="btn-outline" type="button" onclick="startNewFriendly()">Start New Friendly</button>
+          <button class="btn-outline" type="button" onclick="fillDemoScores()">Fill Demo Scores</button>
+          <button class="btn-danger" type="button" onclick="resetAllScores()">Reset Scores</button>
+        </div>
+        <div class="btn-row">
+          <button class="btn-outline" type="button" onclick="exportScheduleCsv()">Export Schedule CSV</button>
+          <button class="btn-outline" type="button" onclick="exportSchedulePdf()">Export Schedule PDF</button>
+          <button class="btn-outline" type="button" onclick="exportBackupJson()">Export JSON Backup</button>
+          <button class="btn-outline" type="button" onclick="document.getElementById('importFile').click()">Import JSON Backup</button>
+          <input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(event)">
+        </div>
+        <div id="historyListBox" style="margin-top:12px"></div>
+      </div>
+    </section>
+  </main>
+
+  <!-- FIXED BOTTOM NAVIGATION (6 TABS INCLUDING AUDIT LOG) -->
+  <nav class="bottom-nav" aria-label="Primary Navigation">
+    <div class="bottom-nav-inner">
+      <button class="nav-btn active" data-tab="matches" type="button" onclick="switchTab('matches')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
+        <span>Matches</span>
+      </button>
+      <button class="nav-btn" data-tab="matrix" type="button" onclick="switchTab('matrix')">
+        <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
+        <span>Matrix</span>
+      </button>
+      <button class="nav-btn" data-tab="standings" type="button" onclick="switchTab('standings')">
+        <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+        <span>Standings</span>
+      </button>
+      <button class="nav-btn" data-tab="leaders" type="button" onclick="switchTab('leaders')">
+        <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+        <span>Leaders</span>
+      </button>
+      <button class="nav-btn" data-tab="log" type="button" onclick="switchTab('log')">
+        <svg viewBox="0 0 24 24"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+        <span>Log</span>
+      </button>
+      <button class="nav-btn" data-tab="manage" type="button" onclick="switchTab('manage')">
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+        <span id="navManageLbl">Manage</span>
+      </button>
+    </div>
+  </nav>
+</div>
+
+<!-- ========================================================= -->
+<!-- MODALS                                                    -->
+<!-- ========================================================= -->
+
+<!-- CREATE FRIENDLY ROOM WIZARD MODAL (HOST) -->
+<div id="createFriendlyModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('createFriendlyModal')">
+  <div class="modal-card">
+    <h3>Create New Friendly Room</h3>
+    <p class="modal-sub">Generates a unique Room ID, Home & Away Captain IDs, and Spectator ID automatically.</p>
+    <div class="form-grid" style="margin-bottom:12px">
+      <div class="field">
+        <label>Friendly Title</label>
+        <input id="cfTitle" type="text" value="Splendid Pickle KL vs Dinkedin Friendly">
+      </div>
       <div class="form-grid two">
         <div class="field">
-          <label>Room Code (e.g. SPKL-DK-21)</label>
-          <input id="inpRoomCode" type="text" placeholder="SPKL-DK-21">
+          <label>Date</label>
+          <input id="cfDate" type="date">
         </div>
         <div class="field">
-          <label>4-Digit Host PIN (Required)</label>
-          <input id="inpHostPin" type="password" inputmode="numeric" maxlength="4" placeholder="1234">
-        </div>
-        <div class="field">
-          <label>Captain Code (Score Entry Only)</label>
-          <input id="inpCaptainCode" type="text" placeholder="CAPT21">
-        </div>
-        <div class="field">
-          <label>Spectator Code (Optional — blank = 1-tap)</label>
-          <input id="inpSpectatorCode" type="text" placeholder="Optional">
+          <label>Venue / Subtitle</label>
+          <input id="cfVenue" type="text" value="Premier KL Pickleball">
         </div>
       </div>
-      <div id="syncDiagBox" class="sync-diag">Status: Offline Local</div>
-      <div class="btn-row">
-        <button class="btn-navy" type="button" onclick="createOrJoinLiveRoom()">Create / Sync Live Room</button>
-        <button id="btnToggleLock" class="btn-gold" type="button" onclick="promptHostAction('lock')">Lock Event</button>
-        <button id="btnCloseSession" class="btn-danger" type="button" onclick="promptHostAction('close')">Close Session</button>
-        <button class="btn-outline" type="button" onclick="openCloudModal()">Firebase Config</button>
-      </div>
-    </div>
-
-    <!-- Event & Club Details -->
-    <div class="panel">
-      <h3>Event & Club Setup</h3>
       <div class="form-grid two">
-        <div class="field">
-          <label>Tournament Name</label>
-          <input id="inpEventName" type="text">
-        </div>
-        <div class="field">
-          <label>Event Date</label>
-          <input id="inpEventDate" type="date">
-        </div>
-        <div class="field">
-          <label>Subtitle / Venue</label>
-          <input id="inpEventSub" type="text">
-        </div>
-        <div class="field">
-          <label>Global Default Courts (1–16)</label>
-          <input id="inpCourtCount" type="number" min="1" max="16">
-        </div>
         <div class="field">
           <label>Home Club Name</label>
-          <input id="inpHomeName" type="text">
+          <input id="cfHomeName" type="text" value="Splendid Pickle KL">
         </div>
         <div class="field">
           <label>Home Tag (≤6 chars)</label>
-          <input id="inpHomeTag" type="text" maxlength="6">
+          <input id="cfHomeTag" type="text" maxlength="6" value="SPKL">
         </div>
         <div class="field">
           <label>Away Club Name</label>
-          <input id="inpAwayName" type="text">
+          <input id="cfAwayName" type="text" value="Dinkedin">
         </div>
         <div class="field">
           <label>Away Tag (≤6 chars)</label>
-          <input id="inpAwayTag" type="text" maxlength="6">
+          <input id="cfAwayTag" type="text" maxlength="6" value="DK">
         </div>
       </div>
-      <div class="btn-row">
-        <button class="btn-navy" type="button" onclick="saveEventMeta()">Save Event & Court Setup</button>
-      </div>
-    </div>
-
-    <!-- Competition Format & Balanced Court Pools -->
-    <div class="panel">
-      <h3>Competition Format & Balanced Court Pools</h3>
-      <div class="field" style="margin-bottom:10px">
-        <label>Active Categories (At least 1 required)</label>
-        <div id="catCheckboxRow" class="chip-row"></div>
+      <div class="field">
+        <label>Categories</label>
+        <div id="cfCatRow" class="chip-row"></div>
       </div>
       <div class="form-grid two">
         <div class="field">
-          <label>Pairs per Club per Category (2–16)</label>
-          <input id="inpPairCount" type="number" min="2" max="16">
+          <label>Pairs per Club / Cat</label>
+          <input id="cfPairs" type="number" min="2" max="16" value="7">
         </div>
         <div class="field">
-          <label>Total Scheduled Matches</label>
-          <input id="inpTotalPreview" type="text" readonly style="background:#f1f5f9;font-weight:800">
+          <label>Total Courts</label>
+          <input id="cfCourts" type="number" min="1" max="16" value="6">
         </div>
       </div>
-      <div id="catCourtPoolsBox" class="form-grid two" style="margin-top:10px"></div>
-      <div id="courtLoadSummary" class="court-load-pills"></div>
-      <div class="btn-row">
-        <button class="btn-navy" type="button" onclick="applyFormatChanges()">Apply Format & Court Pools</button>
+      <div class="field">
+        <label>4-Digit Host Admin PIN</label>
+        <input id="cfHostPin" type="text" inputmode="numeric" maxlength="4" value="1234">
       </div>
     </div>
-
-    <!-- Player Roster & Bulk WhatsApp Paste -->
-    <div class="panel">
-      <h3>Player Roster (All Pairs)</h3>
-      <div class="field" style="margin-bottom:10px">
-        <label>Category Roster</label>
-        <select id="rosterCatSel" onchange="renderRosterEditor()"></select>
-      </div>
-
-      <div style="background:#f8fafc;border:1px solid var(--border);border-radius:10px;padding:10px;margin-bottom:12px">
-        <label style="display:block;font-size:11.5px;font-weight:800;color:var(--navy);margin-bottom:4px">
-          Quick Paste WhatsApp Lineup (1 pair per line, e.g. "1. Ali / Abu")
-        </label>
-        <textarea id="bulkRosterInput" rows="4" placeholder="1. Ahmad Faizal / Zaki&#10;2. Amir / Fahmy&#10;3. Player 3A / Player 3B"></textarea>
-        <div class="btn-row">
-          <button class="btn-lime" type="button" style="padding:7px 12px;font-size:12px" onclick="applyBulkRoster('home')">Fill Home Pairs</button>
-          <button class="btn-outline" type="button" style="padding:7px 12px;font-size:12px" onclick="applyBulkRoster('away')">Fill Away Pairs</button>
-        </div>
-      </div>
-
-      <div id="rosterEditorBox"></div>
-      <div class="btn-row">
-        <button class="btn-navy" type="button" onclick="saveRosterEdits()">Save Player Names</button>
-      </div>
+    <div class="btn-row">
+      <button class="btn-gold" type="button" onclick="submitCreateFriendly()">Generate Room & Enter as Host</button>
+      <button class="btn-outline" type="button" onclick="closeModal('createFriendlyModal')">Cancel</button>
     </div>
-
-    <!-- History & JSON Backup -->
-    <div class="panel">
-      <h3>History, Demo & JSON Backup</h3>
-      <div class="btn-row">
-        <button class="btn-lime" type="button" onclick="saveCurrentToHistory()">Save to History</button>
-        <button class="btn-outline" type="button" onclick="startNewFriendly()">Start New Friendly</button>
-        <button class="btn-outline" type="button" onclick="fillDemoScores()">Fill Demo Scores</button>
-        <button class="btn-danger" type="button" onclick="resetAllScores()">Reset Scores</button>
-      </div>
-      <div class="btn-row">
-        <button class="btn-outline" type="button" onclick="exportScheduleCsv()">Export Schedule CSV</button>
-        <button class="btn-outline" type="button" onclick="exportSchedulePdf()">Export Schedule PDF</button>
-        <button class="btn-outline" type="button" onclick="exportBackupJson()">Export JSON Backup</button>
-        <button class="btn-outline" type="button" onclick="document.getElementById('importFile').click()">Import JSON Backup</button>
-        <input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(event)">
-      </div>
-      <div id="historyListBox" style="margin-top:12px"></div>
-    </div>
-  </section>
-</main>
-
-<!-- FIXED BOTTOM NAVIGATION -->
-<nav class="bottom-nav" aria-label="Primary Navigation">
-  <div class="bottom-nav-inner">
-    <button class="nav-btn active" data-tab="matches" type="button" onclick="switchTab('matches')">
-      <svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="16" rx="2"/><line x1="12" y1="4" x2="12" y2="20"/><line x1="3" y1="12" x2="21" y2="12"/></svg>
-      <span>Matches</span>
-    </button>
-    <button class="nav-btn" data-tab="matrix" type="button" onclick="switchTab('matrix')">
-      <svg viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="3" y="14" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/></svg>
-      <span>Matrix</span>
-    </button>
-    <button class="nav-btn" data-tab="standings" type="button" onclick="switchTab('standings')">
-      <svg viewBox="0 0 24 24"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
-      <span>Standings</span>
-    </button>
-    <button class="nav-btn" data-tab="leaders" type="button" onclick="switchTab('leaders')">
-      <svg viewBox="0 0 24 24"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
-      <span>Leaders</span>
-    </button>
-    <button class="nav-btn" data-tab="manage" type="button" onclick="switchTab('manage')">
-      <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09a1.65 1.65 0 0 0-1-1.51 1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09a1.65 1.65 0 0 0 1.51-1 1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33h.01a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82v.01a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
-      <span>Manage</span>
-    </button>
   </div>
-</nav>
+</div>
+
+<!-- PUBLIC TEAM LISTING MODAL -->
+<div id="teamListingModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('teamListingModal')">
+  <div class="modal-card">
+    <h3>List Your Club in Directory</h3>
+    <p class="modal-sub">Add your club profile so other captains can find you for inter-club friendlies.</p>
+    <div class="form-grid" style="margin-bottom:12px">
+      <div class="field">
+        <label>Club / Team Name</label>
+        <input id="tlName" type="text" placeholder="e.g. Splendid Pickle KL">
+      </div>
+      <div class="form-grid two">
+        <div class="field">
+          <label>Short Tag (≤6 chars)</label>
+          <input id="tlTag" type="text" maxlength="6" placeholder="SPKL">
+        </div>
+        <div class="field">
+          <label>Area / Home Venue</label>
+          <input id="tlArea" type="text" placeholder="e.g. Klang Valley / Premier KL">
+        </div>
+      </div>
+      <div class="field">
+        <label>Preferred Categories & DUPR Level</label>
+        <input id="tlCats" type="text" placeholder="e.g. MX, MD, WD · DUPR 2.8–3.5">
+      </div>
+      <div class="field">
+        <label>Contact / Captain Handle</label>
+        <input id="tlContact" type="text" placeholder="e.g. @amatpejal or WhatsApp contact">
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn-lime" type="button" onclick="savePublicTeamListing()">Publish Club</button>
+      <button class="btn-outline" type="button" onclick="closeModal('teamListingModal')">Cancel</button>
+    </div>
+  </div>
+</div>
 
 <!-- MATCH QUICK EDIT & COURT REASSIGN MODAL -->
 <div id="matchModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('matchModal')">
@@ -813,41 +1170,42 @@
   </div>
 </div>
 
-<!-- SINGLE-LINK EVENT ACCESS GATE MODAL -->
+<!-- ROOM ROLE SWITCH / VERIFY MODAL -->
 <div id="accessModal" class="modal-backdrop" onclick="if(event.target===this && canDismissAccessModal())closeModal('accessModal')">
   <div class="modal-card">
-    <h3 id="gateTitle">Enter Event Access Code</h3>
-    <p id="gateSub" class="modal-sub">Select your role for this live inter-club friendly.</p>
+    <h3 id="gateTitle">Verify Room Access Role</h3>
+    <p id="gateSub" class="modal-sub">Enter your Spectator ID, Captain ID, or Host PIN for this room.</p>
 
     <div class="role-card">
       <h4>Spectator Mode (Live Scoreboard)</h4>
-      <p id="specHint">Read-only live view of scores, standings, and leaderboard.</p>
+      <p id="specHint">Enter the Spectator ID provided by the Host.</p>
       <div class="role-inline">
-        <input id="gateSpecInput" type="text" placeholder="Spectator code (if required)">
+        <input id="gateSpecInput" type="text" placeholder="Spectator ID (e.g. SPEC-9041)">
         <button class="btn-outline" type="button" onclick="verifyRole('spectator')">Watch Live</button>
       </div>
     </div>
 
     <div class="role-card">
-      <h4>Captain Mode (Log Scores & Courts)</h4>
-      <p>Enter match scores and reassign courts on court.</p>
+      <h4>Captain Mode (Scores, Courts & Team Roster)</h4>
+      <p>Enter either Home or Away Captain ID to log match results and reassign courts.</p>
       <div class="role-inline">
-        <input id="gateCaptInput" type="text" placeholder="Enter Captain Code">
+        <input id="gateCaptInput" type="text" placeholder="Captain ID (CAP-A... or CAP-B...)">
         <button class="btn-lime" type="button" onclick="verifyRole('captain')">Enter Captain</button>
       </div>
     </div>
 
     <div class="role-card">
       <h4>Host Admin</h4>
-      <p>Full tournament control, rosters, court pools, and session close.</p>
+      <p>Full tournament control, credentials, court pools, and session close.</p>
       <div class="role-inline">
         <input id="gateHostInput" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit Host PIN">
         <button class="btn-navy" type="button" onclick="verifyRole('host')">Host Login</button>
       </div>
     </div>
 
-    <div id="gateCloseRow" class="btn-row" style="display:none">
-      <button class="btn-outline" type="button" onclick="closeModal('accessModal')">Cancel</button>
+    <div id="gateCloseRow" class="btn-row" style="display:flex;justify-content:space-between">
+      <button class="btn-outline" type="button" onclick="closeModal('accessModal');exitToPublicLobby()">← Back to Public Lobby</button>
+      <button id="gateCancelBtn" class="btn-outline" type="button" onclick="closeModal('accessModal')">Cancel</button>
     </div>
   </div>
 </div>
@@ -856,7 +1214,7 @@
 <div id="cloudModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('cloudModal')">
   <div class="modal-card">
     <h3>Firebase Cloud Sync Setup</h3>
-    <p class="modal-sub">Paste your Firebase config snippet directly from Firebase Console (JSON or JavaScript object).</p>
+    <p class="modal-sub">Connected to Firebase Firestore for multi-phone rooms and public team directory.</p>
     <div class="field">
       <label>Firebase Config</label>
       <textarea id="firebaseJsonInput" rows="7" placeholder='const firebaseConfig = { apiKey: "...", projectId: "...", appId: "..." };'></textarea>
@@ -893,10 +1251,11 @@ const DEFAULT_FIREBASE_CONFIG = {
   appId: "1:882577250334:web:7b604cabc68308cba5760f"
 };
 
-const STORAGE_ACTIVE = 'spkl_friendly_active_v3';
+const STORAGE_ACTIVE = 'spkl_friendly_active_v4';
 const STORAGE_HISTORY = 'spkl_friendly_history_v1';
 const STORAGE_FB_CFG = 'spkl_firebase_config';
 const STORAGE_ACTIVE_ROOM = 'spkl_active_room';
+const STORAGE_TEAM_DIR = 'spkl_public_team_dir_v1';
 
 const CAT_INFO = {
   MX: { code: 'MX', name: 'Mixed Doubles', short: 'Mix' },
@@ -909,6 +1268,10 @@ const ALL_CATS = ['MX', 'MD', 'WD', 'OD'];
 const $ = id => document.getElementById(id);
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const nowTimeHM = () => new Date().toTimeString().slice(0, 5);
+const nowStamp = () => {
+  const d = new Date();
+  return d.toISOString().slice(0, 10) + ' ' + d.toTimeString().slice(0, 8);
+};
 
 function esc(str) {
   return String(str ?? '')
@@ -917,6 +1280,13 @@ function esc(str) {
     .replace(/>/g, '&gt;')
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&#39;');
+}
+
+function genCode(prefix, len = 4) {
+  const chars = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  let out = '';
+  for (let i = 0; i < len; i++) out += chars[Math.floor(Math.random() * chars.length)];
+  return `${prefix}-${out}`;
 }
 
 let lastScoreUndo = null;
@@ -947,6 +1317,7 @@ function undoLastScore() {
   $('toast').style.display = 'none';
   if (!prevScore) delete state.scores[matchId];
   else state.scores[matchId] = prevScore;
+  appendAuditLog('score', `Undid score edit on ${formatMatchShort(matchId)}`, prevScore ? `Reverted to ${prevScore.h}–${prevScore.a}` : 'Cleared score');
   saveLocalState();
   pushScoreToFirestore(matchId, state.scores[matchId] || null);
   renderAll();
@@ -972,7 +1343,7 @@ function defaultState() {
     meta: {
       title: 'Splendid Pickle KL vs Dinkedin Friendly',
       date: todayISO(),
-      subtitle: 'Inter-Club 7×7 Friendly',
+      subtitle: 'Premier KL Pickleball',
       homeName: 'Splendid Pickle KL',
       homeTag: 'SPKL',
       awayName: 'Dinkedin',
@@ -985,12 +1356,14 @@ function defaultState() {
       closed: false,
       closedAt: '',
       hostPin: '1234',
-      captainCode: 'CAPT21',
-      spectatorCode: ''
+      captainHomeCode: 'CAP-A101',
+      captainAwayCode: 'CAP-B202',
+      spectatorCode: 'SPEC-3030'
     },
     roster: defaultRoster(categories, pairCount),
     scores: {},
-    courtOverrides: {}
+    courtOverrides: {},
+    activityLog: []
   };
 }
 
@@ -1002,15 +1375,47 @@ let editingMatchId = null;
 let pendingHostAction = null;
 let courtBoardExpanded = true;
 
-// Room & Role State
+// Navigation & Access State: Public Lobby is ALWAYS default unless valid room + role is active
 const urlParams = new URLSearchParams(location.search);
 let roomCode = (urlParams.get('room') || '').trim().toUpperCase();
-let currentRole = roomCode ? (sessionStorage.getItem(`spkl_role_${roomCode}`) || '') : 'host';
+let currentRole = roomCode ? (sessionStorage.getItem(`spkl_role_${roomCode}`) || '') : '';
+let captainSide = roomCode ? (sessionStorage.getItem(`spkl_capside_${roomCode}`) || '') : '';
 let db = null;
 let roomUnsub = null;
+let dirUnsub = null;
 let isLiveRoom = false;
 let syncErrorMsg = '';
 let initialRoomMerged = false;
+let publicTeams = loadLocalTeamDirectory();
+
+function loadLocalTeamDirectory() {
+  try {
+    const raw = JSON.parse(localStorage.getItem(STORAGE_TEAM_DIR) || '[]');
+    if (Array.isArray(raw) && raw.length) return raw;
+  } catch (e) {}
+  return [
+    {
+      id: 'seed_spkl',
+      name: 'Splendid Pickle KL',
+      tag: 'SPKL',
+      area: 'Klang Valley · Premier KL / TBG Mall',
+      cats: 'MX, MD, WD · DUPR 2.7–3.5',
+      contact: '@splendidpicklekl'
+    },
+    {
+      id: 'seed_dk',
+      name: 'Dinkedin',
+      tag: 'DK',
+      area: 'Klang Valley · Premier KL',
+      cats: 'MX, MD · Inter-Club Squad',
+      contact: 'Captain Papa Jamil (Arm)'
+    }
+  ];
+}
+
+function saveLocalTeamDirectory() {
+  try { localStorage.setItem(STORAGE_TEAM_DIR, JSON.stringify(publicTeams)); } catch (e) {}
+}
 
 function loadLocalState() {
   try {
@@ -1022,8 +1427,12 @@ function loadLocalState() {
       meta: { ...base.meta, ...(parsed.meta || {}) },
       roster: { ...base.roster, ...(parsed.roster || {}) },
       scores: parsed.scores || {},
-      courtOverrides: parsed.courtOverrides || {}
+      courtOverrides: parsed.courtOverrides || {},
+      activityLog: Array.isArray(parsed.activityLog) ? parsed.activityLog : []
     };
+    if (!merged.meta.captainHomeCode && parsed.meta?.captainCode) {
+      merged.meta.captainHomeCode = parsed.meta.captainCode;
+    }
     if (!Array.isArray(merged.meta.categories) || !merged.meta.categories.length) {
       merged.meta.categories = ['MX', 'MD'];
     }
@@ -1060,6 +1469,61 @@ function saveLocalState() {
   } catch (e) {}
 }
 
+// Actor Identity & Audit Log Helper
+function getActorInfo() {
+  if (currentRole === 'host') {
+    return { role: 'host', badge: 'HOST ADMIN', cls: 'host' };
+  }
+  if (currentRole === 'captain') {
+    if (captainSide === 'away') {
+      return {
+        role: 'captain_away',
+        badge: `CAPTAIN (${state.meta.awayTag || 'AWAY'} · ${state.meta.captainAwayCode || 'ID'})`,
+        cls: 'cap-b'
+      };
+    }
+    return {
+      role: 'captain_home',
+      badge: `CAPTAIN (${state.meta.homeTag || 'HOME'} · ${state.meta.captainHomeCode || 'ID'})`,
+      cls: 'cap-a'
+    };
+  }
+  return { role: 'spectator', badge: 'SPECTATOR', cls: '' };
+}
+
+function formatMatchShort(matchId) {
+  const parts = String(matchId || '').split('_');
+  if (parts.length < 4) return matchId;
+  return `${parts[0]} ${parts[1]} (${parts[2]} vs ${parts[3]})`;
+}
+
+function appendAuditLog(type, summary, detail = '') {
+  const actor = getActorInfo();
+  const entry = {
+    id: 'log_' + Date.now() + '_' + Math.random().toString(36).slice(2, 6),
+    ts: nowStamp(),
+    time: nowTimeHM(),
+    type,
+    actorBadge: actor.badge,
+    actorCls: actor.cls,
+    summary,
+    detail
+  };
+  if (!Array.isArray(state.activityLog)) state.activityLog = [];
+  state.activityLog.unshift(entry);
+  if (state.activityLog.length > 250) state.activityLog = state.activityLog.slice(0, 250);
+  if (activeTab === 'log') renderActivityLog();
+  pushAuditLogToFirestore(entry);
+}
+
+function pushAuditLogToFirestore(entry) {
+  if (!db || !isLiveRoom || !roomCode) return;
+  db.collection('friendly_rooms').doc(roomCode).update({
+    activityLog: firebase.firestore.FieldValue.arrayUnion(entry)
+  }).catch(() => {});
+}
+
+// Role Permissions
 function canEditScores() {
   if (state.meta.closed) return false;
   if (state.meta.locked && currentRole !== 'host') return false;
@@ -1068,6 +1532,362 @@ function canEditScores() {
 
 function isHost() {
   return currentRole === 'host';
+}
+
+function isCaptain() {
+  return currentRole === 'captain';
+}
+
+// Screen Switcher: Public Lobby vs Private Friendly Room
+function showPublicLobbyView() {
+  $('publicLobby').style.display = 'block';
+  $('roomApp').style.display = 'none';
+  renderPublicLobby();
+}
+
+function showPrivateRoomView() {
+  $('publicLobby').style.display = 'none';
+  $('roomApp').style.display = 'block';
+  renderAll();
+}
+
+function exitToPublicLobby() {
+  if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+  isLiveRoom = false;
+  roomCode = '';
+  currentRole = '';
+  captainSide = '';
+  const url = new URL(location.href);
+  url.searchParams.delete('room');
+  url.searchParams.delete('spec');
+  history.replaceState({}, '', url.toString());
+  showPublicLobbyView();
+}
+
+// Public Lobby Rendering & Actions
+function renderPublicLobby() {
+  const pill = $('lobbySyncPill');
+  pill.className = 'pill pill-sync';
+  if (db) {
+    pill.classList.add('live');
+    $('lobbySyncText').textContent = 'Cloud Connected';
+  } else {
+    $('lobbySyncText').textContent = 'Offline Local';
+  }
+
+  const savedRoom = localStorage.getItem(STORAGE_ACTIVE_ROOM) || '';
+  if (savedRoom && !$('lobbyHostRoom').value) $('lobbyHostRoom').value = savedRoom;
+
+  const grid = $('publicTeamDirGrid');
+  if (!publicTeams.length) {
+    grid.innerHTML = `<p style="color:var(--muted);font-size:12.5px;margin:0">No clubs listed yet. Tap "+ List Your Club" to add your team.</p>`;
+    return;
+  }
+  grid.innerHTML = publicTeams.map(t => `
+    <div class="team-dir-card">
+      <div class="team-dir-top">
+        <span class="team-dir-name">${esc(t.name)}</span>
+        <span class="team-dir-tag">${esc(t.tag || 'CLUB')}</span>
+      </div>
+      <div class="team-dir-meta">${esc(t.area || 'Klang Valley')} · ${esc(t.cats || 'All Categories')}</div>
+      <div class="team-dir-notes">Contact: <strong>${esc(t.contact || 'Club Admin')}</strong></div>
+    </div>
+  `).join('');
+}
+
+function openTeamListingModal() {
+  $('tlName').value = '';
+  $('tlTag').value = '';
+  $('tlArea').value = '';
+  $('tlCats').value = '';
+  $('tlContact').value = '';
+  $('teamListingModal').classList.add('open');
+}
+
+function savePublicTeamListing() {
+  const name = ($('tlName').value || '').trim();
+  const tag = ($('tlTag').value || '').trim().toUpperCase().slice(0, 6);
+  const area = ($('tlArea').value || '').trim();
+  const cats = ($('tlCats').value || '').trim();
+  const contact = ($('tlContact').value || '').trim();
+  if (!name) { showToast('Enter your club or team name'); return; }
+
+  const item = {
+    id: 'team_' + Date.now(),
+    name,
+    tag: tag || name.slice(0, 4).toUpperCase(),
+    area: area || 'Klang Valley',
+    cats: cats || 'MX, MD, WD',
+    contact: contact || 'Club Captain',
+    createdAt: nowStamp()
+  };
+  publicTeams.unshift(item);
+  saveLocalTeamDirectory();
+  if (db) {
+    db.collection('friendly_team_directory').doc(item.id).set(item).catch(() => {});
+  }
+  closeModal('teamListingModal');
+  renderPublicLobby();
+  showToast(`${name} added to public directory`);
+}
+
+function subscribePublicTeamDirectory() {
+  if (!db) return;
+  if (dirUnsub) dirUnsub();
+  dirUnsub = db.collection('friendly_team_directory').onSnapshot(snap => {
+    const remoteList = [];
+    snap.forEach(doc => remoteList.push(doc.data()));
+    if (remoteList.length) {
+      const seen = new Set(remoteList.map(x => x.id));
+      const merged = [...remoteList, ...publicTeams.filter(x => !seen.has(x.id))];
+      publicTeams = merged;
+      saveLocalTeamDirectory();
+      if ($('publicLobby').style.display !== 'none') renderPublicLobby();
+    }
+  }, () => {});
+}
+
+// Host Create Friendly Wizard
+function openCreateFriendlyModal() {
+  $('cfDate').value = todayISO();
+  $('cfCatRow').innerHTML = ALL_CATS.map(cat => {
+    const on = ['MX', 'MD'].includes(cat);
+    return `<button type="button" class="cat-check ${on ? 'on' : ''}" data-cf-cat="${cat}" onclick="this.classList.toggle('on')">
+      ${esc(CAT_INFO[cat].name)} (${cat})
+    </button>`;
+  }).join('');
+  $('createFriendlyModal').classList.add('open');
+}
+
+function submitCreateFriendly() {
+  const cats = [...document.querySelectorAll('#cfCatRow .cat-check.on')].map(b => b.dataset.cfCat);
+  if (!cats.length) { showToast('Select at least one category'); return; }
+  const pin = ($('cfHostPin').value || '').trim();
+  if (!/^\d{4}$/.test(pin)) { showToast('Host PIN must be 4 digits'); return; }
+
+  const homeTag = ($('cfHomeTag').value.trim() || 'SPKL').toUpperCase().slice(0, 6);
+  const awayTag = ($('cfAwayTag').value.trim() || 'DK').toUpperCase().slice(0, 6);
+  const pairCount = Math.min(16, Math.max(2, Number($('cfPairs').value) || 7));
+  const courtCount = Math.min(16, Math.max(1, Number($('cfCourts').value) || 6));
+
+  const newRoomId = genCode(homeTag, 4);
+  const capHomeId = genCode(`CAP-${homeTag}`, 3);
+  const capAwayId = genCode(`CAP-${awayTag}`, 3);
+  const specId = genCode('SPEC', 4);
+
+  state = {
+    meta: {
+      title: $('cfTitle').value.trim() || `${homeTag} vs ${awayTag} Friendly`,
+      date: $('cfDate').value || todayISO(),
+      subtitle: $('cfVenue').value.trim() || 'Inter-Club Friendly',
+      homeName: $('cfHomeName').value.trim() || 'Home Club',
+      homeTag,
+      awayName: $('cfAwayName').value.trim() || 'Away Club',
+      awayTag,
+      categories: cats,
+      pairCount,
+      courtCount,
+      catCourtPools: { MX: '', MD: '', WD: '', OD: '' },
+      locked: false,
+      closed: false,
+      closedAt: '',
+      hostPin: pin,
+      captainHomeCode: capHomeId,
+      captainAwayCode: capAwayId,
+      spectatorCode: specId
+    },
+    roster: defaultRoster(cats, pairCount),
+    scores: {},
+    courtOverrides: {},
+    activityLog: []
+  };
+
+  roomCode = newRoomId;
+  currentRole = 'host';
+  captainSide = '';
+  sessionStorage.setItem(`spkl_role_${roomCode}`, 'host');
+  appendAuditLog('roster', `Created friendly room ${roomCode}`, `Home Cap: ${capHomeId} · Away Cap: ${capAwayId} · Spec: ${specId}`);
+  saveLocalState();
+
+  const url = new URL(location.href);
+  url.searchParams.set('room', roomCode);
+  history.replaceState({}, '', url.toString());
+
+  closeModal('createFriendlyModal');
+  showPrivateRoomView();
+  switchTab('manage');
+
+  if (db) {
+    db.collection('friendly_rooms').doc(roomCode).set(state)
+      .then(() => {
+        initialRoomMerged = true;
+        connectToRoom(roomCode);
+        showToast(`Room ${roomCode} created & live!`);
+      })
+      .catch(err => {
+        syncErrorMsg = err?.code || 'Firestore write blocked — check rules';
+        renderAll();
+      });
+  } else {
+    showToast(`Room ${roomCode} created (Local Mode)`);
+  }
+}
+
+// Host Resume From Public Lobby
+function enterAsHostFromLobby() {
+  const rCode = ($('lobbyHostRoom').value || '').trim().toUpperCase();
+  const pin = ($('lobbyHostPin').value || '').trim();
+  if (!rCode) { showToast('Enter a Room ID to resume'); return; }
+  if (!/^\d{4}$/.test(pin)) { showToast('Enter your 4-digit Host PIN'); return; }
+
+  const verifyAndEnter = roomData => {
+    if (String(roomData.meta?.hostPin || '') !== pin) {
+      showToast('Incorrect 4-digit Host PIN');
+      return;
+    }
+    roomCode = rCode;
+    currentRole = 'host';
+    captainSide = '';
+    sessionStorage.setItem(`spkl_role_${roomCode}`, 'host');
+    const url = new URL(location.href);
+    url.searchParams.set('room', roomCode);
+    history.replaceState({}, '', url.toString());
+    showPrivateRoomView();
+    if (db) connectToRoom(roomCode);
+    showToast(`Entered ${roomCode} as Host`);
+  };
+
+  if (db) {
+    db.collection('friendly_rooms').doc(rCode).get().then(snap => {
+      if (!snap.exists) { showToast(`Room "${rCode}" not found`); return; }
+      verifyAndEnter(snap.data());
+    }).catch(() => showToast('Could not fetch room — check connection'));
+  } else {
+    const saved = localStorage.getItem(STORAGE_ACTIVE_ROOM) || '';
+    if (saved === rCode) verifyAndEnter(state);
+    else showToast('Room not found locally');
+  }
+}
+
+// Captain Join From Public Lobby (Room ID + Captain ID)
+function enterAsCaptainFromLobby() {
+  const rCode = ($('lobbyCapRoom').value || '').trim().toUpperCase();
+  const capId = ($('lobbyCapId').value || '').trim().toUpperCase();
+  if (!rCode || !capId) {
+    showToast('Enter both Room ID and Captain ID');
+    return;
+  }
+
+  const checkCaptain = roomData => {
+    const m = roomData.meta || {};
+    const cHome = String(m.captainHomeCode || m.captainCode || '').trim().toUpperCase();
+    const cAway = String(m.captainAwayCode || '').trim().toUpperCase();
+    let side = '';
+    if (cHome && capId === cHome) side = 'home';
+    else if (cAway && capId === cAway) side = 'away';
+
+    if (!side) {
+      showToast('Invalid Captain ID for this room');
+      return;
+    }
+
+    roomCode = rCode;
+    currentRole = 'captain';
+    captainSide = side;
+    sessionStorage.setItem(`spkl_role_${roomCode}`, 'captain');
+    sessionStorage.setItem(`spkl_capside_${roomCode}`, side);
+
+    const url = new URL(location.href);
+    url.searchParams.set('room', roomCode);
+    history.replaceState({}, '', url.toString());
+
+    state.meta = { ...state.meta, ...m };
+    state.roster = { ...state.roster, ...(roomData.roster || {}) };
+    state.scores = roomData.scores || {};
+    state.courtOverrides = roomData.courtOverrides || {};
+    state.activityLog = Array.isArray(roomData.activityLog) ? roomData.activityLog : [];
+
+    showPrivateRoomView();
+    if (db) connectToRoom(roomCode);
+    const clubLabel = side === 'home' ? state.meta.homeName : state.meta.awayName;
+    showToast(`Entered as ${clubLabel} Captain`);
+  };
+
+  if (db) {
+    db.collection('friendly_rooms').doc(rCode).get().then(snap => {
+      if (!snap.exists) { showToast(`Room "${rCode}" not found`); return; }
+      checkCaptain(snap.data());
+    }).catch(() => showToast('Error verifying Captain ID'));
+  } else {
+    const saved = localStorage.getItem(STORAGE_ACTIVE_ROOM) || '';
+    if (saved === rCode) checkCaptain(state);
+    else showToast('Room not found locally');
+  }
+}
+
+// Spectator Join From Public Lobby (Spectator ID, optional Room ID)
+function enterAsSpectatorFromLobby() {
+  const specId = ($('lobbySpecId').value || '').trim().toUpperCase();
+  const rCode = ($('lobbySpecRoom').value || '').trim().toUpperCase();
+  if (!specId) {
+    showToast('Enter the Spectator ID shared by the Host');
+    return;
+  }
+
+  const openAsSpectator = (foundRoomCode, roomData) => {
+    roomCode = foundRoomCode;
+    currentRole = 'spectator';
+    captainSide = '';
+    sessionStorage.setItem(`spkl_role_${roomCode}`, 'spectator');
+
+    const url = new URL(location.href);
+    url.searchParams.set('room', roomCode);
+    history.replaceState({}, '', url.toString());
+
+    state.meta = { ...state.meta, ...(roomData.meta || {}) };
+    state.roster = { ...state.roster, ...(roomData.roster || {}) };
+    state.scores = roomData.scores || {};
+    state.courtOverrides = roomData.courtOverrides || {};
+    state.activityLog = Array.isArray(roomData.activityLog) ? roomData.activityLog : [];
+
+    showPrivateRoomView();
+    if (db) connectToRoom(roomCode);
+    showToast(`Watching ${state.meta.title} (Spectator)`);
+  };
+
+  if (db) {
+    if (rCode) {
+      db.collection('friendly_rooms').doc(rCode).get().then(snap => {
+        if (!snap.exists) { showToast(`Room "${rCode}" not found`); return; }
+        const data = snap.data();
+        const expected = String(data.meta?.spectatorCode || '').trim().toUpperCase();
+        if (expected && specId !== expected) {
+          showToast('Invalid Spectator ID for this room');
+          return;
+        }
+        openAsSpectator(rCode, data);
+      }).catch(() => showToast('Error verifying Spectator ID'));
+    } else {
+      db.collection('friendly_rooms').where('meta.spectatorCode', '==', specId).limit(1).get()
+        .then(qs => {
+          if (qs.empty) {
+            showToast('No live room found with that Spectator ID');
+            return;
+          }
+          const doc = qs.docs[0];
+          openAsSpectator(doc.id, doc.data());
+        })
+        .catch(() => showToast('Enter Room ID alongside Spectator ID'));
+    }
+  } else {
+    const expected = String(state.meta.spectatorCode || '').trim().toUpperCase();
+    const saved = localStorage.getItem(STORAGE_ACTIVE_ROOM) || '';
+    if (saved && (!expected || specId === expected)) {
+      openAsSpectator(saved, state);
+    } else {
+      showToast('Invalid Spectator ID');
+    }
+  }
 }
 
 function parseCourtPool(str, fallbackCount) {
@@ -1096,7 +1916,7 @@ function parseCourtPool(str, fallbackCount) {
   return Array.from({ length: count }, (_, i) => i + 1);
 }
 
-// Balanced Court Distribution Across Conflict-Free Waves (No Clock Timing)
+// Balanced Court Distribution Across Conflict-Free Waves
 function buildFullSchedule() {
   const { categories, pairCount, courtCount, catCourtPools } = state.meta;
   const rawByCat = {};
@@ -1221,9 +2041,9 @@ function pairTag(club, cat, slot) {
   return `${tag} ${cat}${slot}`;
 }
 
-// Navigation
+// Navigation inside Private Room
 function switchTab(tab) {
-  if (tab === 'manage' && !isHost()) {
+  if (tab === 'manage' && !isHost() && !isCaptain()) {
     openAccessGate(true);
     return;
   }
@@ -1240,6 +2060,7 @@ function switchTab(tab) {
   if (tab === 'matrix') renderMatrix();
   if (tab === 'standings') renderStandings();
   if (tab === 'leaders') renderLeaders();
+  if (tab === 'log') renderActivityLog();
   if (tab === 'manage') renderManage();
 }
 
@@ -1255,13 +2076,14 @@ function renderAll() {
   if (activeTab === 'matrix') renderMatrix();
   if (activeTab === 'standings') renderStandings();
   if (activeTab === 'leaders') renderLeaders();
+  if (activeTab === 'log') renderActivityLog();
   if (activeTab === 'manage') renderManage();
 }
 
 function updateHeaderAndScoreboard() {
   const { meta } = state;
   $('hdrTitle').textContent = meta.title;
-  $('hdrSub').textContent = `${meta.date} · ${meta.subtitle}`;
+  $('hdrSub').textContent = `${meta.date} · ${meta.subtitle}${roomCode ? ' · Room ' + roomCode : ''}`;
   $('homeTagBadge').textContent = meta.homeTag || 'HOME';
   $('awayTagBadge').textContent = meta.awayTag || 'AWAY';
   $('homeClubName').textContent = meta.homeName;
@@ -1282,7 +2104,9 @@ function updateHeaderAndScoreboard() {
     $('syncText').textContent = 'Offline Local';
   }
 
-  $('rolePill').textContent = (currentRole || 'SPECTATOR').toUpperCase();
+  const actor = getActorInfo();
+  $('rolePill').textContent = actor.badge;
+  $('navManageLbl').textContent = isCaptain() ? 'Roster' : 'Manage';
   $('lockPill').style.display = (meta.locked && !meta.closed) ? 'inline-flex' : 'none';
   $('closedPill').style.display = meta.closed ? 'inline-flex' : 'none';
 
@@ -1309,7 +2133,6 @@ function updateHeaderAndScoreboard() {
   $('homePointsLbl').textContent = `PF: ${homePF}`;
   $('awayPointsLbl').textContent = `PF: ${awayPF}`;
 
-  // Update Sticky Compact Bar
   $('stickyMiniScore').innerHTML = `${esc(meta.homeTag)} <span class="hl-h">${homeWins}</span> – <span class="hl-a">${awayWins}</span> ${esc(meta.awayTag)}`;
   $('stickyMiniSub').textContent = `${completed}/${total} played · Top ↑`;
 
@@ -1567,16 +2390,18 @@ function applyQuickScore(matchId, side, val) {
   if (otherInp && otherInp.value === '') otherInp.focus();
 }
 
-// Focus-Preserving Score Update + Auto-Advance + Undo Audit
+// Focus-Preserving Score Update + Auto-Advance + Audit Log
+let scoreLogTimers = {};
 function handleScoreInput(matchId, side, rawVal, inputEl) {
   if (!canEditScores()) return;
   const prevScore = state.scores[matchId] ? { ...state.scores[matchId] } : null;
   const clean = rawVal === '' ? '' : Math.max(0, Math.min(99, parseInt(rawVal, 10)));
   const existing = state.scores[matchId] || { h: '', a: '' };
+  const actor = getActorInfo();
   const next = {
     h: side === 'h' ? (Number.isNaN(clean) ? '' : clean) : existing.h,
     a: side === 'a' ? (Number.isNaN(clean) ? '' : clean) : existing.a,
-    updatedBy: (currentRole || 'host').toUpperCase(),
+    updatedBy: actor.badge,
     updatedAt: nowTimeHM()
   };
 
@@ -1590,11 +2415,21 @@ function handleScoreInput(matchId, side, rawVal, inputEl) {
   renderLiveCourtBoard();
   renderCatStrips();
 
-  // Auto-advance focus from Home to Away once 2 digits entered
   if (inputEl && side === 'h' && String(rawVal).length >= 2) {
     const awayInp = document.querySelector(`input[data-score="${matchId}"][data-side="a"]`);
     if (awayInp) awayInp.focus();
   }
+
+  // Debounce audit log entry so typing 2 digits logs cleanly once
+  clearTimeout(scoreLogTimers[matchId]);
+  scoreLogTimers[matchId] = setTimeout(() => {
+    const cur = state.scores[matchId];
+    const oldStr = prevScore && prevScore.h !== '' && prevScore.a !== '' ? `${prevScore.h}–${prevScore.a}` : 'Pending';
+    const newStr = cur && cur.h !== '' && cur.a !== '' ? `${cur.h}–${cur.a}` : 'Cleared';
+    if (oldStr !== newStr) {
+      appendAuditLog('score', `Updated score on ${formatMatchShort(matchId)}`, `${oldStr} → ${newStr}`);
+    }
+  }, 600);
 
   if (next.h !== '' && next.a !== '' && next.h !== next.a) {
     showToast(`Saved ${next.h}–${next.a}`, { matchId, prevScore });
@@ -1664,7 +2499,7 @@ function renderMatrix() {
   $('matrixContainer').innerHTML = html;
 }
 
-// Match Quick Edit & Court Reassign Modal
+// Match Quick Edit & Court Reassign Modal (Host & Both Captains Can Edit Scores & Courts)
 function openMatchModal(matchId) {
   const { allMatches } = buildFullSchedule();
   const m = allMatches.find(x => x.id === matchId);
@@ -1713,21 +2548,37 @@ function saveMatchModal() {
   const prevScore = state.scores[editingMatchId] ? { ...state.scores[editingMatchId] } : null;
   const hVal = $('mmHomeScore').value;
   const aVal = $('mmAwayScore').value;
+  const actor = getActorInfo();
+
   if (hVal === '' && aVal === '') delete state.scores[editingMatchId];
   else state.scores[editingMatchId] = {
     h: hVal === '' ? '' : Number(hVal),
     a: aVal === '' ? '' : Number(aVal),
-    updatedBy: (currentRole || 'host').toUpperCase(),
+    updatedBy: actor.badge,
     updatedAt: nowTimeHM()
   };
 
   const chosenCourt = Number($('mmCourtSel').value);
   const { allMatches } = buildFullSchedule();
   const m = allMatches.find(x => x.id === editingMatchId);
+  const prevCourt = m ? m.court : chosenCourt;
+
   if (m && chosenCourt !== m.scheduledCourt) {
     state.courtOverrides[editingMatchId] = chosenCourt;
   } else {
     delete state.courtOverrides[editingMatchId];
+  }
+
+  // Log score change if changed
+  const oldScStr = prevScore && prevScore.h !== '' && prevScore.a !== '' ? `${prevScore.h}–${prevScore.a}` : 'Pending';
+  const newScStr = (hVal !== '' && aVal !== '') ? `${hVal}–${aVal}` : 'Pending';
+  if (oldScStr !== newScStr) {
+    appendAuditLog('score', `Updated score on ${formatMatchShort(editingMatchId)}`, `${oldScStr} → ${newScStr}`);
+  }
+
+  // Log court reassignment if changed
+  if (chosenCourt !== prevCourt) {
+    appendAuditLog('court', `Changed court on ${formatMatchShort(editingMatchId)}`, `Court ${prevCourt} → Court ${chosenCourt}`);
   }
 
   saveLocalState();
@@ -1736,12 +2587,18 @@ function saveMatchModal() {
   const savedId = editingMatchId;
   closeModal('matchModal');
   renderAll();
-  showToast('Match updated', { matchId: savedId, prevScore });
+  showToast('Match updated & logged', { matchId: savedId, prevScore });
 }
 
 function resetMatchCourtModal() {
   if (!editingMatchId || !canEditScores()) return;
+  const { allMatches } = buildFullSchedule();
+  const m = allMatches.find(x => x.id === editingMatchId);
+  const prevCourt = m ? m.court : '';
   delete state.courtOverrides[editingMatchId];
+  if (m && prevCourt !== m.scheduledCourt) {
+    appendAuditLog('court', `Reset court on ${formatMatchShort(editingMatchId)}`, `Court ${prevCourt} → Court ${m.scheduledCourt}`);
+  }
   saveLocalState();
   pushCourtOverrideToFirestore(editingMatchId, null);
   closeModal('matchModal');
@@ -1754,6 +2611,7 @@ function clearMatchModal() {
   const prevScore = state.scores[editingMatchId] ? { ...state.scores[editingMatchId] } : null;
   const savedId = editingMatchId;
   delete state.scores[editingMatchId];
+  appendAuditLog('score', `Cleared score on ${formatMatchShort(editingMatchId)}`, prevScore ? `Was ${prevScore.h}–${prevScore.a}` : '');
   saveLocalState();
   pushScoreToFirestore(editingMatchId, null);
   closeModal('matchModal');
@@ -1763,6 +2621,27 @@ function clearMatchModal() {
 
 function closeModal(id) {
   $(id).classList.remove('open');
+}
+
+// Activity Audit Log View
+function renderActivityLog() {
+  const filter = ($('logFilterSel')?.value) || 'all';
+  const list = (state.activityLog || []).filter(item => filter === 'all' || item.type === filter);
+  const box = $('activityLogList');
+  if (!list.length) {
+    box.innerHTML = `<p style="color:var(--muted);font-size:12.5px;margin:0">No logged changes yet. Score updates, court moves, and roster edits appear here automatically.</p>`;
+    return;
+  }
+  box.innerHTML = list.map(item => `
+    <div class="log-item log-${esc(item.type || 'score')}">
+      <div class="log-top">
+        <span class="log-actor ${esc(item.actorCls || '')}">${esc(item.actorBadge || 'HOST')}</span>
+        <span class="log-time">${esc(item.ts || item.time || '')}</span>
+      </div>
+      <div class="log-msg">${esc(item.summary)}</div>
+      ${item.detail ? `<div class="log-detail">${esc(item.detail)}</div>` : ''}
+    </div>
+  `).join('');
 }
 
 // Standings View & Branded PNG Scorecard Export
@@ -1948,16 +2827,13 @@ function downloadScorecardPng() {
   const ctx = canvas.getContext('2d');
   const H = canvas.height;
 
-  // Navy Background
   ctx.fillStyle = '#0B1F3A';
   ctx.fillRect(0, 0, 1080, H);
 
-  // Top & Bottom Gold Accent Bars
   ctx.fillStyle = '#F5B700';
   ctx.fillRect(0, 0, 1080, 18);
   ctx.fillRect(0, H - 18, 1080, 18);
 
-  // Header Text
   ctx.fillStyle = '#F5B700';
   ctx.font = '900 24px sans-serif';
   ctx.textAlign = 'center';
@@ -1971,7 +2847,6 @@ function downloadScorecardPng() {
   ctx.font = '600 24px sans-serif';
   ctx.fillText(`${meta.date}  ·  ${meta.subtitle}`, 540, 176);
 
-  // Score Box
   ctx.fillStyle = '#132C4E';
   ctx.fillRect(70, 212, 940, 265);
   ctx.strokeStyle = 'rgba(245,183,0,0.5)';
@@ -2014,7 +2889,6 @@ function downloadScorecardPng() {
   ctx.font = '900 104px sans-serif';
   ctx.fillText(String(aw), 790, 425);
 
-  // Category Breakdown + Category Top Performer
   let y = 535;
   ctx.fillStyle = '#F5B700';
   ctx.font = '900 24px sans-serif';
@@ -2054,7 +2928,6 @@ function downloadScorecardPng() {
     y += 98;
   });
 
-  // Top 3 MVP Section (Overall OR Per Team)
   y += 18;
   const drawMvpBox = (title, items, accentColor, boxY) => {
     ctx.fillStyle = '#132C4E';
@@ -2153,7 +3026,7 @@ function exportScheduleCsv() {
   showToast('Full schedule exported as CSV');
 }
 
-// Export Full Printable Schedule PDF (via clean print view)
+// Export Full Printable Schedule PDF
 function exportSchedulePdf() {
   const { allMatches } = buildFullSchedule();
   const { meta } = state;
@@ -2311,57 +3184,111 @@ function renderLeaders() {
   </table>`;
 }
 
-// Manage View (Host Only)
+// Manage View (Host gets full admin; Captains get their own team roster editor)
 function renderManage() {
-  if (!isHost()) return;
+  if (!isHost() && !isCaptain()) return;
   const { meta } = state;
 
-  $('inpRoomCode').value = roomCode || '';
-  $('inpHostPin').value = meta.hostPin || '1234';
-  $('inpCaptainCode').value = meta.captainCode || '';
-  $('inpSpectatorCode').value = meta.spectatorCode || '';
-  $('btnToggleLock').textContent = meta.locked ? 'Unlock Event' : 'Lock Event';
-  $('btnCloseSession').textContent = meta.closed ? 'Reopen Session' : 'Close Session';
-  $('btnCloseSession').className = meta.closed ? 'btn-lime' : 'btn-danger';
+  $('hostOnlyManageBlocks').style.display = isHost() ? 'block' : 'none';
+  $('hostOnlyHistoryBlock').style.display = isHost() ? 'block' : 'none';
 
-  const diag = $('syncDiagBox');
-  diag.className = 'sync-diag';
-  if (syncErrorMsg) {
-    diag.classList.add('err');
-    diag.textContent = `Sync Error: ${syncErrorMsg}`;
-  } else if (isLiveRoom && roomCode) {
-    diag.classList.add('ok');
-    diag.textContent = `Connected to Live Room: ${roomCode} (Multi-phone Firestore sync active)`;
-  } else if (db) {
-    diag.textContent = 'Cloud Ready: Enter Room Code, Host PIN & Captain Code above, then tap Create / Sync Live Room.';
-  } else {
-    diag.textContent = 'Offline Local: Tap Firebase Config to enable multi-phone live sync.';
+  if (isHost()) {
+    $('credentialSummaryCards').innerHTML = `
+      <div class="code-pill-box">
+        <div><strong>ROOM ID</strong><span>${esc(roomCode || 'Not Synced')}</span></div>
+        <button class="btn-outline" style="padding:5px 9px;font-size:11px" type="button" onclick="copyText('${esc(roomCode)}','Room ID copied')">Copy</button>
+      </div>
+      <div class="code-pill-box">
+        <div><strong>${esc(meta.homeTag)} CAPTAIN ID</strong><span>${esc(meta.captainHomeCode || '—')}</span></div>
+        <button class="btn-outline" style="padding:5px 9px;font-size:11px" type="button" onclick="copyText('${esc(meta.captainHomeCode)}','Home Captain ID copied')">Copy</button>
+      </div>
+      <div class="code-pill-box">
+        <div><strong>${esc(meta.awayTag)} CAPTAIN ID</strong><span>${esc(meta.captainAwayCode || '—')}</span></div>
+        <button class="btn-outline" style="padding:5px 9px;font-size:11px" type="button" onclick="copyText('${esc(meta.captainAwayCode)}','Away Captain ID copied')">Copy</button>
+      </div>
+      <div class="code-pill-box">
+        <div><strong>SPECTATOR ID</strong><span>${esc(meta.spectatorCode || '—')}</span></div>
+        <button class="btn-outline" style="padding:5px 9px;font-size:11px" type="button" onclick="copyText('${esc(meta.spectatorCode)}','Spectator ID copied')">Copy</button>
+      </div>
+    `;
+
+    $('inpRoomCode').value = roomCode || '';
+    $('inpHostPin').value = meta.hostPin || '1234';
+    $('inpCaptainHomeCode').value = meta.captainHomeCode || '';
+    $('inpCaptainAwayCode').value = meta.captainAwayCode || '';
+    $('inpSpectatorCode').value = meta.spectatorCode || '';
+    $('btnToggleLock').textContent = meta.locked ? 'Unlock Event' : 'Lock Event';
+    $('btnCloseSession').textContent = meta.closed ? 'Reopen Session' : 'Close Session';
+    $('btnCloseSession').className = meta.closed ? 'btn-lime' : 'btn-danger';
+
+    const diag = $('syncDiagBox');
+    diag.className = 'sync-diag';
+    if (syncErrorMsg) {
+      diag.classList.add('err');
+      diag.textContent = `Sync Error: ${syncErrorMsg}`;
+    } else if (isLiveRoom && roomCode) {
+      diag.classList.add('ok');
+      diag.textContent = `Connected to Live Room: ${roomCode} (Multi-phone Firestore sync active)`;
+    } else if (db) {
+      diag.textContent = 'Cloud Ready: Tap Save & Sync Live Room to publish credentials.';
+    } else {
+      diag.textContent = 'Offline Local: Tap Cloud status pill to check Firebase config.';
+    }
+
+    $('inpEventName').value = meta.title;
+    $('inpEventDate').value = meta.date;
+    $('inpEventSub').value = meta.subtitle;
+    $('inpCourtCount').value = meta.courtCount;
+    $('inpHomeName').value = meta.homeName;
+    $('inpHomeTag').value = meta.homeTag;
+    $('inpAwayName').value = meta.awayName;
+    $('inpAwayTag').value = meta.awayTag;
+
+    $('catCheckboxRow').innerHTML = ALL_CATS.map(cat => {
+      const on = meta.categories.includes(cat);
+      return `<button type="button" class="cat-check ${on ? 'on' : ''}" data-cat="${cat}" onclick="this.classList.toggle('on');updateFormatPreview()">
+        ${on ? '✓ ' : ''}${esc(CAT_INFO[cat].name)} (${cat})
+      </button>`;
+    }).join('');
+
+    $('inpPairCount').value = meta.pairCount;
+    updateFormatPreview();
+    renderHistoryList();
   }
 
-  $('inpEventName').value = meta.title;
-  $('inpEventDate').value = meta.date;
-  $('inpEventSub').value = meta.subtitle;
-  $('inpCourtCount').value = meta.courtCount;
-  $('inpHomeName').value = meta.homeName;
-  $('inpHomeTag').value = meta.homeTag;
-  $('inpAwayName').value = meta.awayName;
-  $('inpAwayTag').value = meta.awayTag;
-
-  $('catCheckboxRow').innerHTML = ALL_CATS.map(cat => {
-    const on = meta.categories.includes(cat);
-    return `<button type="button" class="cat-check ${on ? 'on' : ''}" data-cat="${cat}" onclick="this.classList.toggle('on');updateFormatPreview()">
-      ${on ? '✓ ' : ''}${esc(CAT_INFO[cat].name)} (${cat})
-    </button>`;
-  }).join('');
-
-  $('inpPairCount').value = meta.pairCount;
-  updateFormatPreview();
+  // Roster visibility for Host vs Captain
+  $('rosterPanelTitle').textContent = isCaptain()
+    ? `Manage ${captainSide === 'away' ? meta.awayName : meta.homeName} Lineup`
+    : 'Player Roster (All Pairs)';
+  $('btnBulkHome').style.display = (isHost() || captainSide === 'home') ? 'inline-block' : 'none';
+  $('btnBulkAway').style.display = (isHost() || captainSide === 'away') ? 'inline-block' : 'none';
 
   const prevRosterCat = $('rosterCatSel').value || meta.categories[0];
   $('rosterCatSel').innerHTML = meta.categories.map(c => `<option value="${c}">${esc(CAT_INFO[c]?.name || c)}</option>`).join('');
   $('rosterCatSel').value = meta.categories.includes(prevRosterCat) ? prevRosterCat : meta.categories[0];
   renderRosterEditor();
-  renderHistoryList();
+}
+
+function copyText(txt, msg) {
+  if (!txt) return;
+  navigator.clipboard?.writeText(txt).then(() => showToast(msg || 'Copied')).catch(() => {});
+}
+
+function copyFullInviteText() {
+  const { meta } = state;
+  const url = new URL(location.href);
+  url.searchParams.delete('room');
+  const txt = [
+    `*${meta.title}*`,
+    `Date: ${meta.date} · ${meta.subtitle}`,
+    `App Link: ${url.toString()}`,
+    ``,
+    `• *Room ID:* ${roomCode}`,
+    `• *${meta.homeName} Captain ID:* ${meta.captainHomeCode}`,
+    `• *${meta.awayName} Captain ID:* ${meta.captainAwayCode}`,
+    `• *Spectator ID:* ${meta.spectatorCode}`
+  ].join('\n');
+  navigator.clipboard?.writeText(txt).then(() => showToast('All Room IDs & codes copied for WhatsApp!')).catch(() => {});
 }
 
 function updateFormatPreview() {
@@ -2395,6 +3322,7 @@ function saveEventMeta() {
   state.meta.awayName = $('inpAwayName').value.trim() || 'Away Club';
   state.meta.awayTag = ($('inpAwayTag').value.trim() || 'AWAY').toUpperCase().slice(0, 6);
 
+  appendAuditLog('roster', 'Updated event & court setup', `${state.meta.title} · ${state.meta.courtCount} courts`);
   saveLocalState();
   pushFullStateToFirestore();
   renderAll();
@@ -2428,6 +3356,7 @@ function applyFormatChanges() {
   state.meta.catCourtPools = nextPools;
   ensureRosterSlots(state);
 
+  appendAuditLog('roster', 'Updated competition format & court pools', `${nextCats.join(', ')} · ${nextPairs} pairs/club`);
   saveLocalState();
   pushFullStateToFirestore();
   renderAll();
@@ -2436,7 +3365,7 @@ function applyFormatChanges() {
 
 // Bulk WhatsApp Lineup Paste
 function applyBulkRoster(club) {
-  if (!isHost()) return;
+  if (!isHost() && !(isCaptain() && captainSide === club)) return;
   const cat = $('rosterCatSel').value;
   const raw = ($('bulkRosterInput').value || '').trim();
   if (!raw) {
@@ -2457,6 +3386,8 @@ function applyBulkRoster(club) {
     count++;
   });
   $('bulkRosterInput').value = '';
+  const teamLabel = club === 'home' ? state.meta.homeName : state.meta.awayName;
+  appendAuditLog('roster', `Bulk-updated ${teamLabel} (${cat}) roster`, `${count} pairs updated`);
   saveLocalState();
   pushFullStateToFirestore();
   renderAll();
@@ -2466,37 +3397,47 @@ function applyBulkRoster(club) {
 function renderRosterEditor() {
   const cat = $('rosterCatSel').value;
   const n = state.meta.pairCount;
+  const showHome = isHost() || captainSide === 'home';
+  const showAway = isHost() || captainSide === 'away';
   let html = '';
-  for (let i = 1; i <= n; i++) {
-    const hk = `home_${cat}${i}`;
-    const hp = state.roster[hk] || { p1: '', p2: '' };
-    html += `<div class="roster-row">
-      <span class="roster-tag">${esc(pairTag('home', cat, i))}</span>
-      <input type="text" data-rkey="${hk}" data-rp="p1" value="${esc(hp.p1)}" placeholder="Player 1">
-      <input type="text" data-rkey="${hk}" data-rp="p2" value="${esc(hp.p2)}" placeholder="Player 2">
-    </div>`;
+
+  if (showHome) {
+    for (let i = 1; i <= n; i++) {
+      const hk = `home_${cat}${i}`;
+      const hp = state.roster[hk] || { p1: '', p2: '' };
+      html += `<div class="roster-row">
+        <span class="roster-tag">${esc(pairTag('home', cat, i))}</span>
+        <input type="text" data-rkey="${hk}" data-rp="p1" value="${esc(hp.p1)}" placeholder="Player 1">
+        <input type="text" data-rkey="${hk}" data-rp="p2" value="${esc(hp.p2)}" placeholder="Player 2">
+      </div>`;
+    }
   }
-  for (let i = 1; i <= n; i++) {
-    const ak = `away_${cat}${i}`;
-    const ap = state.roster[ak] || { p1: '', p2: '' };
-    html += `<div class="roster-row">
-      <span class="roster-tag" style="color:var(--coral-dark)">${esc(pairTag('away', cat, i))}</span>
-      <input type="text" data-rkey="${ak}" data-rp="p1" value="${esc(ap.p1)}" placeholder="Player 1">
-      <input type="text" data-rkey="${ak}" data-rp="p2" value="${esc(ap.p2)}" placeholder="Player 2">
-    </div>`;
+  if (showAway) {
+    for (let i = 1; i <= n; i++) {
+      const ak = `away_${cat}${i}`;
+      const ap = state.roster[ak] || { p1: '', p2: '' };
+      html += `<div class="roster-row">
+        <span class="roster-tag" style="color:var(--coral-dark)">${esc(pairTag('away', cat, i))}</span>
+        <input type="text" data-rkey="${ak}" data-rp="p1" value="${esc(ap.p1)}" placeholder="Player 1">
+        <input type="text" data-rkey="${ak}" data-rp="p2" value="${esc(ap.p2)}" placeholder="Player 2">
+      </div>`;
+    }
   }
   $('rosterEditorBox').innerHTML = html;
 }
 
 function saveRosterEdits() {
-  if (!isHost()) return;
+  if (!isHost() && !isCaptain()) return;
+  const cat = $('rosterCatSel').value;
   document.querySelectorAll('#rosterEditorBox input[data-rkey]').forEach(inp => {
     const k = inp.dataset.rkey;
+    if (isCaptain() && !k.startsWith(captainSide + '_')) return;
     const p = inp.dataset.rp;
     if (!state.roster[k]) state.roster[k] = { p1: '', p2: '' };
     state.roster[k][p] = inp.value.trim();
   });
   ensureRosterSlots(state);
+  appendAuditLog('roster', `Edited ${cat} player names`, isCaptain() ? `${captainSide.toUpperCase()} roster` : 'Full roster');
   saveLocalState();
   pushFullStateToFirestore();
   renderAll();
@@ -2532,6 +3473,7 @@ function confirmHostAction() {
 
   if (pendingHostAction === 'lock') {
     state.meta.locked = !state.meta.locked;
+    appendAuditLog('roster', state.meta.locked ? 'Locked event scores' : 'Unlocked event scores');
     saveLocalState();
     pushFullStateToFirestore();
     renderAll();
@@ -2542,6 +3484,7 @@ function confirmHostAction() {
       state.meta.closed = true;
       state.meta.locked = true;
       state.meta.closedAt = nowTimeHM();
+      appendAuditLog('roster', 'Closed & archived friendly session');
       saveLocalState();
       pushFullStateToFirestore();
       renderAll();
@@ -2549,6 +3492,7 @@ function confirmHostAction() {
     } else {
       state.meta.closed = false;
       state.meta.locked = false;
+      appendAuditLog('roster', 'Reopened friendly session');
       saveLocalState();
       pushFullStateToFirestore();
       renderAll();
@@ -2621,10 +3565,12 @@ function startNewFriendly() {
   }
   state.scores = {};
   state.courtOverrides = {};
+  state.activityLog = [];
   state.meta.date = todayISO();
   state.meta.locked = false;
   state.meta.closed = false;
   state.meta.closedAt = '';
+  appendAuditLog('roster', 'Reset friendly for a fresh session');
   saveLocalState();
   pushFullStateToFirestore();
   renderAll();
@@ -2637,6 +3583,7 @@ function fillDemoScores() {
   allMatches.forEach((m, i) => {
     state.scores[m.id] = i % 3 === 2 ? { h: 12, a: 15 } : { h: 15, a: 11 + (i % 3) };
   });
+  appendAuditLog('score', 'Populated demo scores across schedule');
   saveLocalState();
   pushFullStateToFirestore();
   renderAll();
@@ -2647,6 +3594,7 @@ function resetAllScores() {
   if (!isHost()) return;
   if (!confirm('Clear all entered match scores?')) return;
   state.scores = {};
+  appendAuditLog('score', 'Cleared all match scores');
   saveLocalState();
   pushFullStateToFirestore();
   renderAll();
@@ -2671,6 +3619,7 @@ function importBackupJson(ev) {
       if (!parsed.meta || !parsed.roster) throw new Error('Invalid file');
       state = parsed;
       ensureRosterSlots(state);
+      appendAuditLog('roster', 'Imported JSON backup');
       saveLocalState();
       pushFullStateToFirestore();
       renderAll();
@@ -2732,8 +3681,8 @@ function initFirebase() {
 }
 
 function openCloudModal() {
-  if (!isHost() && roomCode) {
-    showToast(`Connected as ${currentRole.toUpperCase()}`);
+  if (roomCode && !isHost()) {
+    showToast(`Connected as ${getActorInfo().badge}`);
     return;
   }
   const cfg = getActiveFirebaseConfig();
@@ -2747,6 +3696,7 @@ function saveFirebaseConfig() {
     localStorage.setItem(STORAGE_FB_CFG, JSON.stringify(parsed));
     if (initFirebase()) {
       closeModal('cloudModal');
+      subscribePublicTeamDirectory();
       const typedRoom = ($('inpRoomCode')?.value || '').trim().toUpperCase();
       const targetRoom = roomCode || typedRoom;
       if (targetRoom) {
@@ -2755,7 +3705,8 @@ function saveFirebaseConfig() {
       } else {
         showToast('Firebase connected (Cloud Ready)');
       }
-      renderAll();
+      renderPublicLobby();
+      if (roomCode && currentRole) renderAll();
     } else {
       showToast('Could not initialize Firebase');
     }
@@ -2771,13 +3722,8 @@ function clearFirebaseConfig() {
   db = null;
   isLiveRoom = false;
   syncErrorMsg = '';
-  roomCode = '';
-  currentRole = 'host';
-  const url = new URL(location.href);
-  url.searchParams.delete('room');
-  history.replaceState({}, '', url.toString());
   closeModal('cloudModal');
-  renderAll();
+  exitToPublicLobby();
   showToast('Switched to Offline Local mode');
 }
 
@@ -2785,20 +3731,24 @@ function createOrJoinLiveRoom() {
   if (!isHost()) return;
   const code = ($('inpRoomCode').value || '').trim().toUpperCase().replace(/[^A-Z0-9_-]/g, '');
   const pin = ($('inpHostPin').value || '').trim();
-  const cap = ($('inpCaptainCode').value || '').trim();
-  const spec = ($('inpSpectatorCode').value || '').trim();
+  const capH = ($('inpCaptainHomeCode').value || '').trim().toUpperCase();
+  const capA = ($('inpCaptainAwayCode').value || '').trim().toUpperCase();
+  const spec = ($('inpSpectatorCode').value || '').trim().toUpperCase();
 
-  if (!code) { showToast('Enter a Room Code'); return; }
+  if (!code) { showToast('Enter a Room ID'); return; }
   if (!/^\d{4}$/.test(pin)) { showToast('Host PIN must be 4 digits'); return; }
-  if (!cap) { showToast('Enter a Captain Code'); return; }
+  if (!capH || !capA) { showToast('Enter both Home and Away Captain IDs'); return; }
+  if (!spec) { showToast('Enter a Spectator ID'); return; }
 
   state.meta.hostPin = pin;
-  state.meta.captainCode = cap;
+  state.meta.captainHomeCode = capH;
+  state.meta.captainAwayCode = capA;
   state.meta.spectatorCode = spec;
 
   roomCode = code;
   currentRole = 'host';
   sessionStorage.setItem(`spkl_role_${roomCode}`, 'host');
+  appendAuditLog('roster', `Updated room ${roomCode} credentials`);
   saveLocalState();
 
   const url = new URL(location.href);
@@ -2815,7 +3765,7 @@ function createOrJoinLiveRoom() {
     .then(() => {
       initialRoomMerged = true;
       connectToRoom(roomCode);
-      showToast(`Live Room ${roomCode} active!`);
+      showToast(`Live Room ${roomCode} synced!`);
     })
     .catch(err => {
       syncErrorMsg = err?.code || 'Firestore write blocked — check rules';
@@ -2836,7 +3786,7 @@ function connectToRoom(code) {
     if (!snap.exists) {
       isLiveRoom = false;
       syncErrorMsg = `Room "${code}" not created by Host yet`;
-      renderAll();
+      if (currentRole) renderAll();
       return;
     }
 
@@ -2845,20 +3795,29 @@ function connectToRoom(code) {
     state.meta = { ...state.meta, ...(remote.meta || {}) };
     state.roster = { ...state.roster, ...(remote.roster || {}) };
 
-    // Merge unsynced offline scores on initial reconnect for the same room
     if (!initialRoomMerged && sameRoomAsLocal && Object.keys(state.scores || {}).length > 0) {
       initialRoomMerged = true;
       state.scores = { ...(remote.scores || {}), ...state.scores };
       state.courtOverrides = { ...(remote.courtOverrides || {}), ...state.courtOverrides };
+      state.activityLog = Array.isArray(remote.activityLog) ? remote.activityLog : state.activityLog;
       pushFullStateToFirestore();
     } else {
       initialRoomMerged = true;
       state.scores = remote.scores || {};
       state.courtOverrides = remote.courtOverrides || {};
+      state.activityLog = Array.isArray(remote.activityLog) ? remote.activityLog : [];
     }
+
+    // Sort activityLog newest first
+    state.activityLog.sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')));
 
     ensureRosterSlots(state);
     saveLocalState();
+
+    if (!currentRole) {
+      openAccessGate(false);
+      return;
+    }
 
     const activeEl = document.activeElement;
     const isTypingScore = activeEl && activeEl.matches && activeEl.matches('[data-score]');
@@ -2869,12 +3828,10 @@ function connectToRoom(code) {
     } else {
       renderAll();
     }
-
-    if (!currentRole) openAccessGate(false);
   }, err => {
     isLiveRoom = false;
     syncErrorMsg = err?.code || 'Firestore permission denied';
-    renderAll();
+    if (currentRole) renderAll();
   });
 }
 
@@ -2900,66 +3857,83 @@ function pushFullStateToFirestore() {
 function copyShareLink() {
   const url = new URL(location.href);
   if (roomCode) url.searchParams.set('room', roomCode);
-  navigator.clipboard?.writeText(url.toString())
-    .then(() => showToast(roomCode ? `Copied single link for room ${roomCode}` : 'App link copied'))
+  const specInfo = state.meta.spectatorCode ? ` | Spectator ID: ${state.meta.spectatorCode}` : '';
+  const msg = roomCode
+    ? `${state.meta.title}\nRoom ID: ${roomCode}${specInfo}\nJoin Link: ${url.toString()}`
+    : url.toString();
+  navigator.clipboard?.writeText(msg)
+    .then(() => showToast(roomCode ? `Copied Room ${roomCode} link & Spectator ID` : 'App link copied'))
     .catch(() => showToast('Copy failed'));
 }
 
-// Single-Link Event Access Gate
+// Single-Link Event Access Gate (when opening ?room=XYZ link directly)
 function canDismissAccessModal() {
   return !roomCode || Boolean(currentRole);
 }
 
 function openAccessGate(allowCancel) {
-  $('gateTitle').textContent = state.meta.title || 'Enter Event Access Code';
-  $('gateSub').textContent = roomCode ? `Live Room: ${roomCode} · Choose your access role` : 'Choose your access role';
+  $('gateTitle').textContent = state.meta.title || 'Enter Room Access ID';
+  $('gateSub').textContent = roomCode ? `Live Room: ${roomCode} · Enter your Spectator ID, Captain ID, or Host PIN` : 'Choose your access role';
   const specReq = Boolean((state.meta.spectatorCode || '').trim());
-  $('specHint').textContent = specReq ? 'Enter the Spectator Code provided by the Host.' : 'No Spectator Code required — tap Watch Live to view.';
+  $('specHint').textContent = specReq ? 'Enter the Spectator ID provided by the Host.' : 'Tap Watch Live to view read-only scoreboard.';
   $('gateSpecInput').style.display = specReq ? 'block' : 'none';
   $('gateSpecInput').value = '';
   $('gateCaptInput').value = '';
   $('gateHostInput').value = '';
-  $('gateCloseRow').style.display = (allowCancel && canDismissAccessModal()) ? 'flex' : 'none';
+  $('gateCancelBtn').style.display = (allowCancel && canDismissAccessModal()) ? 'inline-block' : 'none';
   $('accessModal').classList.add('open');
 }
 
 function verifyRole(targetRole) {
-  const specExpected = (state.meta.spectatorCode || '').trim();
-  const captExpected = (state.meta.captainCode || '').trim();
+  const specExpected = (state.meta.spectatorCode || '').trim().toUpperCase();
+  const capHomeExpected = (state.meta.captainHomeCode || state.meta.captainCode || '').trim().toUpperCase();
+  const capAwayExpected = (state.meta.captainAwayCode || '').trim().toUpperCase();
   const hostExpected = String(state.meta.hostPin || '1234').trim();
 
   if (targetRole === 'spectator') {
-    if (specExpected && $('gateSpecInput').value.trim().toLowerCase() !== specExpected.toLowerCase()) {
-      showToast('Invalid Spectator Code');
+    if (specExpected && $('gateSpecInput').value.trim().toUpperCase() !== specExpected) {
+      showToast('Invalid Spectator ID');
       return;
     }
     currentRole = 'spectator';
+    captainSide = '';
   } else if (targetRole === 'captain') {
-    if (!captExpected || $('gateCaptInput').value.trim().toLowerCase() !== captExpected.toLowerCase()) {
-      showToast('Invalid Captain Code');
+    const typed = $('gateCaptInput').value.trim().toUpperCase();
+    if (capHomeExpected && typed === capHomeExpected) {
+      currentRole = 'captain';
+      captainSide = 'home';
+    } else if (capAwayExpected && typed === capAwayExpected) {
+      currentRole = 'captain';
+      captainSide = 'away';
+    } else {
+      showToast('Invalid Captain ID');
       return;
     }
-    currentRole = 'captain';
   } else if (targetRole === 'host') {
     if ($('gateHostInput').value.trim() !== hostExpected) {
       showToast('Invalid 4-digit Host PIN');
       return;
     }
     currentRole = 'host';
+    captainSide = '';
   }
 
-  if (roomCode) sessionStorage.setItem(`spkl_role_${roomCode}`, currentRole);
+  if (roomCode) {
+    sessionStorage.setItem(`spkl_role_${roomCode}`, currentRole);
+    sessionStorage.setItem(`spkl_capside_${roomCode}`, captainSide);
+  }
   closeModal('accessModal');
-  if (currentRole !== 'host' && activeTab === 'manage') switchTab('matches');
+  showPrivateRoomView();
+  if (!isHost() && !isCaptain() && activeTab === 'manage') switchTab('matches');
   renderAll();
-  showToast(`Entered as ${currentRole.toUpperCase()}`);
+  showToast(`Entered as ${getActorInfo().badge}`);
 }
 
 // Sticky Compact Scorebar Scroll Listener
 window.addEventListener('scroll', () => {
   const topbar = $('mainTopbar');
   const mini = $('stickyMini');
-  if (!topbar || !mini) return;
+  if (!topbar || !mini || $('roomApp').style.display === 'none') return;
   const trigger = topbar.offsetHeight - 40;
   mini.classList.toggle('show', window.scrollY > trigger);
 }, { passive: true });
@@ -3027,21 +4001,24 @@ window.addEventListener('scroll', () => {
   }
 })();
 
-// Boot
+// Boot: Always start at Public Lobby unless entering an active room with valid role
 (function init() {
   if (navigator.storage && navigator.storage.persist) {
     navigator.storage.persist().catch(() => {});
   }
   const hasFb = initFirebase();
-  renderAll();
+  if (hasFb) subscribePublicTeamDirectory();
 
   if (roomCode) {
-    if (hasFb) {
-      connectToRoom(roomCode);
-    }
-    if (!currentRole) {
+    if (hasFb) connectToRoom(roomCode);
+    if (currentRole) {
+      showPrivateRoomView();
+    } else {
+      showPublicLobbyView();
       openAccessGate(false);
     }
+  } else {
+    showPublicLobbyView();
   }
 })();
 </script>
