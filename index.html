@@ -130,6 +130,7 @@
   .team-dir-card {
     background: #f8fafc; border: 1.5px solid var(--border);
     border-radius: 12px; padding: 12px;
+    display: flex; flex-direction: column; justify-content: space-between; gap: 8px;
   }
   .team-dir-top {
     display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 4px;
@@ -139,8 +140,12 @@
     background: var(--navy); color: var(--gold); padding: 2px 8px;
     border-radius: 6px; font-size: 10.5px; font-weight: 900;
   }
-  .team-dir-meta { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 6px; }
+  .team-dir-meta { font-size: 12px; color: var(--muted); font-weight: 600; margin-bottom: 4px; }
   .team-dir-notes { font-size: 12px; color: #334155; }
+  .team-dir-actions {
+    display: flex; flex-wrap: wrap; gap: 6px; padding-top: 6px; border-top: 1px solid var(--border);
+  }
+  .team-dir-actions button { padding: 5px 10px; font-size: 11px; }
 
   /* Sticky Compact Bar on Scroll */
   .sticky-mini {
@@ -643,7 +648,7 @@
         <h3>Public Club & Friendly Directory</h3>
         <button class="btn-gold" style="padding:8px 13px;font-size:12.5px" type="button" onclick="openTeamListingModal()">+ List Your Club</button>
       </div>
-      <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted)">Public clubs open for inter-club friendlies. Live match rooms remain private until accessed with a valid Room / Captain / Spectator ID.</p>
+      <p style="margin:0 0 12px;font-size:12.5px;color:var(--muted)">Public clubs open for inter-club friendlies. Edit or remove directory listings anytime, or start a friendly room—live match rooms remain private until accessed with a valid Room / Captain / Spectator ID.</p>
       <div id="publicTeamDirGrid" class="team-dir-grid"></div>
     </div>
   </div>
@@ -1077,11 +1082,12 @@
   </div>
 </div>
 
-<!-- PUBLIC TEAM LISTING MODAL -->
+<!-- PUBLIC TEAM LISTING (ADD / EDIT) MODAL -->
 <div id="teamListingModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('teamListingModal')">
   <div class="modal-card">
-    <h3>List Your Club in Directory</h3>
-    <p class="modal-sub">Add your club profile so other captains can find you for inter-club friendlies.</p>
+    <h3 id="tlModalTitle">List Your Club in Directory</h3>
+    <p id="tlModalSub" class="modal-sub">Add or update your club profile so other captains can find you for inter-club friendlies.</p>
+    <input id="tlEditId" type="hidden">
     <div class="form-grid" style="margin-bottom:12px">
       <div class="field">
         <label>Club / Team Name</label>
@@ -1101,13 +1107,19 @@
         <label>Preferred Categories & DUPR Level</label>
         <input id="tlCats" type="text" placeholder="e.g. MX, MD, WD · DUPR 2.8–3.5">
       </div>
-      <div class="field">
-        <label>Contact / Captain Handle</label>
-        <input id="tlContact" type="text" placeholder="e.g. @amatpejal or WhatsApp contact">
+      <div class="form-grid two">
+        <div class="field">
+          <label>Contact / Captain Handle</label>
+          <input id="tlContact" type="text" placeholder="e.g. @splendidpicklekl">
+        </div>
+        <div class="field">
+          <label>Edit PIN (Optional, 4 digits)</label>
+          <input id="tlPin" type="text" inputmode="numeric" maxlength="4" placeholder="Leave blank if open">
+        </div>
       </div>
     </div>
     <div class="btn-row">
-      <button class="btn-lime" type="button" onclick="savePublicTeamListing()">Publish Club</button>
+      <button id="tlSaveBtn" class="btn-lime" type="button" onclick="savePublicTeamListing()">Publish Club</button>
       <button class="btn-outline" type="button" onclick="closeModal('teamListingModal')">Cancel</button>
     </div>
   </div>
@@ -1256,6 +1268,7 @@ const STORAGE_HISTORY = 'spkl_friendly_history_v1';
 const STORAGE_FB_CFG = 'spkl_firebase_config';
 const STORAGE_ACTIVE_ROOM = 'spkl_active_room';
 const STORAGE_TEAM_DIR = 'spkl_public_team_dir_v1';
+const STORAGE_OWNED_DIRS = 'spkl_dir_owned_ids_v1';
 
 const CAT_INFO = {
   MX: { code: 'MX', name: 'Mixed Doubles', short: 'Mix' },
@@ -1388,6 +1401,20 @@ let syncErrorMsg = '';
 let initialRoomMerged = false;
 let publicTeams = loadLocalTeamDirectory();
 
+function getOwnedDirIds() {
+  try {
+    return new Set(JSON.parse(localStorage.getItem(STORAGE_OWNED_DIRS) || '[]'));
+  } catch (e) {
+    return new Set();
+  }
+}
+
+function markOwnedDirId(id) {
+  const s = getOwnedDirIds();
+  s.add(id);
+  try { localStorage.setItem(STORAGE_OWNED_DIRS, JSON.stringify([...s])); } catch (e) {}
+}
+
 function loadLocalTeamDirectory() {
   try {
     const raw = JSON.parse(localStorage.getItem(STORAGE_TEAM_DIR) || '[]');
@@ -1400,7 +1427,8 @@ function loadLocalTeamDirectory() {
       tag: 'SPKL',
       area: 'Klang Valley · Premier KL / TBG Mall',
       cats: 'MX, MD, WD · DUPR 2.7–3.5',
-      contact: '@splendidpicklekl'
+      contact: '@splendidpicklekl',
+      pin: ''
     },
     {
       id: 'seed_dk',
@@ -1408,7 +1436,8 @@ function loadLocalTeamDirectory() {
       tag: 'DK',
       area: 'Klang Valley · Premier KL',
       cats: 'MX, MD · Inter-Club Squad',
-      contact: 'Captain Papa Jamil (Arm)'
+      contact: 'Captain Papa Jamil (Arm)',
+      pin: ''
     }
   ];
 }
@@ -1564,7 +1593,7 @@ function exitToPublicLobby() {
   showPublicLobbyView();
 }
 
-// Public Lobby Rendering & Actions
+// Public Lobby Rendering & Editable Directory Actions
 function renderPublicLobby() {
   const pill = $('lobbySyncPill');
   pill.className = 'pill pill-sync';
@@ -1585,50 +1614,125 @@ function renderPublicLobby() {
   }
   grid.innerHTML = publicTeams.map(t => `
     <div class="team-dir-card">
-      <div class="team-dir-top">
-        <span class="team-dir-name">${esc(t.name)}</span>
-        <span class="team-dir-tag">${esc(t.tag || 'CLUB')}</span>
+      <div>
+        <div class="team-dir-top">
+          <span class="team-dir-name">${esc(t.name)}</span>
+          <span class="team-dir-tag">${esc(t.tag || 'CLUB')}</span>
+        </div>
+        <div class="team-dir-meta">${esc(t.area || 'Klang Valley')} · ${esc(t.cats || 'All Categories')}</div>
+        <div class="team-dir-notes">Contact: <strong>${esc(t.contact || 'Club Admin')}</strong></div>
       </div>
-      <div class="team-dir-meta">${esc(t.area || 'Klang Valley')} · ${esc(t.cats || 'All Categories')}</div>
-      <div class="team-dir-notes">Contact: <strong>${esc(t.contact || 'Club Admin')}</strong></div>
+      <div class="team-dir-actions">
+        <button class="btn-outline" type="button" onclick="openEditTeamListing('${esc(t.id)}')">Edit</button>
+        <button class="btn-danger" type="button" onclick="deleteTeamListing('${esc(t.id)}')">Delete</button>
+        <button class="btn-gold" type="button" onclick="setupFriendlyWithClub('${esc(t.id)}')">Set Up Friendly</button>
+      </div>
     </div>
   `).join('');
 }
 
+function authorizeDirAction(team) {
+  const owned = getOwnedDirIds();
+  if (!team.pin || owned.has(team.id)) return true;
+  const entered = prompt(`Enter 4-digit Edit PIN for "${team.name}":`);
+  if (entered === null) return false;
+  if (entered.trim() !== String(team.pin).trim()) {
+    showToast('Incorrect Edit PIN');
+    return false;
+  }
+  return true;
+}
+
 function openTeamListingModal() {
+  $('tlModalTitle').textContent = 'List Your Club in Directory';
+  $('tlModalSub').textContent = 'Add your club profile so other captains can find you for inter-club friendlies.';
+  $('tlSaveBtn').textContent = 'Publish Club';
+  $('tlEditId').value = '';
   $('tlName').value = '';
   $('tlTag').value = '';
   $('tlArea').value = '';
   $('tlCats').value = '';
   $('tlContact').value = '';
+  $('tlPin').value = '';
   $('teamListingModal').classList.add('open');
 }
 
+function openEditTeamListing(teamId) {
+  const team = publicTeams.find(t => t.id === teamId);
+  if (!team || !authorizeDirAction(team)) return;
+  $('tlModalTitle').textContent = 'Edit Club Listing';
+  $('tlModalSub').textContent = 'Update club details, categories, or contact handle.';
+  $('tlSaveBtn').textContent = 'Save Changes';
+  $('tlEditId').value = team.id;
+  $('tlName').value = team.name || '';
+  $('tlTag').value = team.tag || '';
+  $('tlArea').value = team.area || '';
+  $('tlCats').value = team.cats || '';
+  $('tlContact').value = team.contact || '';
+  $('tlPin').value = team.pin || '';
+  $('teamListingModal').classList.add('open');
+}
+
+function deleteTeamListing(teamId) {
+  const team = publicTeams.find(t => t.id === teamId);
+  if (!team || !authorizeDirAction(team)) return;
+  if (!confirm(`Remove "${team.name}" from the Public Club & Friendly Directory?`)) return;
+  publicTeams = publicTeams.filter(t => t.id !== teamId);
+  saveLocalTeamDirectory();
+  if (db) {
+    db.collection('friendly_team_directory').doc(teamId).delete().catch(() => {});
+  }
+  renderPublicLobby();
+  showToast(`${team.name} removed from directory`);
+}
+
+function setupFriendlyWithClub(teamId) {
+  const team = publicTeams.find(t => t.id === teamId);
+  openCreateFriendlyModal();
+  if (team) {
+    $('cfAwayName').value = team.name || 'Away Club';
+    $('cfAwayTag').value = (team.tag || team.name?.slice(0, 4) || 'AWAY').toUpperCase().slice(0, 6);
+    $('cfTitle').value = `${$('cfHomeName').value.trim() || 'Splendid Pickle KL'} vs ${team.name} Friendly`;
+  }
+}
+
 function savePublicTeamListing() {
+  const editId = ($('tlEditId').value || '').trim();
   const name = ($('tlName').value || '').trim();
   const tag = ($('tlTag').value || '').trim().toUpperCase().slice(0, 6);
   const area = ($('tlArea').value || '').trim();
   const cats = ($('tlCats').value || '').trim();
   const contact = ($('tlContact').value || '').trim();
+  const pin = ($('tlPin').value || '').trim();
   if (!name) { showToast('Enter your club or team name'); return; }
+  if (pin && !/^\d{4}$/.test(pin)) { showToast('Edit PIN must be 4 digits or left blank'); return; }
 
+  const existing = editId ? publicTeams.find(t => t.id === editId) : null;
   const item = {
-    id: 'team_' + Date.now(),
+    id: existing ? existing.id : ('team_' + Date.now()),
     name,
     tag: tag || name.slice(0, 4).toUpperCase(),
     area: area || 'Klang Valley',
     cats: cats || 'MX, MD, WD',
     contact: contact || 'Club Captain',
-    createdAt: nowStamp()
+    pin,
+    updatedAt: nowStamp()
   };
-  publicTeams.unshift(item);
+
+  if (existing) {
+    publicTeams = publicTeams.map(t => t.id === existing.id ? item : t);
+  } else {
+    publicTeams.unshift(item);
+    markOwnedDirId(item.id);
+  }
+
   saveLocalTeamDirectory();
   if (db) {
     db.collection('friendly_team_directory').doc(item.id).set(item).catch(() => {});
   }
   closeModal('teamListingModal');
   renderPublicLobby();
-  showToast(`${name} added to public directory`);
+  showToast(existing ? `${name} updated` : `${name} added to public directory`);
 }
 
 function subscribePublicTeamDirectory() {
@@ -1636,11 +1740,9 @@ function subscribePublicTeamDirectory() {
   if (dirUnsub) dirUnsub();
   dirUnsub = db.collection('friendly_team_directory').onSnapshot(snap => {
     const remoteList = [];
-    snap.forEach(doc => remoteList.push(doc.data()));
+    snap.forEach(doc => remoteList.push({ id: doc.id, ...doc.data() }));
     if (remoteList.length) {
-      const seen = new Set(remoteList.map(x => x.id));
-      const merged = [...remoteList, ...publicTeams.filter(x => !seen.has(x.id))];
-      publicTeams = merged;
+      publicTeams = remoteList;
       saveLocalTeamDirectory();
       if ($('publicLobby').style.display !== 'none') renderPublicLobby();
     }
@@ -2420,7 +2522,6 @@ function handleScoreInput(matchId, side, rawVal, inputEl) {
     if (awayInp) awayInp.focus();
   }
 
-  // Debounce audit log entry so typing 2 digits logs cleanly once
   clearTimeout(scoreLogTimers[matchId]);
   scoreLogTimers[matchId] = setTimeout(() => {
     const cur = state.scores[matchId];
@@ -2499,7 +2600,7 @@ function renderMatrix() {
   $('matrixContainer').innerHTML = html;
 }
 
-// Match Quick Edit & Court Reassign Modal (Host & Both Captains Can Edit Scores & Courts)
+// Match Quick Edit & Court Reassign Modal
 function openMatchModal(matchId) {
   const { allMatches } = buildFullSchedule();
   const m = allMatches.find(x => x.id === matchId);
@@ -2569,14 +2670,12 @@ function saveMatchModal() {
     delete state.courtOverrides[editingMatchId];
   }
 
-  // Log score change if changed
   const oldScStr = prevScore && prevScore.h !== '' && prevScore.a !== '' ? `${prevScore.h}–${prevScore.a}` : 'Pending';
   const newScStr = (hVal !== '' && aVal !== '') ? `${hVal}–${aVal}` : 'Pending';
   if (oldScStr !== newScStr) {
     appendAuditLog('score', `Updated score on ${formatMatchShort(editingMatchId)}`, `${oldScStr} → ${newScStr}`);
   }
 
-  // Log court reassignment if changed
   if (chosenCourt !== prevCourt) {
     appendAuditLog('court', `Changed court on ${formatMatchShort(editingMatchId)}`, `Court ${prevCourt} → Court ${chosenCourt}`);
   }
@@ -3256,7 +3355,6 @@ function renderManage() {
     renderHistoryList();
   }
 
-  // Roster visibility for Host vs Captain
   $('rosterPanelTitle').textContent = isCaptain()
     ? `Manage ${captainSide === 'away' ? meta.awayName : meta.homeName} Lineup`
     : 'Player Roster (All Pairs)';
@@ -3808,7 +3906,6 @@ function connectToRoom(code) {
       state.activityLog = Array.isArray(remote.activityLog) ? remote.activityLog : [];
     }
 
-    // Sort activityLog newest first
     state.activityLog.sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')));
 
     ensureRosterSlots(state);
