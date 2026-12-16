@@ -405,6 +405,25 @@
     background: var(--gold); color: var(--navy); padding: 3px 9px;
     border-radius: 999px; font-size: 11px; font-weight: 900;
   }
+
+  @media print {
+    body { background: #fff; font-size: 11px; }
+    .sticky-mini, .bottom-nav, .btn-mini, .cat-strip, .toolbar, .court-board, .pwa-banner, .toast, .modal-backdrop, .sched-export-bar, .qs-row { display: none !important; }
+    .topbar { background: #0B1F3A !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; padding: 10px; }
+    main { padding: 8px 0 !important; max-width: 100% !important; }
+    .match-card { break-inside: avoid; box-shadow: none; border: 1px solid #cbd5e1; padding: 8px; margin-bottom: 6px; }
+    .score-input { border: 1px solid #94a3b8; height: 30px; font-size: 14px; }
+  }
+  .sched-export-bar {
+    display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+    gap: 8px; background: var(--card); border: 1px solid var(--border);
+    border-radius: var(--radius); padding: 9px 12px; margin-bottom: 10px;
+    box-shadow: var(--shadow);
+  }
+  .sched-export-bar span { font-size: 12px; font-weight: 800; color: var(--navy); }
+  .sched-export-btns { display: flex; flex-wrap: wrap; gap: 6px; }
+  .sched-export-btns button { padding: 6px 11px; font-size: 11.5px; }
+
 </style>
 </head>
 <body>
@@ -506,6 +525,13 @@
       </select>
       <input id="searchInput" type="search" placeholder="Search pair, player, court or wave..." oninput="renderMatches()">
     </div>
+    <div class="sched-export-bar">
+      <span>Schedule Export (All Categories)</span>
+      <div class="sched-export-btns">
+        <button class="btn-outline" type="button" onclick="exportScheduleCsv()">Export Schedule CSV</button>
+        <button class="btn-navy" type="button" onclick="exportSchedulePdf()">Export Schedule PDF</button>
+      </div>
+    </div>
     <div id="matchesContainer"></div>
   </section>
 
@@ -524,6 +550,13 @@
     <div class="panel">
       <h3>Club Breakdown by Category</h3>
       <div id="standingsContainer" class="table-wrap"></div>
+      <div class="field" style="margin-top:12px;max-width:340px">
+        <label>Summary & Result Card MVP Ranking Mode</label>
+        <select id="mvpModeSel">
+          <option value="overall">Top 3 Overall Performers + Category Top 1</option>
+          <option value="per_team">Top 3 Performers from Each Team + Category Top 1</option>
+        </select>
+      </div>
       <div class="btn-row">
         <button class="btn-lime" type="button" onclick="copyWhatsAppSummary()">Copy WhatsApp Summary</button>
         <button class="btn-navy" type="button" onclick="downloadScorecardPng()">Download Result Card (PNG)</button>
@@ -686,6 +719,8 @@
         <button class="btn-danger" type="button" onclick="resetAllScores()">Reset Scores</button>
       </div>
       <div class="btn-row">
+        <button class="btn-outline" type="button" onclick="exportScheduleCsv()">Export Schedule CSV</button>
+        <button class="btn-outline" type="button" onclick="exportSchedulePdf()">Export Schedule PDF</button>
         <button class="btn-outline" type="button" onclick="exportBackupJson()">Export JSON Backup</button>
         <button class="btn-outline" type="button" onclick="document.getElementById('importFile').click()">Import JSON Backup</button>
         <input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(event)">
@@ -1787,10 +1822,68 @@ function renderStandings() {
   </table>`;
 }
 
+function computePerformerRankings(allMatches) {
+  const pairStats = {};
+  state.meta.categories.forEach(cat => {
+    for (let i = 1; i <= state.meta.pairCount; i++) {
+      ['home', 'away'].forEach(club => {
+        const key = `${club}_${cat}${i}`;
+        pairStats[key] = {
+          key,
+          club,
+          cat,
+          tag: pairTag(club, cat, i),
+          names: pairLabel(key),
+          gp: 0, w: 0, l: 0, pf: 0, pa: 0, diff: 0
+        };
+      });
+    }
+  });
+
+  allMatches.forEach(m => {
+    const r = matchResult(m.id);
+    if (r.status !== 'completed') return;
+    const hs = pairStats[m.homePairKey];
+    const as = pairStats[m.awayPairKey];
+    if (hs) {
+      hs.gp++; hs.pf += r.h; hs.pa += r.a; hs.diff = hs.pf - hs.pa;
+      if (r.winner === 'home') hs.w++; else hs.l++;
+    }
+    if (as) {
+      as.gp++; as.pf += r.a; as.pa += r.h; as.diff = as.pf - as.pa;
+      if (r.winner === 'away') as.w++; else as.l++;
+    }
+  });
+
+  const sortFn = (a, b) => b.w - a.w || b.diff - a.diff || b.pf - a.pf || a.pa - b.pa;
+  const activeList = Object.values(pairStats).filter(p => p.gp > 0).sort(sortFn);
+  const pool = activeList.length ? activeList : Object.values(pairStats).sort(sortFn);
+
+  const top3Overall = pool.slice(0, 3);
+  const top3Home = pool.filter(p => p.club === 'home').slice(0, 3);
+  const top3Away = pool.filter(p => p.club === 'away').slice(0, 3);
+
+  const catTop = {};
+  state.meta.categories.forEach(cat => {
+    const catPool = pool.filter(p => p.cat === cat);
+    catTop[cat] = catPool[0] || null;
+  });
+
+  return { top3Overall, top3Home, top3Away, catTop };
+}
+
+function formatPerfLine(p, rank) {
+  if (!p) return `${rank}. —`;
+  const diffStr = p.diff >= 0 ? `+${p.diff}` : `${p.diff}`;
+  return `${rank}. ${p.names} (${p.tag}) — ${p.w}W-${p.l}L, Diff ${diffStr}, ${p.pf} PF`;
+}
+
 function copyWhatsAppSummary() {
   const { allMatches } = buildFullSchedule();
   const { meta } = state;
+  const mvpMode = ($('mvpModeSel')?.value) || 'overall';
   let hw = 0, aw = 0, done = 0;
+
   const catLines = meta.categories.map(cat => {
     const list = allMatches.filter(m => m.cat === cat);
     let chw = 0, caw = 0, cdone = 0;
@@ -1804,100 +1897,131 @@ function copyWhatsAppSummary() {
     return `• ${CAT_INFO[cat]?.name || cat}: ${meta.homeTag} ${chw} – ${caw} ${meta.awayTag} (${cdone}/${list.length})`;
   });
 
+  const { top3Overall, top3Home, top3Away, catTop } = computePerformerRankings(allMatches);
+
+  let mvpSection = '';
+  if (mvpMode === 'per_team') {
+    const hLines = top3Home.map((p, i) => formatPerfLine(p, i + 1)).join('\n');
+    const aLines = top3Away.map((p, i) => formatPerfLine(p, i + 1)).join('\n');
+    mvpSection = `*Top 3 Performers — ${meta.homeName} (${meta.homeTag}):*\n${hLines}\n\n*Top 3 Performers — ${meta.awayName} (${meta.awayTag}):*\n${aLines}`;
+  } else {
+    const oLines = top3Overall.map((p, i) => formatPerfLine(p, i + 1)).join('\n');
+    mvpSection = `*Top 3 Overall Performers:*\n${oLines}`;
+  }
+
+  const catTopLines = meta.categories.map(cat => {
+    const p = catTop[cat];
+    const catName = CAT_INFO[cat]?.name || cat;
+    if (!p) return `• ${catName}: —`;
+    const diffStr = p.diff >= 0 ? `+${p.diff}` : `${p.diff}`;
+    return `• ${catName}: *${p.names}* (${p.tag} · ${p.w}W-${p.l}L, Diff ${diffStr})`;
+  }).join('\n');
+
   const statusTag = meta.closed ? ' [FINAL]' : '';
-  const text = `*${meta.title}${statusTag}*\n${meta.date} · ${meta.subtitle}\n\n*Overall Score:* ${meta.homeName} *${hw}* – *${aw}* ${meta.awayName} (${done}/${allMatches.length} played)\n\n${catLines.join('\n')}`;
-  navigator.clipboard?.writeText(text).then(() => showToast('WhatsApp summary copied!')).catch(() => showToast('Copy failed'));
+  const text = [
+    `*${meta.title}${statusTag}*`,
+    `${meta.date} · ${meta.subtitle}`,
+    ``,
+    `*Overall Score:* ${meta.homeName} *${hw}* – *${aw}* ${meta.awayName} (${done}/${allMatches.length} played)`,
+    ``,
+    `*Category Standings:*`,
+    catLines.join('\n'),
+    ``,
+    mvpSection,
+    ``,
+    `*Top Performer by Category:*`,
+    catTopLines
+  ].join('\n');
+
+  navigator.clipboard?.writeText(text).then(() => showToast('WhatsApp summary with Top Performers copied!')).catch(() => showToast('Copy failed'));
 }
 
 function downloadScorecardPng() {
   const { allMatches } = buildFullSchedule();
   const { meta } = state;
+  const mvpMode = ($('mvpModeSel')?.value) || 'overall';
+  const { top3Overall, top3Home, top3Away, catTop } = computePerformerRankings(allMatches);
+
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
-  canvas.height = 1350;
+  canvas.height = mvpMode === 'per_team' ? 1860 : 1640;
   const ctx = canvas.getContext('2d');
+  const H = canvas.height;
 
   // Navy Background
   ctx.fillStyle = '#0B1F3A';
-  ctx.fillRect(0, 0, 1080, 1350);
+  ctx.fillRect(0, 0, 1080, H);
 
   // Top & Bottom Gold Accent Bars
   ctx.fillStyle = '#F5B700';
   ctx.fillRect(0, 0, 1080, 18);
-  ctx.fillRect(0, 1332, 1080, 18);
+  ctx.fillRect(0, H - 18, 1080, 18);
 
   // Header Text
   ctx.fillStyle = '#F5B700';
-  ctx.font = '900 26px sans-serif';
+  ctx.font = '900 24px sans-serif';
   ctx.textAlign = 'center';
-  ctx.fillText('INTER-CLUB PICKLEBALL FRIENDLY SCORECARD', 540, 88);
+  ctx.fillText('INTER-CLUB PICKLEBALL FRIENDLY SCORECARD', 540, 78);
 
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '900 44px sans-serif';
-  ctx.fillText(meta.title.slice(0, 38), 540, 148);
+  ctx.font = '900 42px sans-serif';
+  ctx.fillText(meta.title.slice(0, 40), 540, 134);
 
   ctx.fillStyle = '#CBD5E1';
-  ctx.font = '600 26px sans-serif';
-  ctx.fillText(`${meta.date}  ·  ${meta.subtitle}`, 540, 194);
+  ctx.font = '600 24px sans-serif';
+  ctx.fillText(`${meta.date}  ·  ${meta.subtitle}`, 540, 176);
 
   // Score Box
   ctx.fillStyle = '#132C4E';
-  ctx.fillRect(70, 240, 940, 300);
+  ctx.fillRect(70, 212, 940, 265);
   ctx.strokeStyle = 'rgba(245,183,0,0.5)';
   ctx.lineWidth = 3;
-  ctx.strokeRect(70, 240, 940, 300);
+  ctx.strokeRect(70, 212, 940, 265);
 
   let hw = 0, aw = 0, done = 0;
-  const pairStats = {};
   allMatches.forEach(m => {
     const r = matchResult(m.id);
     if (r.status === 'completed') {
       done++;
       if (r.winner === 'home') hw++; else aw++;
-      [m.homePairKey, m.awayPairKey].forEach((k, idx) => {
-        if (!pairStats[k]) pairStats[k] = { key: k, w: 0, diff: 0, pf: 0 };
-        const won = (idx === 0 && r.winner === 'home') || (idx === 1 && r.winner === 'away');
-        if (won) pairStats[k].w++;
-        pairStats[k].diff += idx === 0 ? (r.h - r.a) : (r.a - r.h);
-        pairStats[k].pf += idx === 0 ? r.h : r.a;
-      });
     }
   });
 
   ctx.fillStyle = '#84CC16';
-  ctx.font = '900 26px sans-serif';
-  ctx.fillText(meta.homeTag, 290, 305);
+  ctx.font = '900 24px sans-serif';
+  ctx.fillText(meta.homeTag, 290, 268);
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 30px sans-serif';
-  ctx.fillText(meta.homeName.slice(0, 22), 290, 348);
+  ctx.font = '800 28px sans-serif';
+  ctx.fillText(meta.homeName.slice(0, 24), 290, 308);
   ctx.fillStyle = '#84CC16';
-  ctx.font = '900 112px sans-serif';
-  ctx.fillText(String(hw), 290, 475);
+  ctx.font = '900 104px sans-serif';
+  ctx.fillText(String(hw), 290, 425);
 
   ctx.fillStyle = '#F5B700';
-  ctx.font = '900 34px sans-serif';
-  ctx.fillText('VS', 540, 415);
+  ctx.font = '900 32px sans-serif';
+  ctx.fillText('VS', 540, 370);
   ctx.fillStyle = '#CBD5E1';
-  ctx.font = '700 22px sans-serif';
-  ctx.fillText(`${done}/${allMatches.length} PLAYED`, 540, 460);
+  ctx.font = '700 21px sans-serif';
+  ctx.fillText(`${done}/${allMatches.length} PLAYED`, 540, 412);
 
   ctx.fillStyle = '#F97316';
-  ctx.font = '900 26px sans-serif';
-  ctx.fillText(meta.awayTag, 790, 305);
+  ctx.font = '900 24px sans-serif';
+  ctx.fillText(meta.awayTag, 790, 268);
   ctx.fillStyle = '#FFFFFF';
-  ctx.font = '800 30px sans-serif';
-  ctx.fillText(meta.awayName.slice(0, 22), 790, 348);
+  ctx.font = '800 28px sans-serif';
+  ctx.fillText(meta.awayName.slice(0, 24), 790, 308);
   ctx.fillStyle = '#F97316';
-  ctx.font = '900 112px sans-serif';
-  ctx.fillText(String(aw), 790, 475);
+  ctx.font = '900 104px sans-serif';
+  ctx.fillText(String(aw), 790, 425);
 
-  // Category Breakdown
+  // Category Breakdown + Category Top Performer
+  let y = 535;
   ctx.fillStyle = '#F5B700';
-  ctx.font = '900 26px sans-serif';
+  ctx.font = '900 24px sans-serif';
   ctx.textAlign = 'left';
-  ctx.fillText('CATEGORY BREAKDOWN', 80, 615);
+  ctx.fillText('CATEGORY STANDINGS & TOP PERFORMER', 70, y);
+  y += 22;
 
-  let y = 665;
   meta.categories.forEach(cat => {
     const list = allMatches.filter(m => m.cat === cat);
     let chw = 0, caw = 0;
@@ -1905,48 +2029,202 @@ function downloadScorecardPng() {
       const r = matchResult(m.id);
       if (r.status === 'completed') { if (r.winner === 'home') chw++; else caw++; }
     });
+    const topP = catTop[cat];
+
     ctx.fillStyle = '#132C4E';
-    ctx.fillRect(80, y - 38, 920, 64);
+    ctx.fillRect(70, y, 940, 84);
     ctx.fillStyle = '#FFFFFF';
-    ctx.font = '800 26px sans-serif';
+    ctx.font = '800 24px sans-serif';
     ctx.textAlign = 'left';
-    ctx.fillText(CAT_INFO[cat]?.name || cat, 108, y + 3);
+    ctx.fillText(CAT_INFO[cat]?.name || cat, 96, y + 34);
+
     ctx.textAlign = 'right';
     ctx.fillStyle = '#84CC16';
-    ctx.fillText(`${meta.homeTag} ${chw}  –  ${caw} ${meta.awayTag}`, 972, y + 3);
-    y += 82;
+    ctx.font = '900 24px sans-serif';
+    ctx.fillText(`${meta.homeTag} ${chw}  –  ${caw} ${meta.awayTag}`, 984, y + 34);
+
+    ctx.textAlign = 'left';
+    ctx.fillStyle = '#FDE047';
+    ctx.font = '700 19px sans-serif';
+    const topTxt = topP
+      ? `Top Pair: ${topP.names} (${topP.tag} · ${topP.w}W-${topP.l}L, Diff ${topP.diff >= 0 ? '+' : ''}${topP.diff})`
+      : 'Top Pair: —';
+    ctx.fillText(topTxt.slice(0, 68), 96, y + 66);
+
+    y += 98;
   });
 
-  // Top MVP Pair
-  const mvp = Object.values(pairStats).sort((a, b) => b.w - a.w || b.diff - a.diff || b.pf - a.pf)[0];
-  if (mvp) {
+  // Top 3 MVP Section (Overall OR Per Team)
+  y += 18;
+  const drawMvpBox = (title, items, accentColor, boxY) => {
     ctx.fillStyle = '#132C4E';
-    ctx.fillRect(80, 1050, 920, 150);
-    ctx.strokeStyle = '#84CC16';
+    ctx.fillRect(70, boxY, 940, 232);
+    ctx.strokeStyle = accentColor;
     ctx.lineWidth = 3;
-    ctx.strokeRect(80, 1050, 920, 150);
+    ctx.strokeRect(70, boxY, 940, 232);
+
     ctx.textAlign = 'left';
     ctx.fillStyle = '#F5B700';
     ctx.font = '900 22px sans-serif';
-    ctx.fillText('TOP PERFORMING PAIR (MVP)', 110, 1095);
-    ctx.fillStyle = '#FFFFFF';
-    ctx.font = '900 32px sans-serif';
-    ctx.fillText(pairLabel(mvp.key).slice(0, 36), 110, 1142);
-    ctx.fillStyle = '#84CC16';
-    ctx.font = '800 24px sans-serif';
-    ctx.fillText(`${mvp.w} Wins  ·  Diff ${mvp.diff >= 0 ? '+' : ''}${mvp.diff}  ·  ${mvp.pf} PF`, 110, 1180);
+    ctx.fillText(title, 96, boxY + 38);
+
+    items.forEach((p, idx) => {
+      const rowY = boxY + 84 + idx * 54;
+      ctx.fillStyle = accentColor;
+      ctx.font = '900 23px sans-serif';
+      ctx.fillText(`#${idx + 1}`, 96, rowY);
+
+      ctx.fillStyle = '#FFFFFF';
+      ctx.font = '800 23px sans-serif';
+      const label = p ? `${p.names} (${p.tag})` : '—';
+      ctx.fillText(label.slice(0, 38), 146, rowY);
+
+      if (p) {
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#CBD5E1';
+        ctx.font = '700 20px sans-serif';
+        ctx.fillText(`${p.w}W-${p.l}L · Diff ${p.diff >= 0 ? '+' : ''}${p.diff} · ${p.pf} PF`, 984, rowY);
+        ctx.textAlign = 'left';
+      }
+    });
+  };
+
+  if (mvpMode === 'per_team') {
+    drawMvpBox(`TOP 3 PERFORMERS — ${meta.homeName.toUpperCase()} (${meta.homeTag})`, top3Home, '#84CC16', y);
+    y += 254;
+    drawMvpBox(`TOP 3 PERFORMERS — ${meta.awayName.toUpperCase()} (${meta.awayTag})`, top3Away, '#F97316', y);
+    y += 254;
+  } else {
+    drawMvpBox('TOP 3 OVERALL PERFORMERS (MVP PODIUM)', top3Overall, '#84CC16', y);
+    y += 254;
   }
 
   ctx.textAlign = 'center';
   ctx.fillStyle = '#94A3B8';
   ctx.font = '700 20px sans-serif';
-  ctx.fillText('Generated by Splendid Pickle KL Inter-Club Friendly Manager', 540, 1285);
+  ctx.fillText('Generated by Splendid Pickle KL Inter-Club Friendly Manager', 540, H - 46);
 
   const link = document.createElement('a');
-  link.download = `scorecard-${meta.date || 'friendly'}.png`;
+  link.download = `scorecard-${meta.date || 'friendly'}-${mvpMode}.png`;
   link.href = canvas.toDataURL('image/png');
   link.click();
   showToast('Result Card PNG downloaded!');
+}
+
+// Export Schedule as CSV
+function exportScheduleCsv() {
+  const { allMatches } = buildFullSchedule();
+  const { meta } = state;
+  const sorted = [...allMatches].sort((a, b) => a.wave - b.wave || a.court - b.court || a.cat.localeCompare(b.cat) || a.set - b.set);
+
+  const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
+  const headers = [
+    'Wave', 'Court', 'Category', 'Category Name', 'Set',
+    'Home Tag', 'Home Players', 'Away Tag', 'Away Players',
+    'Home Score', 'Away Score', 'Status', 'Winner'
+  ];
+
+  const rows = [headers.map(csvCell).join(',')];
+  sorted.forEach(m => {
+    const r = matchResult(m.id);
+    const winClub = r.winner === 'home' ? meta.homeName : r.winner === 'away' ? meta.awayName : '';
+    rows.push([
+      m.wave,
+      `Court ${m.court}`,
+      m.cat,
+      CAT_INFO[m.cat]?.name || m.cat,
+      m.set,
+      pairTag('home', m.cat, m.homeSlot),
+      pairLabel(m.homePairKey),
+      pairTag('away', m.cat, m.awaySlot),
+      pairLabel(m.awayPairKey),
+      r.h,
+      r.a,
+      r.status.toUpperCase(),
+      winClub
+    ].map(csvCell).join(','));
+  });
+
+  const blob = new Blob(['\uFEFF' + rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = `schedule-${meta.date || 'friendly'}.csv`;
+  a.click();
+  showToast('Full schedule exported as CSV');
+}
+
+// Export Full Printable Schedule PDF (via clean print view)
+function exportSchedulePdf() {
+  const { allMatches } = buildFullSchedule();
+  const { meta } = state;
+  const sorted = [...allMatches].sort((a, b) => a.wave - b.wave || a.court - b.court || a.cat.localeCompare(b.cat) || a.set - b.set);
+
+  const win = window.open('', '_blank');
+  if (!win) {
+    showToast('Allow pop-ups or use browser Print -> Save as PDF');
+    window.print();
+    return;
+  }
+
+  const waves = [...new Set(sorted.map(m => m.wave))].sort((a, b) => a - b);
+  const waveHtml = waves.map(w => {
+    const wMatches = sorted.filter(m => m.wave === w);
+    const trs = wMatches.map(m => {
+      const r = matchResult(m.id);
+      const scoreTxt = r.status === 'pending' ? '____  –  ____' : `${r.h} – ${r.a}`;
+      return `<tr>
+        <td><strong>Court ${m.court}</strong></td>
+        <td>${esc(m.cat)} · Set ${m.set}</td>
+        <td><strong>${esc(pairTag('home', m.cat, m.homeSlot))}</strong><br><span class="sub">${esc(pairLabel(m.homePairKey))}</span></td>
+        <td class="sc">${scoreTxt}</td>
+        <td><strong>${esc(pairTag('away', m.cat, m.awaySlot))}</strong><br><span class="sub">${esc(pairLabel(m.awayPairKey))}</span></td>
+      </tr>`;
+    }).join('');
+    return `<div class="wave-blk">
+      <h3>Wave ${w}</h3>
+      <table>
+        <thead><tr><th style="width:82px">Court</th><th style="width:92px">Category</th><th>${esc(meta.homeName)} (${esc(meta.homeTag)})</th><th style="width:105px;text-align:center">Score</th><th>${esc(meta.awayName)} (${esc(meta.awayTag)})</th></tr></thead>
+        <tbody>${trs}</tbody>
+      </table>
+    </div>`;
+  }).join('');
+
+  win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>${esc(meta.title)} — Match Schedule</title>
+<style>
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 18px; font-size: 11.5px; }
+  .hdr { background: #0B1F3A; color: #fff; padding: 14px 16px; border-bottom: 4px solid #F5B700; border-radius: 8px; margin-bottom: 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hdr h1 { margin: 0 0 4px; font-size: 18px; }
+  .hdr p { margin: 0; color: #cbd5e1; font-size: 12px; }
+  .wave-blk { break-inside: avoid; margin-bottom: 14px; }
+  h3 { margin: 0 0 5px; font-size: 13px; color: #0B1F3A; background: #eff6ff; padding: 5px 8px; border-left: 4px solid #0B1F3A; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: middle; }
+  th { background: #f8fafc; font-size: 11px; color: #0B1F3A; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sub { font-size: 10.5px; color: #475569; }
+  .sc { text-align: center; font-weight: 800; font-size: 12px; white-space: nowrap; }
+  .no-print { margin-bottom: 12px; display: flex; gap: 8px; }
+  .no-print button { background: #0B1F3A; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  @media print { .no-print { display: none; } body { margin: 8mm; } }
+</style>
+</head>
+<body>
+  <div class="no-print">
+    <button onclick="window.print()">Print / Save as PDF</button>
+    <button style="background:#e2e8f0;color:#0f172a" onclick="window.close()">Close</button>
+  </div>
+  <div class="hdr">
+    <h1>${esc(meta.title)} — Official Match Schedule</h1>
+    <p>${esc(meta.date)} · ${esc(meta.subtitle)} · ${sorted.length} Total Matches across ${waves.length} Waves</p>
+  </div>
+  ${waveHtml}
+  <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
+</body>
+</html>`);
+  win.document.close();
 }
 
 // Leaders View
