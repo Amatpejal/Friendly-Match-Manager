@@ -3100,7 +3100,7 @@ function syncSchedScopeUI() {
   if (schedScope !== 'all' && !cats.includes(schedScope)) schedScope = 'all';
   const opts = `<option value="all">All Categories</option>` + cats.map(c => `<option value="${c}">${esc(CAT_INFO[c]?.name || c)} only</option>`).join('');
   document.querySelectorAll('.schedScopeSel').forEach(sel => { sel.innerHTML = opts; sel.value = schedScope; sel.style.display = cats.length > 1 ? '' : 'none'; });
-  const popts = `<option value="compact">PDF: Compact (2 columns)</option><option value="original">PDF: Original layout</option>`;
+  const popts = `<option value="compact">PDF: Compact (2 columns)</option><option value="single">PDF: Single column (2 pages)</option><option value="original">PDF: Original layout</option>`;
   document.querySelectorAll('.schedPdfSel').forEach(sel => { sel.innerHTML = popts; sel.value = schedPdfLayout; });
   const lbl = $('schedExportLbl');
   if (lbl) lbl.textContent = 'Schedule Export (' + (schedScope === 'all' ? 'All Categories' : (CAT_INFO[schedScope]?.name || schedScope)) + ')';
@@ -3156,8 +3156,9 @@ function exportScheduleCsv() {
 
 // Export Full Printable Schedule PDF
 let schedPdfLayout = 'compact';
-function setSchedPdfLayout(v) { schedPdfLayout = v === 'original' ? 'original' : 'compact'; syncSchedScopeUI(); }
-const PDF_CSS_ORIGINAL = `body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 18px; font-size: 11.5px; }
+function setSchedPdfLayout(v) { schedPdfLayout = ['original', 'single'].includes(v) ? v : 'compact'; syncSchedScopeUI(); }
+const PDF_CSS_ORIGINAL = `
+  .c-rd { width: 58px; text-align: center; vertical-align: middle; background: #eff6ff; color: #0B1F3A; font-size: 11px; }body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 18px; font-size: 11.5px; }
   .hdr { background: #0B1F3A; color: #fff; padding: 14px 16px; border-bottom: 4px solid #F5B700; border-radius: 8px; margin-bottom: 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .hdr h1 { margin: 0 0 4px; font-size: 18px; }
   .hdr p { margin: 0; color: #cbd5e1; font-size: 12px; }
@@ -3171,6 +3172,24 @@ const PDF_CSS_ORIGINAL = `body { font-family: -apple-system, BlinkMacSystemFont,
   .no-print { margin-bottom: 12px; display: flex; gap: 8px; }
   .no-print button { background: #0B1F3A; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
   @media print { .no-print { display: none; } body { margin: 8mm; } }`;
+const PDF_CSS_SINGLE = `
+  @page { size: A4 portrait; margin: 6mm; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 0; font-size: 8px; }
+  .hdr { background: #0B1F3A; color: #fff; padding: 5px 8px; border-bottom: 3px solid #F5B700; border-radius: 5px; margin-bottom: 4px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hdr h1 { margin: 0 0 1px; font-size: 12px; }
+  .hdr p { margin: 0; color: #cbd5e1; font-size: 8px; }
+  .wave-blk { break-inside: avoid; margin-bottom: 3px; }
+  table { width: 100%; border-collapse: collapse; table-layout: fixed; }
+  th, td { border: 1px solid #cbd5e1; padding: 0 3px; height: 13px; text-align: left; vertical-align: middle; font-size: 7.5px; line-height: 1.1; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  th { background: #f8fafc; color: #0B1F3A; font-size: 7.5px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .c-rd { width: 40px; text-align: center; background: #eff6ff; color: #0B1F3A; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .c-ct { width: 110px; }
+  .c-sc { width: 60px; text-align: center; font-weight: 800; }
+  .sub { font-size: 7px; color: #475569; }
+  .no-print { margin-bottom: 12px; display: flex; gap: 8px; }
+  .no-print button { background: #0B1F3A; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  @media print { .no-print { display: none; } }
+`;
 const PDF_CSS_COMPACT = `body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 10px; font-size: 10px; }
   .hdr { background: #0B1F3A; color: #fff; padding: 7px 10px; border-bottom: 3px solid #F5B700; border-radius: 6px; margin-bottom: 6px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .hdr h1 { margin: 0 0 2px; font-size: 14px; }
@@ -3195,7 +3214,8 @@ function exportSchedulePdf() {
   const allMatches = scopedMatches();
   const { meta } = state;
   const sorted = [...allMatches].sort((a, b) => a.wave - b.wave || a.court - b.court || a.cat.localeCompare(b.cat) || a.set - b.set);
-  const compact = schedPdfLayout !== 'original';
+  const single = schedPdfLayout === 'single';
+  const compact = schedPdfLayout === 'compact';
 
   const win = window.open('', '_blank');
   if (!win) {
@@ -3213,12 +3233,20 @@ function exportSchedulePdf() {
       const hp = esc(pairTag('home', m.cat, m.homeSlot)), ap = esc(pairTag('away', m.cat, m.awaySlot));
       const rdCell = i === 0 ? `<td class="c-rd" rowspan="${wMatches.length}"><strong>Round ${w}</strong></td>` : '';
       const hn = esc(pairLabel(m.homePairKey)), an = esc(pairLabel(m.awayPairKey));
+      const rdSingle = i === 0 ? `<td class="c-rd" rowspan="${wMatches.length}"><strong>${w}</strong></td>` : '';
+      const rdOrig = i === 0 ? `<td class="c-rd" rowspan="${wMatches.length}"><strong>Round ${w}</strong></td>` : '';
+      if (single) return `<tr>${rdSingle}
+        <td class="c-ct"><strong>Court ${m.court}</strong> · ${esc(m.cat)} · S${m.set}</td>
+        <td><strong>${hp}</strong> ${hn}</td>
+        <td class="c-sc">${scoreTxt}</td>
+        <td><strong>${ap}</strong> ${an}</td>
+      </tr>`;
       return compact ? `<tr>${rdCell}
         <td class="c-ct"><strong>C${m.court}</strong> <span class="sub">${esc(m.cat)}·S${m.set}</span></td>
         <td><strong>${hp}</strong> <span class="sub">${hn}</span></td>
         <td class="sc">${scoreTxt}</td>
         <td><strong>${ap}</strong> <span class="sub">${an}</span></td>
-      </tr>` : `<tr>
+      </tr>` : `<tr>${rdOrig}
         <td><strong>Court ${m.court}</strong></td>
         <td>${esc(m.cat)} · Set ${m.set}</td>
         <td><strong>${hp}</strong><br><span class="sub">${hn}</span></td>
@@ -3226,6 +3254,12 @@ function exportSchedulePdf() {
         <td><strong>${ap}</strong><br><span class="sub">${an}</span></td>
       </tr>`;
     }).join('');
+    if (single) return `<div class="wave-blk">
+      <table>
+        <thead><tr><th class="c-rd">Round</th><th class="c-ct">Court · Category · Set</th><th>${esc(meta.homeTag)} pair</th><th class="c-sc">Score</th><th>${esc(meta.awayTag)} pair</th></tr></thead>
+        <tbody>${trs}</tbody>
+      </table>
+    </div>`;
     if (compact) return `<div class="wave-blk">
       <table>
         <thead><tr><th class="c-rd">Round</th><th class="c-ct">Court</th><th>${esc(meta.homeTag)}</th><th class="c-sc">Score</th><th>${esc(meta.awayTag)}</th></tr></thead>
@@ -3233,9 +3267,8 @@ function exportSchedulePdf() {
       </table>
     </div>`;
     return `<div class="wave-blk">
-      <h3>Round ${w}</h3>
       <table>
-        <thead><tr><th style="width:82px">Court</th><th style="width:92px">Category</th><th>${esc(meta.homeName)} (${esc(meta.homeTag)})</th><th style="width:105px;text-align:center">Score</th><th>${esc(meta.awayName)} (${esc(meta.awayTag)})</th></tr></thead>
+        <thead><tr><th class="c-rd">Round</th><th style="width:82px">Court</th><th style="width:92px">Category</th><th>${esc(meta.homeName)} (${esc(meta.homeTag)})</th><th style="width:105px;text-align:center">Score</th><th>${esc(meta.awayName)} (${esc(meta.awayTag)})</th></tr></thead>
         <tbody>${trs}</tbody>
       </table>
     </div>`;
@@ -3247,7 +3280,7 @@ function exportSchedulePdf() {
 <head>
 <meta charset="UTF-8">
 <title>${esc(meta.title)} — ${scopeTitle()}Match Schedule</title>
-<style>${compact ? PDF_CSS_COMPACT : PDF_CSS_ORIGINAL}</style>
+<style>${single ? PDF_CSS_SINGLE : compact ? PDF_CSS_COMPACT : PDF_CSS_ORIGINAL}</style>
 </head>
 <body>
   <div class="no-print">
