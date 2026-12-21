@@ -3238,9 +3238,9 @@ function exportSchedulePdf() {
       const rdOrig = i === 0 ? `<td class="c-rd" rowspan="${wMatches.length}"><strong>Round ${w}</strong></td>` : '';
       if (single) return `<tr>${rdSingle}
         <td class="c-ct"><strong>Court ${m.court}</strong> · ${esc(m.cat)} · S${m.set}</td>
-        <td><strong>${hp}</strong></td>
+        <td><strong>${hp}</strong> ${hn}</td>
         <td class="c-sc">${scoreTxt}</td>
-        <td><strong>${ap}</strong></td>
+        <td><strong>${ap}</strong> ${an}</td>
       </tr>`;
       return compact ? `<tr>${rdCell}
         <td class="c-ct"><strong>C${m.court}</strong> <span class="sub">${esc(m.cat)}·S${m.set}</span></td>
@@ -3250,9 +3250,9 @@ function exportSchedulePdf() {
       </tr>` : `<tr>${rdOrig}
         <td><strong>Court ${m.court}</strong></td>
         <td>${esc(m.cat)} · Set ${m.set}</td>
-        <td><strong>${hp}</strong></td>
+        <td><strong>${hp}</strong><br><span class="sub">${hn}</span></td>
         <td class="sc">${scoreTxt}</td>
-        <td><strong>${ap}</strong></td>
+        <td><strong>${ap}</strong><br><span class="sub">${an}</span></td>
       </tr>`;
     }).join('');
     if (single) return `<div class="wave-blk">
