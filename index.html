@@ -3215,6 +3215,7 @@ function exportSchedulePdf() {
   const { meta } = state;
   const sorted = [...allMatches].sort((a, b) => a.wave - b.wave || a.court - b.court || a.cat.localeCompare(b.cat) || a.set - b.set);
   const single = schedPdfLayout === 'single';
+  const legend = state.meta.categories.map(c => c + ' = ' + (CAT_INFO[c]?.name || c)).join(' · ') + ' · S = Set · R = Round';
   const compact = schedPdfLayout === 'compact';
 
   const win = window.open('', '_blank');
@@ -3237,9 +3238,9 @@ function exportSchedulePdf() {
       const rdOrig = i === 0 ? `<td class="c-rd" rowspan="${wMatches.length}"><strong>Round ${w}</strong></td>` : '';
       if (single) return `<tr>${rdSingle}
         <td class="c-ct"><strong>Court ${m.court}</strong> · ${esc(m.cat)} · S${m.set}</td>
-        <td><strong>${hp}</strong> ${hn}</td>
+        <td><strong>${hp}</strong></td>
         <td class="c-sc">${scoreTxt}</td>
-        <td><strong>${ap}</strong> ${an}</td>
+        <td><strong>${ap}</strong></td>
       </tr>`;
       return compact ? `<tr>${rdCell}
         <td class="c-ct"><strong>C${m.court}</strong> <span class="sub">${esc(m.cat)}·S${m.set}</span></td>
@@ -3249,9 +3250,9 @@ function exportSchedulePdf() {
       </tr>` : `<tr>${rdOrig}
         <td><strong>Court ${m.court}</strong></td>
         <td>${esc(m.cat)} · Set ${m.set}</td>
-        <td><strong>${hp}</strong><br><span class="sub">${hn}</span></td>
+        <td><strong>${hp}</strong></td>
         <td class="sc">${scoreTxt}</td>
-        <td><strong>${ap}</strong><br><span class="sub">${an}</span></td>
+        <td><strong>${ap}</strong></td>
       </tr>`;
     }).join('');
     if (single) return `<div class="wave-blk">
@@ -3290,6 +3291,7 @@ function exportSchedulePdf() {
   <div class="hdr">
     <h1>${esc(meta.title)} — Official ${scopeTitle()}Match Schedule</h1>
     <p>${esc(meta.date)} · ${esc(meta.subtitle)} · ${sorted.length} Total Matches across ${waves.length} Rounds</p>
+    ${compact ? '' : '<p>' + esc(legend) + '</p>'}
   </div>
   ${body}
   <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
