@@ -755,6 +755,7 @@
         <span id="schedExportLbl">Schedule Export (All Categories)</span>
         <div class="sched-export-btns">
           <select class="schedScopeSel" aria-label="Categories to export" onchange="setSchedScope(this.value)"></select>
+          <select class="schedPdfSel" aria-label="PDF layout" onchange="setSchedPdfLayout(this.value)"></select>
           <button class="btn-outline" type="button" onclick="exportScheduleCsv()">Export Schedule CSV</button>
           <button class="btn-navy" type="button" onclick="exportSchedulePdf()">Export Schedule PDF</button>
         </div>
@@ -974,6 +975,7 @@
         </div>
         <div class="btn-row">
           <select class="schedScopeSel" aria-label="Categories to export" onchange="setSchedScope(this.value)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);font-weight:700"></select>
+          <select class="schedPdfSel" aria-label="PDF layout" onchange="setSchedPdfLayout(this.value)" style="padding:8px 10px;border-radius:8px;border:1px solid var(--border);font-weight:700"></select>
           <button class="btn-outline" type="button" onclick="exportScheduleCsv()">Export Schedule CSV</button>
           <button class="btn-outline" type="button" onclick="exportSchedulePdf()">Export Schedule PDF</button>
           <button class="btn-outline" type="button" onclick="exportBackupJson()">Export JSON Backup</button>
@@ -3098,6 +3100,8 @@ function syncSchedScopeUI() {
   if (schedScope !== 'all' && !cats.includes(schedScope)) schedScope = 'all';
   const opts = `<option value="all">All Categories</option>` + cats.map(c => `<option value="${c}">${esc(CAT_INFO[c]?.name || c)} only</option>`).join('');
   document.querySelectorAll('.schedScopeSel').forEach(sel => { sel.innerHTML = opts; sel.value = schedScope; sel.style.display = cats.length > 1 ? '' : 'none'; });
+  const popts = `<option value="compact">PDF: Compact (2 columns)</option><option value="original">PDF: Original layout</option>`;
+  document.querySelectorAll('.schedPdfSel').forEach(sel => { sel.innerHTML = popts; sel.value = schedPdfLayout; });
   const lbl = $('schedExportLbl');
   if (lbl) lbl.textContent = 'Schedule Export (' + (schedScope === 'all' ? 'All Categories' : (CAT_INFO[schedScope]?.name || schedScope)) + ')';
 }
@@ -3151,52 +3155,28 @@ function exportScheduleCsv() {
 }
 
 // Export Full Printable Schedule PDF
-function exportSchedulePdf() {
-  const allMatches = scopedMatches();
-  const { meta } = state;
-  const sorted = [...allMatches].sort((a, b) => a.wave - b.wave || a.court - b.court || a.cat.localeCompare(b.cat) || a.set - b.set);
-
-  const win = window.open('', '_blank');
-  if (!win) {
-    showToast('Allow pop-ups or use browser Print -> Save as PDF');
-    window.print();
-    return;
-  }
-
-  const waves = [...new Set(sorted.map(m => m.wave))].sort((a, b) => a - b);
-  const waveHtml = '<div class="rounds">' + waves.map(w => {
-    const wMatches = sorted.filter(m => m.wave === w);
-    const trs = wMatches.map(m => {
-      const r = matchResult(m.id);
-      const scoreTxt = r.status === 'pending' ? '____  –  ____' : `${r.h} – ${r.a}`;
-      return `<tr>
-        <td class="c-ct"><strong>C${m.court}</strong> <span class="sub">${esc(m.cat)}·S${m.set}</span></td>
-        <td><strong>${esc(pairTag('home', m.cat, m.homeSlot))}</strong> <span class="sub">${esc(pairLabel(m.homePairKey))}</span></td>
-        <td class="sc">${scoreTxt}</td>
-        <td><strong>${esc(pairTag('away', m.cat, m.awaySlot))}</strong> <span class="sub">${esc(pairLabel(m.awayPairKey))}</span></td>
-      </tr>`;
-    }).join('');
-    return `<div class="wave-blk">
-      <h3>Round ${w}</h3>
-      <table>
-        <thead><tr><th class="c-ct">Court</th><th>${esc(meta.homeTag)}</th><th class="c-sc">Score</th><th>${esc(meta.awayTag)}</th></tr></thead>
-        <tbody>${trs}</tbody>
-      </table>
-    </div>`;
-  }).join('') + '</div>';
-
-  win.document.write(`<!DOCTYPE html>
-<html>
-<head>
-<meta charset="UTF-8">
-<title>${esc(meta.title)} — ${scopeTitle()}Match Schedule</title>
-<style>
-  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 10px; font-size: 10px; }
+let schedPdfLayout = 'compact';
+function setSchedPdfLayout(v) { schedPdfLayout = v === 'original' ? 'original' : 'compact'; syncSchedScopeUI(); }
+const PDF_CSS_ORIGINAL = `body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 18px; font-size: 11.5px; }
+  .hdr { background: #0B1F3A; color: #fff; padding: 14px 16px; border-bottom: 4px solid #F5B700; border-radius: 8px; margin-bottom: 14px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .hdr h1 { margin: 0 0 4px; font-size: 18px; }
+  .hdr p { margin: 0; color: #cbd5e1; font-size: 12px; }
+  .wave-blk { break-inside: avoid; margin-bottom: 14px; }
+  h3 { margin: 0 0 5px; font-size: 13px; color: #0B1F3A; background: #eff6ff; padding: 5px 8px; border-left: 4px solid #0B1F3A; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  table { width: 100%; border-collapse: collapse; }
+  th, td { border: 1px solid #cbd5e1; padding: 5px 7px; text-align: left; vertical-align: middle; }
+  th { background: #f8fafc; font-size: 11px; color: #0B1F3A; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+  .sub { font-size: 10.5px; color: #475569; }
+  .sc { text-align: center; font-weight: 800; font-size: 12px; white-space: nowrap; }
+  .no-print { margin-bottom: 12px; display: flex; gap: 8px; }
+  .no-print button { background: #0B1F3A; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
+  @media print { .no-print { display: none; } body { margin: 8mm; } }`;
+const PDF_CSS_COMPACT = `body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; color: #0f172a; margin: 10px; font-size: 10px; }
   .hdr { background: #0B1F3A; color: #fff; padding: 7px 10px; border-bottom: 3px solid #F5B700; border-radius: 6px; margin-bottom: 6px; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   .hdr h1 { margin: 0 0 2px; font-size: 14px; }
   .hdr p { margin: 0; color: #cbd5e1; font-size: 10px; }
   @page { size: A4 landscape; margin: 7mm; }
-  .rounds { column-count: 3; column-gap: 8px; }
+  .rounds { column-count: 2; column-gap: 8px; }
   .wave-blk { break-inside: avoid; margin-bottom: 6px; }
   h3 { margin: 0 0 3px; font-size: 11px; color: #0B1F3A; background: #eff6ff; padding: 2px 6px; border-left: 4px solid #0B1F3A; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
@@ -3208,8 +3188,64 @@ function exportSchedulePdf() {
   .sc { text-align: center; font-weight: 800; font-size: 10px; white-space: nowrap; }
   .no-print { margin-bottom: 12px; display: flex; gap: 8px; }
   .no-print button { background: #0B1F3A; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
-  @media print { .no-print { display: none; } body { margin: 0; } }
-</style>
+  @media print { .no-print { display: none; } body { margin: 0; } }`;
+function exportSchedulePdf() {
+  const allMatches = scopedMatches();
+  const { meta } = state;
+  const sorted = [...allMatches].sort((a, b) => a.wave - b.wave || a.court - b.court || a.cat.localeCompare(b.cat) || a.set - b.set);
+  const compact = schedPdfLayout !== 'original';
+
+  const win = window.open('', '_blank');
+  if (!win) {
+    showToast('Allow pop-ups or use browser Print -> Save as PDF');
+    window.print();
+    return;
+  }
+
+  const waves = [...new Set(sorted.map(m => m.wave))].sort((a, b) => a - b);
+  const waveBlocks = waves.map(w => {
+    const wMatches = sorted.filter(m => m.wave === w);
+    const trs = wMatches.map(m => {
+      const r = matchResult(m.id);
+      const scoreTxt = r.status === 'pending' ? '____  –  ____' : `${r.h} – ${r.a}`;
+      const hp = esc(pairTag('home', m.cat, m.homeSlot)), ap = esc(pairTag('away', m.cat, m.awaySlot));
+      const hn = esc(pairLabel(m.homePairKey)), an = esc(pairLabel(m.awayPairKey));
+      return compact ? `<tr>
+        <td class="c-ct"><strong>C${m.court}</strong> <span class="sub">${esc(m.cat)}·S${m.set}</span></td>
+        <td><strong>${hp}</strong> <span class="sub">${hn}</span></td>
+        <td class="sc">${scoreTxt}</td>
+        <td><strong>${ap}</strong> <span class="sub">${an}</span></td>
+      </tr>` : `<tr>
+        <td><strong>Court ${m.court}</strong></td>
+        <td>${esc(m.cat)} · Set ${m.set}</td>
+        <td><strong>${hp}</strong><br><span class="sub">${hn}</span></td>
+        <td class="sc">${scoreTxt}</td>
+        <td><strong>${ap}</strong><br><span class="sub">${an}</span></td>
+      </tr>`;
+    }).join('');
+    if (compact) return `<div class="wave-blk">
+      <h3>Round ${w}</h3>
+      <table>
+        <thead><tr><th class="c-ct">Court</th><th>${esc(meta.homeTag)}</th><th class="c-sc">Score</th><th>${esc(meta.awayTag)}</th></tr></thead>
+        <tbody>${trs}</tbody>
+      </table>
+    </div>`;
+    return `<div class="wave-blk">
+      <h3>Round ${w}</h3>
+      <table>
+        <thead><tr><th style="width:82px">Court</th><th style="width:92px">Category</th><th>${esc(meta.homeName)} (${esc(meta.homeTag)})</th><th style="width:105px;text-align:center">Score</th><th>${esc(meta.awayName)} (${esc(meta.awayTag)})</th></tr></thead>
+        <tbody>${trs}</tbody>
+      </table>
+    </div>`;
+  }).join('');
+  const body = compact ? '<div class="rounds">' + waveBlocks + '</div>' : waveBlocks;
+
+  win.document.write(`<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>${esc(meta.title)} — ${scopeTitle()}Match Schedule</title>
+<style>${compact ? PDF_CSS_COMPACT : PDF_CSS_ORIGINAL}</style>
 </head>
 <body>
   <div class="no-print">
@@ -3220,7 +3256,7 @@ function exportSchedulePdf() {
     <h1>${esc(meta.title)} — Official ${scopeTitle()}Match Schedule</h1>
     <p>${esc(meta.date)} · ${esc(meta.subtitle)} · ${sorted.length} Total Matches across ${waves.length} Rounds</p>
   </div>
-  ${waveHtml}
+  ${body}
   <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
 </body>
 </html>`);
