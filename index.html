@@ -3230,7 +3230,7 @@ function exportSchedulePdf() {
     const wMatches = sorted.filter(m => m.wave === w);
     const trs = wMatches.map((m, i) => {
       const r = matchResult(m.id);
-      const scoreTxt = r.status === 'pending' ? '____  –  ____' : `${r.h} – ${r.a}`;
+      const scoreTxt = r.status === 'pending' ? ' – ' : `${r.h} – ${r.a}`;
       const hp = esc(pairTag('home', m.cat, m.homeSlot)), ap = esc(pairTag('away', m.cat, m.awaySlot));
       const rdCell = i === 0 ? `<td class="c-rd" rowspan="${wMatches.length}"><strong>Round ${w}</strong></td>` : '';
       const hn = esc(pairLabel(m.homePairKey)), an = esc(pairLabel(m.awayPairKey));
