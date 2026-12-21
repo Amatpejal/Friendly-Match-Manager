@@ -3177,14 +3177,16 @@ const PDF_CSS_COMPACT = `body { font-family: -apple-system, BlinkMacSystemFont, 
   .hdr p { margin: 0; color: #cbd5e1; font-size: 10px; }
   @page { size: A4 landscape; margin: 7mm; }
   .rounds { column-count: 2; column-gap: 8px; }
+  .c-rd strong { font-size: 9px; }
   .wave-blk { break-inside: avoid; margin-bottom: 6px; }
   h3 { margin: 0 0 3px; font-size: 11px; color: #0B1F3A; background: #eff6ff; padding: 2px 6px; border-left: 4px solid #0B1F3A; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
   table { width: 100%; border-collapse: collapse; table-layout: fixed; }
-  .c-ct { width: 62px; }
-  .c-sc { width: 58px; text-align: center; }
+  .c-ct { width: 50px; }
+  .c-sc { width: 46px; text-align: center; }
+  .c-rd { width: 40px; text-align: center; vertical-align: middle; background: #eff6ff; color: #0B1F3A; font-size: 10px; }
   th, td { border: 1px solid #cbd5e1; padding: 2px 4px; text-align: left; vertical-align: middle; font-size: 9.5px; line-height: 1.25; overflow-wrap: anywhere; }
   th { background: #f8fafc; color: #0B1F3A; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
-  .sub { font-size: 8.5px; color: #475569; }
+  .sub { font-size: 7.5px; color: #475569; }
   .sc { text-align: center; font-weight: 800; font-size: 10px; white-space: nowrap; }
   .no-print { margin-bottom: 12px; display: flex; gap: 8px; }
   .no-print button { background: #0B1F3A; color: #fff; border: none; padding: 8px 14px; border-radius: 8px; font-weight: 700; cursor: pointer; }
@@ -3205,12 +3207,13 @@ function exportSchedulePdf() {
   const waves = [...new Set(sorted.map(m => m.wave))].sort((a, b) => a - b);
   const waveBlocks = waves.map(w => {
     const wMatches = sorted.filter(m => m.wave === w);
-    const trs = wMatches.map(m => {
+    const trs = wMatches.map((m, i) => {
       const r = matchResult(m.id);
       const scoreTxt = r.status === 'pending' ? '____  –  ____' : `${r.h} – ${r.a}`;
       const hp = esc(pairTag('home', m.cat, m.homeSlot)), ap = esc(pairTag('away', m.cat, m.awaySlot));
+      const rdCell = i === 0 ? `<td class="c-rd" rowspan="${wMatches.length}"><strong>Round ${w}</strong></td>` : '';
       const hn = esc(pairLabel(m.homePairKey)), an = esc(pairLabel(m.awayPairKey));
-      return compact ? `<tr>
+      return compact ? `<tr>${rdCell}
         <td class="c-ct"><strong>C${m.court}</strong> <span class="sub">${esc(m.cat)}·S${m.set}</span></td>
         <td><strong>${hp}</strong> <span class="sub">${hn}</span></td>
         <td class="sc">${scoreTxt}</td>
@@ -3224,9 +3227,8 @@ function exportSchedulePdf() {
       </tr>`;
     }).join('');
     if (compact) return `<div class="wave-blk">
-      <h3>Round ${w}</h3>
       <table>
-        <thead><tr><th class="c-ct">Court</th><th>${esc(meta.homeTag)}</th><th class="c-sc">Score</th><th>${esc(meta.awayTag)}</th></tr></thead>
+        <thead><tr><th class="c-rd">Round</th><th class="c-ct">Court</th><th>${esc(meta.homeTag)}</th><th class="c-sc">Score</th><th>${esc(meta.awayTag)}</th></tr></thead>
         <tbody>${trs}</tbody>
       </table>
     </div>`;
