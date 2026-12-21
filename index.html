@@ -738,7 +738,7 @@
       <div id="matchCatStrip" class="cat-strip"></div>
       <div class="toolbar">
         <select id="groupBySel" onchange="renderMatches()">
-          <option value="wave">By Wave</option>
+          <option value="wave">By Round</option>
           <option value="set">By Set</option>
         </select>
         <select id="setFilterSel" onchange="renderMatches()"></select>
@@ -749,7 +749,7 @@
           <option value="completed">Completed</option>
           <option value="tie">Ties / Warnings</option>
         </select>
-        <input id="searchInput" type="search" placeholder="Search pair, player, court or wave..." oninput="renderMatches()">
+        <input id="searchInput" type="search" placeholder="Search pair, player, court or round..." oninput="renderMatches()">
       </div>
       <div class="sched-export-bar">
         <span id="schedExportLbl">Schedule Export (All Categories)</span>
@@ -2303,7 +2303,7 @@ function renderLiveCourtBoard() {
       </div>`;
     }
     return `<button type="button" class="cb-item" onclick="openMatchModal('${next.id}')">
-      <div class="cb-ct"><span>COURT ${ct}</span><span>W${next.wave} · ${next.cat}</span></div>
+      <div class="cb-ct"><span>COURT ${ct}</span><span>R${next.wave} · ${next.cat}</span></div>
       <div class="cb-pair">${esc(pairTag('home', next.cat, next.homeSlot))} vs ${esc(pairTag('away', next.cat, next.awaySlot))}</div>
     </button>`;
   }).join('');
@@ -2380,7 +2380,7 @@ function renderMatches() {
         pairLabel(m.homePairKey),
         pairLabel(m.awayPairKey),
         `court ${m.court}`,
-        `wave ${m.wave}`,
+        `round ${m.wave}`,
         `set ${m.set}`
       ].join(' ').toLowerCase();
       if (!hay.includes(q)) return false;
@@ -2413,7 +2413,7 @@ function renderMatches() {
         if (r.winner === 'home') hw++; else aw++;
       }
     });
-    const label = groupBy === 'wave' ? `Wave ${k}` : `Set ${k}`;
+    const label = groupBy === 'wave' ? `Round ${k}` : `Set ${k}`;
     return `
       <div class="group-head">
         <span class="group-title">${label}</span>
@@ -2443,7 +2443,7 @@ function matchCardHtml(m, editable) {
     <div class="match-card ${cardCls}" id="card-${m.id}">
       <div class="mc-top">
         <button type="button" class="court-badge ${m.isOverridden ? 'overridden' : ''}" onclick="openMatchModal('${m.id}')">
-          WAVE ${m.wave} · COURT ${m.court} · SET ${m.set}${m.isOverridden ? ' ✎' : ''}
+          ROUND ${m.wave} · COURT ${m.court} · SET ${m.set}${m.isOverridden ? ' ✎' : ''}
         </button>
         <span class="status-badge ${statusCls}" id="st-${m.id}">${statusTxt}</span>
       </div>
@@ -2593,7 +2593,7 @@ function renderMatrix() {
       html += `<td>
         <div class="matrix-cell ${cls}" onclick="openMatchModal('${m.id}')">
           ${scoreStr}
-          <span class="matrix-sub">W${m.wave} · C${m.court}</span>
+          <span class="matrix-sub">R${m.wave} · C${m.court}</span>
         </div>
       </td>`;
     }
@@ -2612,7 +2612,7 @@ function openMatchModal(matchId) {
   const r = matchResult(matchId);
   const sc = state.scores[matchId];
 
-  $('mmTitle').textContent = `${CAT_INFO[m.cat]?.name || m.cat} · Wave ${m.wave} · Set ${m.set}`;
+  $('mmTitle').textContent = `${CAT_INFO[m.cat]?.name || m.cat} · Round ${m.wave} · Set ${m.set}`;
   $('mmSub').textContent = `${pairTag('home', m.cat, m.homeSlot)} (${pairLabel(m.homePairKey)}) vs ${pairTag('away', m.cat, m.awaySlot)} (${pairLabel(m.awayPairKey)})`;
   $('mmAudit').textContent = (sc && sc.updatedAt) ? `Last updated at ${sc.updatedAt} by ${sc.updatedBy || 'HOST'}` : '';
   $('mmHomeLbl').textContent = `${pairTag('home', m.cat, m.homeSlot)} Score`;
@@ -3116,7 +3116,7 @@ function exportScheduleCsv() {
 
   const csvCell = v => `"${String(v ?? '').replace(/"/g, '""')}"`;
   const headers = [
-    'Wave', 'Court', 'Category', 'Category Name', 'Set',
+    'Round', 'Court', 'Category', 'Category Name', 'Set',
     'Home Tag', 'Home Players', 'Away Tag', 'Away Players',
     'Home Score', 'Away Score', 'Status', 'Winner'
   ];
@@ -3178,7 +3178,7 @@ function exportSchedulePdf() {
       </tr>`;
     }).join('');
     return `<div class="wave-blk">
-      <h3>Wave ${w}</h3>
+      <h3>Round ${w}</h3>
       <table>
         <thead><tr><th style="width:82px">Court</th><th style="width:92px">Category</th><th>${esc(meta.homeName)} (${esc(meta.homeTag)})</th><th style="width:105px;text-align:center">Score</th><th>${esc(meta.awayName)} (${esc(meta.awayTag)})</th></tr></thead>
         <tbody>${trs}</tbody>
@@ -3215,7 +3215,7 @@ function exportSchedulePdf() {
   </div>
   <div class="hdr">
     <h1>${esc(meta.title)} — Official ${scopeTitle()}Match Schedule</h1>
-    <p>${esc(meta.date)} · ${esc(meta.subtitle)} · ${sorted.length} Total Matches across ${waves.length} Waves</p>
+    <p>${esc(meta.date)} · ${esc(meta.subtitle)} · ${sorted.length} Total Matches across ${waves.length} Rounds</p>
   </div>
   ${waveHtml}
   <script>window.onload = function(){ setTimeout(function(){ window.print(); }, 250); };<\/script>
