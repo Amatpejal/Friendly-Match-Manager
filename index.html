@@ -219,6 +219,8 @@
     text-align: center;
   }
   .club-box { min-width: 0; }
+  .club-logo { width: 56px; height: 56px; object-fit: contain; margin: 0 auto 6px; background: #fff; border-radius: 12px; padding: 3px; }
+  .room-banner { width: 100%; aspect-ratio: 3 / 1; max-height: 220px; object-fit: cover; border-radius: 12px; margin: 4px 0 10px; }
   .club-tag {
     display: inline-block; padding: 2px 8px; border-radius: 6px;
     font-size: 10px; font-weight: 900; letter-spacing: 0.5px; margin-bottom: 4px;
@@ -686,6 +688,7 @@
         </div>
       </div>
 
+      <img id="roomBanner" class="room-banner" alt="Event banner" style="display:none">
       <div class="event-head">
         <h1 id="hdrTitle" class="event-title">Splendid Pickle KL vs Dinkedin Friendly</h1>
         <div id="hdrSub" class="event-meta">2026-12-16 · Inter-Club 7×7 Friendly</div>
@@ -694,6 +697,7 @@
       <div class="scoreboard">
         <div class="sb-grid">
           <div class="club-box">
+            <img id="homeLogo" class="club-logo" alt="" style="display:none">
             <span id="homeTagBadge" class="club-tag tag-home">SPKL</span>
             <div id="homeClubName" class="club-name">Splendid Pickle KL</div>
             <div id="homeTotalWins" class="club-wins wins-home">0</div>
@@ -703,6 +707,7 @@
             <span id="clinchTargetLbl">Clinch: 50</span>
           </div>
           <div class="club-box">
+            <img id="awayLogo" class="club-logo" alt="" style="display:none">
             <span id="awayTagBadge" class="club-tag tag-away">DK</span>
             <div id="awayClubName" class="club-name">Dinkedin</div>
             <div id="awayTotalWins" class="club-wins wins-away">0</div>
@@ -837,6 +842,12 @@
 
     <!-- TAB 6: MANAGE (HOST & CAPTAIN ROSTER) -->
     <section id="view-manage" class="view-section">
+      <details id="brandPanel" class="panel" style="display:none">
+        <summary style="font-weight:900;color:var(--navy);cursor:pointer">Banner & Club Logos</summary>
+        <p style="margin:6px 0;font-size:11.5px;color:var(--muted)">Optional. Everyone who joins this room can see these.</p>
+        <div id="brandBox"></div>
+      </details>
+
       <!-- Host-Only Room & Session Control -->
       <div id="hostOnlyManageBlocks">
         <div class="panel">
@@ -1090,6 +1101,14 @@
       <input id="cfNeedSpec" type="checkbox" checked style="width:18px;height:18px">
       <span>Require a Spectator ID to watch (untick to let anyone with the Room ID watch)</span>
     </label>
+    <details style="margin:10px 0">
+      <summary style="font-size:13px;font-weight:800;cursor:pointer">Banner & club logos (optional)</summary>
+      <div id="cfBrandBox"></div>
+    </details>
+    <label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-size:13px">
+      <input id="cfCaptainLogos" type="checkbox" style="width:18px;height:18px">
+      <span>Allow captains to upload their club's logo</span>
+    </label>
     <div class="btn-row">
       <button class="btn-gold" type="button" onclick="submitCreateFriendly()">Generate Room & Enter as Host</button>
       <button class="btn-outline" type="button" onclick="closeModal('createFriendlyModal')">Cancel</button>
@@ -1196,6 +1215,8 @@
     </div>
   </div>
 </div>
+
+<input id="brandFile" type="file" accept="image/*" style="display:none" onchange="brandFileChosen(this)">
 
 <!-- QR CODE MODAL -->
 <div id="qrModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('qrModal')">
@@ -1613,6 +1634,9 @@ function exitToPublicLobby() {
   if (roomUnsub) { roomUnsub(); roomUnsub = null; }
   if (secretsUnsub) { secretsUnsub(); secretsUnsub = null; }
   stopHistory();
+  stopBrand();
+  brandRoom = '';
+  brand = {};
   isLiveRoom = false;
   roomCode = '';
   currentRole = '';
@@ -1768,6 +1792,10 @@ function openCreateFriendlyModal() {
       ${esc(CAT_INFO[cat].name)} (${cat})
     </button>`;
   }).join('');
+  cfBrand = {};
+  $('cfCaptainLogos').checked = false;
+  renderCreateBrand();
+  $('cfHomeName').oninput = $('cfAwayName').oninput = renderCreateBrand;
   $('createFriendlyModal').classList.add('open');
 }
 
@@ -1787,8 +1815,12 @@ function submitCreateFriendly() {
   const capAwayId = genCode(`CAP-${awayTag}`, 5);
   const specId = $('cfNeedSpec').checked ? genCode('SPEC', 5) : '';
 
+  const chosen = { banner: cfImage('banner'), home: cfImage('home'), away: cfImage('away') };
+  const captainLogos = $('cfCaptainLogos').checked;
+
   state = {
     meta: {
+      captainLogos,
       title: $('cfTitle').value.trim() || `${homeTag} vs ${awayTag} Friendly`,
       date: $('cfDate').value || todayISO(),
       subtitle: $('cfVenue').value.trim() || 'Inter-Club Friendly',
@@ -1831,8 +1863,10 @@ function submitCreateFriendly() {
   switchTab('manage');
 
   if (db) {
-    createCloudRoom(roomCode);
+    const code = roomCode;
+    createCloudRoom(code).then(made => { if (made) return uploadCreateBrand(code, chosen); });
   } else {
+    uploadCreateBrand(roomCode, chosen);
     showToast(`Room ${roomCode} created (Local Mode)`);
   }
 }
@@ -2174,6 +2208,7 @@ function updateHeaderAndScoreboard() {
   $('awayTagBadge').textContent = meta.awayTag || 'AWAY';
   $('homeClubName').textContent = meta.homeName;
   $('awayClubName').textContent = meta.awayName;
+  renderBrand();
 
   const pill = $('syncPill');
   pill.className = 'pill pill-sync';
@@ -2285,9 +2320,9 @@ function renderLiveCourtBoard() {
     }
     return `<button type="button" class="cb-item" onclick="openMatchModal('${next.id}')">
       <div class="cb-ct"><span>COURT ${ct}</span><span>R${next.wave} · ${next.cat}</span></div>
-      <div class="cb-tag">${esc(pairTag('home', next.cat, next.homeSlot))}</div>
+      <div class="cb-tag">${logoTag(brand.home, 16)}${esc(pairTag('home', next.cat, next.homeSlot))}</div>
       <div class="cb-names">${esc(pairLabel(next.homePairKey))}</div>
-      <div class="cb-tag">vs ${esc(pairTag('away', next.cat, next.awaySlot))}</div>
+      <div class="cb-tag">vs ${logoTag(brand.away, 16)}${esc(pairTag('away', next.cat, next.awaySlot))}</div>
       <div class="cb-names">${esc(pairLabel(next.awayPairKey))}</div>
     </button>`;
   }).join('');
@@ -2901,7 +2936,21 @@ function copyWhatsAppSummary() {
   navigator.clipboard?.writeText(text).then(() => showToast('WhatsApp summary with Top Performers copied!')).catch(() => showToast('Copy failed'));
 }
 
-function downloadScorecardPng() {
+// An image that cannot be read is left out rather than stopping the card.
+function loadCardImage(src) {
+  return new Promise(ok => {
+    if (!src) return ok(null);
+    const i = new Image();
+    i.onload = () => ok(i);
+    i.onerror = () => ok(null);
+    i.src = src;
+  });
+}
+
+async function downloadScorecardPng() {
+  const [bannerImg, homeImg, awayImg] = await Promise.all([brand.banner, brand.home, brand.away].map(loadCardImage));
+  const bannerH = bannerImg ? 360 : 0;
+  const logoH = homeImg || awayImg ? 130 : 0;
   const { allMatches } = buildFullSchedule();
   const { meta } = state;
   const mvpMode = ($('mvpModeSel')?.value) || 'overall';
@@ -2909,7 +2958,7 @@ function downloadScorecardPng() {
 
   const canvas = document.createElement('canvas');
   canvas.width = 1080;
-  canvas.height = mvpMode === 'per_team' ? 1860 : 1640;
+  canvas.height = (mvpMode === 'per_team' ? 1860 : 1640) + bannerH + logoH;
   const ctx = canvas.getContext('2d');
   const H = canvas.height;
 
@@ -2919,6 +2968,9 @@ function downloadScorecardPng() {
   ctx.fillStyle = '#F5B700';
   ctx.fillRect(0, 0, 1080, 18);
   ctx.fillRect(0, H - 18, 1080, 18);
+
+  if (bannerImg) ctx.drawImage(bannerImg, 0, 18, 1080, bannerH);
+  ctx.translate(0, bannerH);
 
   ctx.fillStyle = '#F5B700';
   ctx.font = '900 24px sans-serif';
@@ -2934,10 +2986,18 @@ function downloadScorecardPng() {
   ctx.fillText(`${meta.date}  ·  ${meta.subtitle}`, 540, 176);
 
   ctx.fillStyle = '#132C4E';
-  ctx.fillRect(70, 212, 940, 265);
+  ctx.fillRect(70, 212, 940, 265 + logoH);
   ctx.strokeStyle = 'rgba(245,183,0,0.5)';
   ctx.lineWidth = 3;
-  ctx.strokeRect(70, 212, 940, 265);
+  ctx.strokeRect(70, 212, 940, 265 + logoH);
+  [[homeImg, 290], [awayImg, 790]].forEach(([img, x]) => {
+    if (!img) return;
+    ctx.fillStyle = '#FFFFFF';
+    ctx.fillRect(x - 60, 232, 120, 120);
+    const scale = Math.min(108 / img.width, 108 / img.height);
+    ctx.drawImage(img, x - img.width * scale / 2, 292 - img.height * scale / 2, img.width * scale, img.height * scale);
+  });
+  ctx.translate(0, logoH); // everything below moves down past the logos
 
   let hw = 0, aw = 0, done = 0;
   allMatches.forEach(m => {
@@ -3061,7 +3121,7 @@ function downloadScorecardPng() {
   ctx.textAlign = 'center';
   ctx.fillStyle = '#94A3B8';
   ctx.font = '700 20px sans-serif';
-  ctx.fillText('Generated by Splendid Pickle KL Inter-Club Friendly Manager', 540, H - 46);
+  ctx.fillText('Generated by Splendid Pickle KL Inter-Club Friendly Manager', 540, H - 46 - bannerH - logoH);
 
   const link = document.createElement('a');
   link.download = `scorecard-${meta.date || 'friendly'}-${mvpMode}.png`;
@@ -3278,6 +3338,8 @@ function exportSchedulePdf() {
     <button style="background:#e2e8f0;color:#0f172a" onclick="window.close()">Close</button>
   </div>
   <div class="hdr">
+    ${brand.banner ? `<img alt="" src="${brand.banner}" style="display:block;width:100%;max-height:90px;object-fit:cover;margin-bottom:6px">` : ''}
+    ${brand.home || brand.away ? `<p>${logoTag(brand.home, 34)}${esc(meta.homeName)} &nbsp;vs&nbsp; ${logoTag(brand.away, 34)}${esc(meta.awayName)}</p>` : ''}
     <h1>${esc(meta.title)} — Official ${scopeTitle()}Match Schedule</h1>
     <p>${esc(meta.date)} · ${esc(meta.subtitle)} · ${sorted.length} Total Matches across ${waves.length} Rounds</p>
     ${compact ? '' : '<p>' + esc(legend) + '</p>'}
@@ -4004,6 +4066,7 @@ async function createCloudRoom(code) {
     initialRoomMerged = true;
     connectToRoom(code);
     showToast(`Room ${code} created & live!`);
+    return true;
   } catch (err) {
     syncErrorMsg = err?.code || 'Firestore write blocked — check rules';
     renderAll();
@@ -4025,6 +4088,8 @@ async function publishRoom(code) {
     await claimRole(code, 'h', sec.h);
     if (sec.s) await db.collection('friendly_spec').doc(sec.s).set({ roomId: code }).catch(() => {});
     initialRoomMerged = true;
+    useBrand(code);
+    await uploadCreateBrand(code, { ...brand });
     connectToRoom(code);
     showToast(`Live Room ${code} synced!`);
   } catch (err) {
@@ -4094,14 +4159,17 @@ function connectToRoom(code) {
   if (roomUnsub) { roomUnsub(); roomUnsub = null; }
   if (secretsUnsub) { secretsUnsub(); secretsUnsub = null; }
   stopHistory();
+  stopBrand();
   roomCode = code;
   const seq = ++connectSeq;
   if (!currentRole) { openAccessGate(false); return; }
   if (!isHost()) blankSecrets();
   const sameRoomAsLocal = (localStorage.getItem(STORAGE_ACTIVE_ROOM) || '') === code;
 
+  useBrand(code);
   authReady.then(() => {
     if (seq !== connectSeq) return;
+    subscribeBrand(code);
     if (isHost()) {
       secretsUnsub = roomRef(code).collection('private').doc('secrets').onSnapshot(snap => {
         if (!snap.exists) return;
@@ -4502,7 +4570,9 @@ function replaceRoomData() {
 function restoreState(snapshot, note) {
   saveCurrentToHistory(true);
   const keep = secretsFromMeta(state.meta);
+  const captainLogos = state.meta.captainLogos === true; // a room setting, not part of the loaded friendly
   state = cloneData(snapshot);
+  state.meta.captainLogos = captainLogos;
   state.scores = state.scores || {};
   state.courtOverrides = state.courtOverrides || {};
   applySecrets(keep);
@@ -6082,7 +6152,7 @@ function renderHeadToHead() {
   box.innerHTML = intro + list.map((c, i) => `
     <div style="background:var(--bg);border-radius:10px;padding:8px 10px;margin-bottom:6px">
       <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <div style="font-size:12.5px"><strong>${esc(c.us)} vs ${esc(c.them)}</strong>
+        <div style="font-size:12.5px"><strong>${logoTag(clubLogo(c.us), 22)}${esc(c.us)} vs ${logoTag(clubLogo(c.them), 22)}${esc(c.them)}</strong>
           <div style="font-size:11.5px">Friendlies: <strong>${c.W} won · ${c.L} lost${c.D ? ` · ${c.D} drawn` : ''}</strong></div>
           <div style="font-size:11px;color:var(--muted)">Matches: ${c.mw} - ${c.ml}</div>
         </div>
@@ -6091,6 +6161,219 @@ function renderHeadToHead() {
       ${headToHeadOpen === String(i) ? c.games.map(g => `<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:3px 0;border-top:1px solid var(--border)">
         <span>${esc(g.date || 'No date')}</span><span><strong>${g.w} - ${g.l}</strong> · ${g.result === 'W' ? 'Won' : g.result === 'L' ? 'Lost' : 'Draw'}</span></div>`).join('') : ''}
     </div>`).join('');
+}
+
+/* ------------------------------ Banner & logos -------------------------- */
+// Kept beside the room (not inside it) so score updates stay small.
+const BRAND_SLOTS = ['banner', 'home', 'away'];
+const BRAND_LIMIT = 280000; // characters of the stored image
+const BRAND_RE = /^data:image\/(png|jpeg);base64,[A-Za-z0-9+/]+=*$/;
+let brand = {};
+let brandRoom = '';
+let brandUnsubs = [];
+let brandBlocked = false;
+let brandTarget = '';
+let cfBrand = {};
+
+function brandKey(code) { return `spkl_brand_${code}`; }
+function clubKey(name) { return `spkl_logo_${String(name || '').toLowerCase().replace(/\s+/g, ' ').trim()}`; }
+function readStore(k) { try { return localStorage.getItem(k) || ''; } catch (e) { return ''; } }
+function writeStore(k, v) { try { v ? localStorage.setItem(k, v) : localStorage.removeItem(k); } catch (e) {} }
+function safeImage(v) { return typeof v === 'string' && v.length <= BRAND_LIMIT && BRAND_RE.test(v) ? v : ''; }
+function brandRef(code, slot) { return roomRef(code).collection('branding').doc(slot); }
+
+// Loads the images for the room on screen: this phone's copy first, then the cloud.
+function useBrand(code) {
+  if (brandRoom === code) return;
+  brandRoom = code;
+  brand = {};
+  try {
+    const saved = JSON.parse(readStore(brandKey(code)) || '{}');
+    BRAND_SLOTS.forEach(s => { brand[s] = safeImage(saved[s]); });
+  } catch (e) {}
+}
+function cacheBrand() { if (brandRoom) writeStore(brandKey(brandRoom), BRAND_SLOTS.some(s => brand[s]) ? JSON.stringify(brand) : ''); }
+function stopBrand() {
+  brandUnsubs.forEach(off => off());
+  brandUnsubs = [];
+  brandBlocked = false;
+}
+function subscribeBrand(code) {
+  stopBrand();
+  useBrand(code);
+  brandUnsubs = BRAND_SLOTS.map(slot => brandRef(code, slot).onSnapshot(snap => {
+    if (brandRoom !== code) return;
+    brand[slot] = snap.exists ? safeImage(snap.data().data) : '';
+    cacheBrand();
+    renderBrand();
+  }, () => { brandBlocked = true; renderBrand(); }));
+}
+
+function canEditBrand(slot) {
+  if (isHost()) return true;
+  return isCaptain() && state.meta.captainLogos === true && !state.meta.closed && slot === captainSide;
+}
+
+// Shrinks a photo on the phone. Logos keep transparency; banners are cropped to 3:1.
+async function prepareImage(file, slot) {
+  if (!file || !/^image\//.test(file.type)) throw new Error('Please choose an image file');
+  if (file.size > 15 * 1024 * 1024) throw new Error('That image is over 15 MB');
+  const url = URL.createObjectURL(file);
+  try {
+    const img = await new Promise((ok, fail) => {
+      const i = new Image();
+      i.onload = () => ok(i);
+      i.onerror = () => fail(new Error('This phone cannot read that image'));
+      i.src = url;
+    });
+    const w = img.naturalWidth || 512, h = img.naturalHeight || 512;
+    const canvas = document.createElement('canvas');
+    const ctx = canvas.getContext('2d');
+    const banner = slot === 'banner';
+    for (const size of banner ? [900, 750, 600, 450] : [256, 192, 128, 96]) {
+      let out;
+      if (banner) {
+        canvas.width = size; canvas.height = Math.round(size / 3);
+        const scale = Math.max(canvas.width / w, canvas.height / h);
+        ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, canvas.width, canvas.height);
+        ctx.drawImage(img, (canvas.width - w * scale) / 2, (canvas.height - h * scale) / 2, w * scale, h * scale);
+        out = canvas.toDataURL('image/jpeg', 0.8);
+      } else {
+        const scale = Math.min(1, size / Math.max(w, h));
+        canvas.width = Math.max(1, Math.round(w * scale)); canvas.height = Math.max(1, Math.round(h * scale));
+        ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+        out = canvas.toDataURL('image/png');
+      }
+      if (safeImage(out)) return out;
+    }
+    throw new Error('That image is too detailed. Try a simpler one.');
+  } finally {
+    URL.revokeObjectURL(url);
+  }
+}
+
+// data '' removes the image.
+async function saveBrand(slot, data, toCloud) {
+  const code = roomCode;
+  useBrand(code);
+  if (db && (isLiveRoom || toCloud)) {
+    try {
+      if (data) await brandRef(code, slot).set({ data, at: Date.now() });
+      else await brandRef(code, slot).delete();
+    } catch (err) {
+      showToast(err?.code === 'permission-denied' ? 'Not allowed. Check that the new firestore.rules are published.' : 'Upload failed. Check your connection.');
+      return false;
+    }
+  }
+  brand[slot] = data;
+  cacheBrand();
+  // The host's phone remembers a club's logo for its next room.
+  if (isHost() && slot !== 'banner') writeStore(clubKey(slot === 'home' ? state.meta.homeName : state.meta.awayName), data);
+  renderBrand();
+  return true;
+}
+
+function pickBrand(slot) {
+  brandTarget = slot;
+  $('brandFile').value = '';
+  $('brandFile').click();
+}
+async function brandFileChosen(input) {
+  const file = input.files[0], slot = brandTarget;
+  if (!file || !slot) return;
+  try {
+    const data = await prepareImage(file, slot.replace('cf-', ''));
+    if (slot.startsWith('cf-')) { cfBrand[slot.slice(3)] = data; renderCreateBrand(); return; }
+    if (!canEditBrand(slot)) { showToast('You cannot change that image'); return; }
+    if (await saveBrand(slot, data)) showToast('Image saved');
+  } catch (e) {
+    showToast(e.message);
+  }
+}
+// A new slot name for the create form: "cf-banner", "cf-home", "cf-away".
+function pickCreateBrand(slot) {
+  brandTarget = 'cf-' + slot;
+  $('brandFile').value = '';
+  $('brandFile').click();
+}
+async function removeBrand(slot) {
+  if (!canEditBrand(slot) || !confirm('Remove this image?')) return;
+  await saveBrand(slot, '');
+}
+function setCaptainLogos(on) {
+  if (!isHost()) return;
+  state.meta.captainLogos = Boolean(on);
+  saveLocalState();
+  if (db && isLiveRoom) roomRef(roomCode).update({ 'meta.captainLogos': Boolean(on) }).catch(writeFailed);
+  renderBrand();
+}
+
+function brandRow(slot, label, img, pick, remove) {
+  const wide = slot === 'banner';
+  return `<div style="display:flex;align-items:center;gap:10px;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap">
+    <div style="width:${wide ? 90 : 44}px;height:${wide ? 30 : 44}px;border:1.5px dashed var(--border);border-radius:8px;display:flex;align-items:center;justify-content:center;overflow:hidden;background:#fff">
+      ${img ? `<img alt="" src="${img}" style="max-width:100%;max-height:100%">` : '<span style="font-size:10px;color:var(--muted)">None</span>'}
+    </div>
+    <strong style="flex:1;font-size:12.5px;min-width:90px">${esc(label)}</strong>
+    <button type="button" class="btn-outline" style="padding:6px 10px;font-size:11px" onclick="${pick}">${img ? 'Change' : 'Upload'}</button>
+    ${img ? `<button type="button" class="btn-outline" style="padding:6px 10px;font-size:11px" onclick="${remove}">Remove</button>` : ''}
+  </div>`;
+}
+
+function renderBrand() {
+  if (!roomCode) return;
+  useBrand(roomCode);
+  const m = state.meta;
+
+  const top = $('roomBanner');
+  if (brand.banner) { if (top.getAttribute('src') !== brand.banner) top.src = brand.banner; top.style.display = 'block'; }
+  else { top.removeAttribute('src'); top.style.display = 'none'; }
+  [['home', 'homeLogo'], ['away', 'awayLogo']].forEach(([slot, id]) => {
+    const el = $(id);
+    if (brand[slot]) { if (el.getAttribute('src') !== brand[slot]) el.src = brand[slot]; el.style.display = 'block'; }
+    else { el.removeAttribute('src'); el.style.display = 'none'; }
+  });
+
+  const mine = BRAND_SLOTS.filter(canEditBrand);
+  $('brandPanel').style.display = mine.length ? 'block' : 'none';
+  if (!mine.length) return;
+  const names = { banner: 'Banner (wide picture)', home: `${m.homeName} logo`, away: `${m.awayName} logo` };
+  $('brandBox').innerHTML =
+    (brandBlocked && db ? '<p style="font-size:11.5px;color:#b91c1c;margin:0 0 6px">Images are unavailable. Check that the new firestore.rules are published.</p>' : '')
+    + mine.map(s => brandRow(s, names[s], brand[s], `pickBrand('${s}')`, `removeBrand('${s}')`)).join('')
+    + (isHost() ? `<label style="display:flex;gap:8px;align-items:center;margin-top:10px;font-size:13px">
+        <input type="checkbox" style="width:18px;height:18px" ${m.captainLogos ? 'checked' : ''} onchange="setCaptainLogos(this.checked)">
+        <span>Allow each captain to upload their own club's logo</span></label>` : '');
+}
+
+// Logo for a club by name: the room's own images first, then ones remembered on this phone.
+function clubLogo(name) {
+  const k = clubKey(name);
+  if (k === clubKey(state.meta.homeName) && brand.home) return brand.home;
+  if (k === clubKey(state.meta.awayName) && brand.away) return brand.away;
+  return safeImage(readStore(k));
+}
+function logoTag(src, size) {
+  return src ? `<img alt="" src="${src}" style="width:${size}px;height:${size}px;object-fit:contain;vertical-align:middle;margin-right:4px">` : '';
+}
+
+/* Create form */
+function cfClubName(slot) { return $(slot === 'home' ? 'cfHomeName' : 'cfAwayName').value; }
+// undefined = not chosen (use the remembered logo), '' = removed for this room
+function cfImage(slot) {
+  if (cfBrand[slot] !== undefined) return cfBrand[slot];
+  return slot === 'banner' ? '' : safeImage(readStore(clubKey(cfClubName(slot))));
+}
+function renderCreateBrand() {
+  const names = { banner: 'Banner', home: `${cfClubName('home') || 'Home'} logo`, away: `${cfClubName('away') || 'Away'} logo` };
+  $('cfBrandBox').innerHTML = BRAND_SLOTS.map(s =>
+    brandRow(s, names[s], cfImage(s), `pickCreateBrand('${s}')`, `cfBrand['${s}']='';renderCreateBrand()`)).join('');
+}
+// Sends the images picked on the create form, once the room exists.
+async function uploadCreateBrand(code, chosen) {
+  for (const slot of BRAND_SLOTS) {
+    if (chosen[slot] && roomCode === code) await saveBrand(slot, chosen[slot], Boolean(db));
+  }
 }
 
 (function setupPwa() {
