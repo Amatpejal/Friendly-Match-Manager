@@ -3668,11 +3668,12 @@ function confirmHostAction() {
     showToast(state.meta.locked ? 'Event locked' : 'Event unlocked');
   } else if (pendingHostAction === 'close') {
     if (!state.meta.closed) {
-      saveCurrentToHistory(true);
+      // Mark closed first, so the archived copy is saved as a finished session.
       state.meta.closed = true;
       state.meta.locked = true;
       state.meta.closedAt = nowTimeHM();
       appendAuditLog('roster', 'Closed & archived friendly session');
+      saveCurrentToHistory(true);
       saveLocalState();
       pushFullStateToFirestore();
       renderAll();
@@ -6034,9 +6035,14 @@ function headToHead() {
   const mine = clean(String(state.meta.homeName || '').trim());
   entries.forEach(e => {
     const r = friendlyResult(e.snapshot);
-    if (!r || !r.done || !(r.closed || r.done === r.total)) return;
+    if (!r || !r.done) return;
+    // Sessions archived by older versions were saved before they were marked closed.
+    const archived = (e.snapshot.activityLog || []).some(l => String(l.summary || '').startsWith('Closed & archived'));
+    if (!(r.closed || archived || r.done === r.total)) return;
     const names = [clean(r.home), clean(r.away)];
-    const key = `${r.date}|${[...names].sort().join('|')}`;
+    // Different rooms on the same day are different friendlies. Repeat saves of one room are not.
+    const room = e.roomId || (e.snapshot === state ? roomCode : '') || '';
+    const key = `${room}|${r.date}|${[...names].sort().join('|')}`;
     if (seen.has(key)) return;
     seen.add(key);
     // Show each pairing from this room's home club when it took part.
