@@ -604,7 +604,7 @@
           <p>Set up clubs, categories, courts, and generate Room ID, Captain IDs, and Spectator ID.</p>
           <div class="portal-inputs">
             <input id="lobbyHostRoom" type="text" placeholder="Existing Room ID (optional)">
-            <input id="lobbyHostPin" type="password" inputmode="numeric" maxlength="4" placeholder="Host PIN (if resuming)">
+            <input id="lobbyHostPin" type="password" inputmode="numeric" maxlength="8" placeholder="Host PIN (if resuming)">
           </div>
         </div>
         <div style="display:grid;gap:7px">
@@ -632,10 +632,10 @@
         <div>
           <span class="portal-tag">Live Spectator</span>
           <h2>Watch Live Scoreboard</h2>
-          <p>Enter the Spectator ID shared by the Host to follow live scores, standings, and activity updates.</p>
+          <p>Follow live scores, standings, and activity updates. Enter the Spectator ID, or just the Room ID if the Host did not set one.</p>
           <div class="portal-inputs">
-            <input id="lobbySpecId" type="text" placeholder="Spectator ID (e.g. SPEC-9041)">
-            <input id="lobbySpecRoom" type="text" placeholder="Room ID (optional if unique Spec ID)">
+            <input id="lobbySpecId" type="text" placeholder="Spectator ID (if the room has one)">
+            <input id="lobbySpecRoom" type="text" placeholder="Room ID (needed if no Spectator ID)">
           </div>
         </div>
         <button class="btn-navy portal-btn" type="button" onclick="enterAsSpectatorFromLobby()">Watch Live Friendly</button>
@@ -848,8 +848,8 @@
               <input id="inpRoomCode" type="text" placeholder="SPKL-842">
             </div>
             <div class="field">
-              <label>4-Digit Host PIN (Required)</label>
-              <input id="inpHostPin" type="password" inputmode="numeric" maxlength="4" placeholder="1234">
+              <label>Host PIN (Required)</label>
+              <input id="inpHostPin" type="password" inputmode="numeric" maxlength="8" placeholder="4 to 8 digits">
             </div>
             <div class="field">
               <label>Home Team Captain ID</label>
@@ -860,8 +860,8 @@
               <input id="inpCaptainAwayCode" type="text" placeholder="CAP-B456">
             </div>
             <div class="field">
-              <label>Spectator ID (Unique Live Access Code)</label>
-              <input id="inpSpectatorCode" type="text" placeholder="SPEC-9041">
+              <label>Spectator ID (optional)</label>
+              <input id="inpSpectatorCode" type="text" placeholder="Blank = anyone with the Room ID can watch">
             </div>
           </div>
           <div id="syncDiagBox" class="sync-diag">Status: Offline Local</div>
@@ -1078,9 +1078,13 @@
       </div>
       <div class="field">
         <label>4-Digit Host Admin PIN</label>
-        <input id="cfHostPin" type="text" inputmode="numeric" maxlength="4" value="1234">
+        <input id="cfHostPin" type="text" inputmode="numeric" maxlength="8" placeholder="4 to 8 digits">
       </div>
     </div>
+    <label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-size:13px">
+      <input id="cfNeedSpec" type="checkbox" checked style="width:18px;height:18px">
+      <span>Require a Spectator ID to watch (untick to let anyone with the Room ID watch)</span>
+    </label>
     <div class="btn-row">
       <button class="btn-gold" type="button" onclick="submitCreateFriendly()">Generate Room & Enter as Host</button>
       <button class="btn-outline" type="button" onclick="closeModal('createFriendlyModal')">Cancel</button>
@@ -1119,8 +1123,8 @@
           <input id="tlContact" type="text" placeholder="e.g. @splendidpicklekl">
         </div>
         <div class="field">
-          <label>Edit PIN (Optional, 4 digits)</label>
-          <input id="tlPin" type="text" inputmode="numeric" maxlength="4" placeholder="Leave blank if open">
+          <label>Edit PIN (Optional, 4 to 8 digits)</label>
+          <input id="tlPin" type="text" inputmode="numeric" maxlength="8" placeholder="Leave blank if open">
         </div>
       </div>
     </div>
@@ -1176,10 +1180,10 @@
 <div id="pinModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('pinModal')">
   <div class="modal-card">
     <h3 id="pinModalTitle">Verify Host PIN</h3>
-    <p id="pinModalSub" class="modal-sub">Enter your 4-digit Host PIN to continue.</p>
+    <p id="pinModalSub" class="modal-sub">Enter your Host PIN to continue.</p>
     <div class="field" style="margin-bottom:12px">
-      <label>4-Digit Host PIN</label>
-      <input id="pinModalInput" type="password" inputmode="numeric" maxlength="4" placeholder="1234">
+      <label>Host PIN</label>
+      <input id="pinModalInput" type="password" inputmode="numeric" maxlength="8" placeholder="4 to 8 digits">
     </div>
     <div class="btn-row">
       <button class="btn-navy" type="button" onclick="confirmHostAction()">Confirm</button>
@@ -1216,7 +1220,7 @@
       <h4>Host Admin</h4>
       <p>Full tournament control, credentials, court pools, and session close.</p>
       <div class="role-inline">
-        <input id="gateHostInput" type="password" inputmode="numeric" maxlength="4" placeholder="4-digit Host PIN">
+        <input id="gateHostInput" type="password" inputmode="numeric" maxlength="8" placeholder="Host PIN">
         <button class="btn-navy" type="button" onclick="verifyRole('host')">Host Login</button>
       </div>
     </div>
@@ -1259,6 +1263,7 @@
 
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script>
 const DEFAULT_FIREBASE_CONFIG = {
   apiKey: "AIzaSyA-O4wAXnk8uBGCwRvVRWYzHfhuDbkTfig",
@@ -1587,7 +1592,10 @@ function showPrivateRoomView() {
 }
 
 function exitToPublicLobby() {
+  connectSeq++;
   if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+  if (secretsUnsub) { secretsUnsub(); secretsUnsub = null; }
+  stopHistory();
   isLiveRoom = false;
   roomCode = '';
   currentRole = '';
@@ -1637,17 +1645,6 @@ function renderPublicLobby() {
   `).join('');
 }
 
-function authorizeDirAction(team) {
-  const owned = getOwnedDirIds();
-  if (!team.pin || owned.has(team.id)) return true;
-  const entered = prompt(`Enter 4-digit Edit PIN for "${team.name}":`);
-  if (entered === null) return false;
-  if (entered.trim() !== String(team.pin).trim()) {
-    showToast('Incorrect Edit PIN');
-    return false;
-  }
-  return true;
-}
 
 function openTeamListingModal() {
   $('tlModalTitle').textContent = 'List Your Club in Directory';
@@ -1663,9 +1660,9 @@ function openTeamListingModal() {
   $('teamListingModal').classList.add('open');
 }
 
-function openEditTeamListing(teamId) {
+async function openEditTeamListing(teamId) {
   const team = publicTeams.find(t => t.id === teamId);
-  if (!team || !authorizeDirAction(team)) return;
+  if (!team || !(await authorizeDirAction(team))) return;
   $('tlModalTitle').textContent = 'Edit Club Listing';
   $('tlModalSub').textContent = 'Update club details, categories, or contact handle.';
   $('tlSaveBtn').textContent = 'Save Changes';
@@ -1675,18 +1672,19 @@ function openEditTeamListing(teamId) {
   $('tlArea').value = team.area || '';
   $('tlCats').value = team.cats || '';
   $('tlContact').value = team.contact || '';
-  $('tlPin').value = team.pin || '';
+  $('tlPin').value = '';
+  $('tlPin').placeholder = team.hasPin || team.pin ? 'Leave blank to keep current PIN' : '';
   $('teamListingModal').classList.add('open');
 }
 
-function deleteTeamListing(teamId) {
+async function deleteTeamListing(teamId) {
   const team = publicTeams.find(t => t.id === teamId);
-  if (!team || !authorizeDirAction(team)) return;
+  if (!team || !(await authorizeDirAction(team))) return;
   if (!confirm(`Remove "${team.name}" from the Public Club & Friendly Directory?`)) return;
   publicTeams = publicTeams.filter(t => t.id !== teamId);
   saveLocalTeamDirectory();
   if (db) {
-    db.collection('friendly_team_directory').doc(teamId).delete().catch(() => {});
+    removeTeamListingFromCloud(teamId);
   }
   renderPublicLobby();
   showToast(`${team.name} removed from directory`);
@@ -1711,7 +1709,7 @@ function savePublicTeamListing() {
   const contact = ($('tlContact').value || '').trim();
   const pin = ($('tlPin').value || '').trim();
   if (!name) { showToast('Enter your club or team name'); return; }
-  if (pin && !/^\d{4}$/.test(pin)) { showToast('Edit PIN must be 4 digits or left blank'); return; }
+  if (pin && !PIN_RE.test(pin)) { showToast('Edit PIN must be 4 to 8 digits or left blank'); return; }
 
   const existing = editId ? publicTeams.find(t => t.id === editId) : null;
   const item = {
@@ -1721,7 +1719,9 @@ function savePublicTeamListing() {
     area: area || 'Klang Valley',
     cats: cats || 'MX, MD, WD',
     contact: contact || 'Club Captain',
-    pin,
+    pin: db ? '' : (pin || existing?.pin || ''),
+    hasPin: Boolean(pin || existing?.hasPin || existing?.pin),
+    ownerUid: existing?.ownerUid || '',
     updatedAt: nowStamp()
   };
 
@@ -1734,26 +1734,13 @@ function savePublicTeamListing() {
 
   saveLocalTeamDirectory();
   if (db) {
-    db.collection('friendly_team_directory').doc(item.id).set(item).catch(() => {});
+    publishTeamListing(item, existing, pin);
   }
   closeModal('teamListingModal');
   renderPublicLobby();
   showToast(existing ? `${name} updated` : `${name} added to public directory`);
 }
 
-function subscribePublicTeamDirectory() {
-  if (!db) return;
-  if (dirUnsub) dirUnsub();
-  dirUnsub = db.collection('friendly_team_directory').onSnapshot(snap => {
-    const remoteList = [];
-    snap.forEach(doc => remoteList.push({ id: doc.id, ...doc.data() }));
-    if (remoteList.length) {
-      publicTeams = remoteList;
-      saveLocalTeamDirectory();
-      if ($('publicLobby').style.display !== 'none') renderPublicLobby();
-    }
-  }, () => {});
-}
 
 // Host Create Friendly Wizard
 function openCreateFriendlyModal() {
@@ -1771,7 +1758,7 @@ function submitCreateFriendly() {
   const cats = [...document.querySelectorAll('#cfCatRow .cat-check.on')].map(b => b.dataset.cfCat);
   if (!cats.length) { showToast('Select at least one category'); return; }
   const pin = ($('cfHostPin').value || '').trim();
-  if (!/^\d{4}$/.test(pin)) { showToast('Host PIN must be 4 digits'); return; }
+  if (!PIN_RE.test(pin)) { showToast('Host PIN must be 4 to 8 digits'); return; }
 
   const homeTag = ($('cfHomeTag').value.trim() || 'SPKL').toUpperCase().slice(0, 6);
   const awayTag = ($('cfAwayTag').value.trim() || 'DK').toUpperCase().slice(0, 6);
@@ -1779,9 +1766,9 @@ function submitCreateFriendly() {
   const courtCount = Math.min(16, Math.max(1, Number($('cfCourts').value) || 6));
 
   const newRoomId = genCode(homeTag, 4);
-  const capHomeId = genCode(`CAP-${homeTag}`, 3);
-  const capAwayId = genCode(`CAP-${awayTag}`, 3);
-  const specId = genCode('SPEC', 4);
+  const capHomeId = genCode(`CAP-${homeTag}`, 5);
+  const capAwayId = genCode(`CAP-${awayTag}`, 5);
+  const specId = $('cfNeedSpec').checked ? genCode('SPEC', 5) : '';
 
   state = {
     meta: {
@@ -1814,7 +1801,8 @@ function submitCreateFriendly() {
   currentRole = 'host';
   captainSide = '';
   sessionStorage.setItem(`spkl_role_${roomCode}`, 'host');
-  appendAuditLog('roster', `Created friendly room ${roomCode}`, `Home Cap: ${capHomeId} · Away Cap: ${capAwayId} · Spec: ${specId}`);
+  // Codes are not written to the log: captains and spectators can read it.
+  appendAuditLog('roster', `Created friendly room ${roomCode}`);
   saveLocalState();
 
   const url = new URL(location.href);
@@ -1826,16 +1814,7 @@ function submitCreateFriendly() {
   switchTab('manage');
 
   if (db) {
-    db.collection('friendly_rooms').doc(roomCode).set(state)
-      .then(() => {
-        initialRoomMerged = true;
-        connectToRoom(roomCode);
-        showToast(`Room ${roomCode} created & live!`);
-      })
-      .catch(err => {
-        syncErrorMsg = err?.code || 'Firestore write blocked — check rules';
-        renderAll();
-      });
+    createCloudRoom(roomCode);
   } else {
     showToast(`Room ${roomCode} created (Local Mode)`);
   }
@@ -1846,11 +1825,11 @@ function enterAsHostFromLobby() {
   const rCode = ($('lobbyHostRoom').value || '').trim().toUpperCase();
   const pin = ($('lobbyHostPin').value || '').trim();
   if (!rCode) { showToast('Enter a Room ID to resume'); return; }
-  if (!/^\d{4}$/.test(pin)) { showToast('Enter your 4-digit Host PIN'); return; }
+  if (!PIN_RE.test(pin)) { showToast('Enter your Host PIN (4 to 8 digits)'); return; }
 
   const verifyAndEnter = roomData => {
     if (String(roomData.meta?.hostPin || '') !== pin) {
-      showToast('Incorrect 4-digit Host PIN');
+      showToast('Incorrect Host PIN');
       return;
     }
     roomCode = rCode;
@@ -1866,10 +1845,7 @@ function enterAsHostFromLobby() {
   };
 
   if (db) {
-    db.collection('friendly_rooms').doc(rCode).get().then(snap => {
-      if (!snap.exists) { showToast(`Room "${rCode}" not found`); return; }
-      verifyAndEnter(snap.data());
-    }).catch(() => showToast('Could not fetch room — check connection'));
+    joinAsHost(rCode, pin);
   } else {
     const saved = localStorage.getItem(STORAGE_ACTIVE_ROOM) || '';
     if (saved === rCode) verifyAndEnter(state);
@@ -1922,10 +1898,7 @@ function enterAsCaptainFromLobby() {
   };
 
   if (db) {
-    db.collection('friendly_rooms').doc(rCode).get().then(snap => {
-      if (!snap.exists) { showToast(`Room "${rCode}" not found`); return; }
-      checkCaptain(snap.data());
-    }).catch(() => showToast('Error verifying Captain ID'));
+    joinAsCaptain(rCode, capId);
   } else {
     const saved = localStorage.getItem(STORAGE_ACTIVE_ROOM) || '';
     if (saved === rCode) checkCaptain(state);
@@ -1937,8 +1910,8 @@ function enterAsCaptainFromLobby() {
 function enterAsSpectatorFromLobby() {
   const specId = ($('lobbySpecId').value || '').trim().toUpperCase();
   const rCode = ($('lobbySpecRoom').value || '').trim().toUpperCase();
-  if (!specId) {
-    showToast('Enter the Spectator ID shared by the Host');
+  if (!specId && !rCode) {
+    showToast('Enter the Spectator ID, or the Room ID if there is none');
     return;
   }
 
@@ -1965,25 +1938,12 @@ function enterAsSpectatorFromLobby() {
 
   if (db) {
     if (rCode) {
-      db.collection('friendly_rooms').doc(rCode).get().then(snap => {
-        if (!snap.exists) { showToast(`Room "${rCode}" not found`); return; }
-        const data = snap.data();
-        const expected = String(data.meta?.spectatorCode || '').trim().toUpperCase();
-        if (expected && specId !== expected) {
-          showToast('Invalid Spectator ID for this room');
-          return;
-        }
-        openAsSpectator(rCode, data);
-      }).catch(() => showToast('Error verifying Spectator ID'));
+      joinAsSpectator(rCode, specId);
     } else {
-      db.collection('friendly_rooms').where('meta.spectatorCode', '==', specId).limit(1).get()
-        .then(qs => {
-          if (qs.empty) {
-            showToast('No live room found with that Spectator ID');
-            return;
-          }
-          const doc = qs.docs[0];
-          openAsSpectator(doc.id, doc.data());
+      authReady.then(() => db.collection('friendly_spec').doc(specId).get())
+        .then(snap => {
+          if (!snap.exists) { showToast('No room found. Enter the Room ID as well.'); return; }
+          joinAsSpectator(snap.data().roomId, specId);
         })
         .catch(() => showToast('Enter Room ID alongside Spectator ID'));
     }
@@ -3416,13 +3376,13 @@ function renderManage() {
         <button class="btn-outline" style="padding:5px 9px;font-size:11px" type="button" onclick="copyText('${esc(meta.captainAwayCode)}','Away Captain ID copied')">Copy</button>
       </div>
       <div class="code-pill-box">
-        <div><strong>SPECTATOR ID</strong><span>${esc(meta.spectatorCode || '—')}</span></div>
+        <div><strong>SPECTATOR ID</strong><span>${esc(meta.spectatorCode || 'Not required')}</span></div>
         <button class="btn-outline" style="padding:5px 9px;font-size:11px" type="button" onclick="copyText('${esc(meta.spectatorCode)}','Spectator ID copied')">Copy</button>
       </div>
     `;
 
     $('inpRoomCode').value = roomCode || '';
-    $('inpHostPin').value = meta.hostPin || '1234';
+    $('inpHostPin').value = meta.hostPin && meta.hostPin !== '1234' ? meta.hostPin : '';
     $('inpCaptainHomeCode').value = meta.captainHomeCode || '';
     $('inpCaptainAwayCode').value = meta.captainAwayCode || '';
     $('inpSpectatorCode').value = meta.spectatorCode || '';
@@ -3494,7 +3454,7 @@ function copyFullInviteText() {
     `• *Room ID:* ${roomCode}`,
     `• *${meta.homeName} Captain ID:* ${meta.captainHomeCode}`,
     `• *${meta.awayName} Captain ID:* ${meta.captainAwayCode}`,
-    `• *Spectator ID:* ${meta.spectatorCode}`
+    `• *Spectator ID:* ${meta.spectatorCode || 'not needed, use the Room ID'}`
   ].join('\n');
   navigator.clipboard?.writeText(txt).then(() => showToast('All Room IDs & codes copied for WhatsApp!')).catch(() => {});
 }
@@ -3659,13 +3619,13 @@ function promptHostAction(action) {
   if (action === 'lock') {
     $('pinModalTitle').textContent = state.meta.locked ? 'Unlock Event' : 'Lock Event';
     $('pinModalSub').textContent = state.meta.locked
-      ? 'Enter 4-digit Host PIN to allow Captains to enter scores again.'
-      : 'Enter 4-digit Host PIN to put Captains and Spectators into read-only mode.';
+      ? 'Enter Host PIN to allow Captains to enter scores again.'
+      : 'Enter Host PIN to put Captains and Spectators into read-only mode.';
   } else {
     $('pinModalTitle').textContent = state.meta.closed ? 'Reopen Session' : 'Close & Archive Session';
     $('pinModalSub').textContent = state.meta.closed
-      ? 'Enter 4-digit Host PIN to reopen this friendly session.'
-      : 'Enter 4-digit Host PIN to save final results to History and lock all score edits across connected phones.';
+      ? 'Enter Host PIN to reopen this friendly session.'
+      : 'Enter Host PIN to save final results to History and lock all score edits across connected phones.';
   }
   $('pinModalInput').value = '';
   $('pinModal').classList.add('open');
@@ -3674,7 +3634,7 @@ function promptHostAction(action) {
 function confirmHostAction() {
   const pin = ($('pinModalInput').value || '').trim();
   if (pin !== String(state.meta.hostPin)) {
-    showToast('Incorrect 4-digit Host PIN');
+    showToast('Incorrect Host PIN');
     return;
   }
   closeModal('pinModal');
@@ -3717,54 +3677,9 @@ function getHistory() {
   } catch (e) { return []; }
 }
 
-function saveCurrentToHistory(silent) {
-  const list = getHistory();
-  list.unshift({
-    savedAt: new Date().toLocaleString(),
-    snapshot: JSON.parse(JSON.stringify(state))
-  });
-  localStorage.setItem(STORAGE_HISTORY, JSON.stringify(list.slice(0, 30)));
-  if (activeTab === 'manage') renderHistoryList();
-  if (!silent) showToast('Saved to device History');
-}
 
-function renderHistoryList() {
-  const list = getHistory();
-  if (!list.length) {
-    $('historyListBox').innerHTML = `<p style="font-size:12px;color:var(--muted);margin:0">No saved friendlies in History yet.</p>`;
-    return;
-  }
-  $('historyListBox').innerHTML = list.map((item, idx) => `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border)">
-      <div>
-        <strong style="font-size:12.5px">${esc(item.snapshot?.meta?.title || 'Friendly')}</strong>
-        <div style="font-size:11px;color:var(--muted)">Saved: ${esc(item.savedAt)}</div>
-      </div>
-      <div style="display:flex;gap:6px">
-        <button class="btn-outline" style="padding:6px 10px;font-size:11px" type="button" onclick="loadHistoryItem(${idx})">Load</button>
-        <button class="btn-danger" style="padding:6px 10px;font-size:11px" type="button" onclick="deleteHistoryItem(${idx})">Delete</button>
-      </div>
-    </div>
-  `).join('');
-}
 
-function loadHistoryItem(idx) {
-  const list = getHistory();
-  if (!list[idx]) return;
-  state = list[idx].snapshot;
-  ensureRosterSlots(state);
-  saveLocalState();
-  pushFullStateToFirestore();
-  renderAll();
-  showToast('History session loaded');
-}
 
-function deleteHistoryItem(idx) {
-  const list = getHistory();
-  list.splice(idx, 1);
-  localStorage.setItem(STORAGE_HISTORY, JSON.stringify(list));
-  renderHistoryList();
-}
 
 function startNewFriendly() {
   if (!isHost()) return;
@@ -3817,28 +3732,6 @@ function exportBackupJson() {
   a.click();
 }
 
-function importBackupJson(ev) {
-  const file = ev.target.files?.[0];
-  if (!file) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    try {
-      const parsed = JSON.parse(reader.result);
-      if (!parsed.meta || !parsed.roster) throw new Error('Invalid file');
-      state = parsed;
-      ensureRosterSlots(state);
-      appendAuditLog('roster', 'Imported JSON backup');
-      saveLocalState();
-      pushFullStateToFirestore();
-      renderAll();
-      showToast('Backup imported successfully');
-    } catch (e) {
-      showToast('Invalid JSON backup file');
-    }
-  };
-  reader.readAsText(file);
-  ev.target.value = '';
-}
 
 // Flexible Firebase Config Parser & Multi-Phone Sync
 function parseFlexibleFirebaseConfig(rawInput) {
@@ -3878,6 +3771,7 @@ function initFirebase() {
     if (!firebase.apps.length) firebase.initializeApp(cfg);
     db = firebase.firestore();
     syncErrorMsg = '';
+    startAuth();
     updateHeaderAndScoreboard();
     return true;
   } catch (e) {
@@ -3944,9 +3838,8 @@ function createOrJoinLiveRoom() {
   const spec = ($('inpSpectatorCode').value || '').trim().toUpperCase();
 
   if (!code) { showToast('Enter a Room ID'); return; }
-  if (!/^\d{4}$/.test(pin)) { showToast('Host PIN must be 4 digits'); return; }
+  if (!PIN_RE.test(pin)) { showToast('Host PIN must be 4 to 8 digits'); return; }
   if (!capH || !capA) { showToast('Enter both Home and Away Captain IDs'); return; }
-  if (!spec) { showToast('Enter a Spectator ID'); return; }
 
   state.meta.hostPin = pin;
   state.meta.captainHomeCode = capH;
@@ -3969,96 +3862,557 @@ function createOrJoinLiveRoom() {
     return;
   }
 
-  db.collection('friendly_rooms').doc(roomCode).set(state, { merge: true })
-    .then(() => {
-      initialRoomMerged = true;
-      connectToRoom(roomCode);
-      showToast(`Live Room ${roomCode} synced!`);
-    })
-    .catch(err => {
-      syncErrorMsg = err?.code || 'Firestore write blocked — check rules';
-      renderAll();
-      showToast('Firestore write failed — check rules');
-    });
+  publishRoom(roomCode);
+}
+
+
+
+
+
+/* ------------------------------ Secure cloud access --------------------- */
+const SECRET_KEYS = ['hostPin', 'captainCode', 'captainHomeCode', 'captainAwayCode', 'spectatorCode'];
+const PIN_RE = /^\d{4,8}$/;
+let authReady = Promise.resolve(null);
+let secretsUnsub = null;
+let connectSeq = 0;
+let migrating = false;
+const remoteDirIds = new Set();
+
+function startAuth() {
+  authReady = new Promise((resolve, reject) => {
+    const auth = firebase.auth();
+    const off = auth.onAuthStateChanged(user => {
+      off();
+      if (user) return resolve(user);
+      auth.signInAnonymously().then(c => resolve(c.user)).catch(reject);
+    }, reject);
+  });
+  authReady.catch(() => {
+    syncErrorMsg = 'Sign-in failed. Turn on Anonymous sign-in in Firebase.';
+    showToast(syncErrorMsg);
+  });
+}
+
+function roomRef(code) { return db.collection('friendly_rooms').doc(code); }
+function upperCode(v) { return String(v || '').trim().toUpperCase(); }
+function publicState(s) {
+  const meta = { ...s.meta };
+  SECRET_KEYS.forEach(k => delete meta[k]);
+  return { ...s, meta };
+}
+function secretsFromMeta(m) {
+  return {
+    h: String(m.hostPin || ''),
+    ch: upperCode(m.captainHomeCode || m.captainCode),
+    ca: upperCode(m.captainAwayCode),
+    s: upperCode(m.spectatorCode)
+  };
+}
+function applySecrets(x) {
+  state.meta.hostPin = x.h || '';
+  state.meta.captainHomeCode = x.ch || '';
+  state.meta.captainAwayCode = x.ca || '';
+  state.meta.spectatorCode = x.s || '';
+  delete state.meta.captainCode;
+}
+function blankSecrets() { applySecrets({}); }
+
+// The database rules accept this only when the code is correct.
+async function claimRole(code, claim, value) {
+  const user = await authReady;
+  await roomRef(code).collection('members').doc(user.uid)
+    .set({ claim, [claim]: value, at: Date.now() }, { merge: true });
+}
+function claimError(err, wrongMsg) {
+  showToast(err && err.code === 'permission-denied' ? wrongMsg : 'Could not reach the cloud. Check your connection.');
+}
+function writeFailed(err) {
+  if (err && err.code === 'permission-denied') showToast('Not saved to cloud: event is locked or you no longer have access');
+}
+function setRole(code, role, side) {
+  roomCode = code;
+  currentRole = role;
+  captainSide = side || '';
+  sessionStorage.setItem(`spkl_role_${code}`, role);
+  sessionStorage.setItem(`spkl_capside_${code}`, captainSide);
+  const url = new URL(location.href);
+  url.searchParams.set('room', code);
+  history.replaceState({}, '', url.toString());
+}
+function adoptRemote(data) {
+  state.meta = { ...state.meta, ...(data.meta || {}) };
+  state.roster = { ...state.roster, ...(data.roster || {}) };
+  state.scores = data.scores || {};
+  state.courtOverrides = data.courtOverrides || {};
+  state.activityLog = Array.isArray(data.activityLog) ? data.activityLog : [];
+}
+
+// Rooms created before this update keep their codes in the shared record. The Host moves them.
+async function upgradeLegacyRoom(code, remote) {
+  if (migrating) return;
+  migrating = true;
+  try {
+    const user = await authReady;
+    const sec = secretsFromMeta(remote.meta || {});
+    const homeTag = remote.meta.homeTag || 'HOME', awayTag = remote.meta.awayTag || 'AWAY';
+    if (!sec.ch) sec.ch = genCode(`CAP-${homeTag}`, 5);
+    if (!sec.ca) sec.ca = genCode(`CAP-${awayTag}`, 5);
+    await roomRef(code).collection('private').doc('secrets').set(sec);
+    const patch = {};
+    SECRET_KEYS.forEach(k => { patch[`meta.${k}`] = firebase.firestore.FieldValue.delete(); });
+    if (!remote.ownerUid) patch.ownerUid = user.uid;
+    // Older log entries listed the captain and spectator IDs, which everyone in the room can read.
+    patch.activityLog = (remote.activityLog || []).map(e => /Cap:|Spec:/.test(e.detail || '') ? { ...e, detail: '' } : e);
+    await roomRef(code).update(patch);
+    if (sec.s) await db.collection('friendly_spec').doc(sec.s).set({ roomId: code }).catch(() => {});
+    showToast('Room secured. Please change the Host PIN and codes, as they were public before.');
+  } catch (e) {
+    syncErrorMsg = 'Could not secure this room. Check the database rules.';
+  }
+  migrating = false;
+}
+
+async function createCloudRoom(code) {
+  try {
+    const user = await authReady;
+    const sec = secretsFromMeta(state.meta);
+    await roomRef(code).set({ ...publicState(state), ownerUid: user.uid });
+    await roomRef(code).collection('private').doc('secrets').set(sec);
+    await claimRole(code, 'h', sec.h);
+    if (sec.s) await db.collection('friendly_spec').doc(sec.s).set({ roomId: code }).catch(() => {});
+    initialRoomMerged = true;
+    connectToRoom(code);
+    showToast(`Room ${code} created & live!`);
+  } catch (err) {
+    syncErrorMsg = err?.code || 'Firestore write blocked — check rules';
+    renderAll();
+    showToast('Room was not published. Check sign-in and database rules.');
+  }
+}
+
+async function publishRoom(code) {
+  try {
+    const user = await authReady;
+    const sec = secretsFromMeta(state.meta);
+    try {
+      await roomRef(code).set(publicState(state), { merge: true });
+    } catch (e) {
+      // Not there yet: create it with this phone as owner. Fails if someone else owns the ID.
+      await roomRef(code).set({ ...publicState(state), ownerUid: user.uid });
+    }
+    await roomRef(code).collection('private').doc('secrets').set(sec);
+    await claimRole(code, 'h', sec.h);
+    if (sec.s) await db.collection('friendly_spec').doc(sec.s).set({ roomId: code }).catch(() => {});
+    initialRoomMerged = true;
+    connectToRoom(code);
+    showToast(`Live Room ${code} synced!`);
+  } catch (err) {
+    syncErrorMsg = err?.code || 'Firestore write blocked — check rules';
+    renderAll();
+    showToast('Not saved. That Room ID may belong to someone else.');
+  }
+}
+
+async function joinAsHost(code, pin) {
+  try {
+    await claimRole(code, 'h', pin);
+    const snap = await roomRef(code).get();
+    setRole(code, 'host', '');
+    adoptRemote(snap.data() || {});
+    showPrivateRoomView();
+    connectToRoom(code);
+    showToast(`Entered ${code} as Host`);
+    return true;
+  } catch (err) {
+    claimError(err, 'Room not found or incorrect Host PIN');
+    return false;
+  }
+}
+
+async function joinAsCaptain(code, capId) {
+  let lastErr = null;
+  for (const [claim, side] of [['ch', 'home'], ['ca', 'away']]) {
+    try {
+      await claimRole(code, claim, capId);
+      const snap = await roomRef(code).get();
+      setRole(code, 'captain', side);
+      blankSecrets();
+      adoptRemote(snap.data() || {});
+      showPrivateRoomView();
+      connectToRoom(code);
+      showToast(`Entered as ${side === 'home' ? state.meta.homeName : state.meta.awayName} Captain`);
+      return true;
+    } catch (err) {
+      lastErr = err;
+      if (err?.code !== 'permission-denied') break;
+    }
+  }
+  claimError(lastErr, 'Room not found or wrong Captain ID. Older rooms: the Host must open it once first.');
+  return false;
+}
+
+async function joinAsSpectator(code, specId) {
+  try {
+    await claimRole(code, 's', specId);
+    const snap = await roomRef(code).get();
+    setRole(code, 'spectator', '');
+    blankSecrets();
+    adoptRemote(snap.data() || {});
+    showPrivateRoomView();
+    connectToRoom(code);
+    showToast(`Watching ${state.meta.title} (Spectator)`);
+    return true;
+  } catch (err) {
+    claimError(err, 'Room not found, or wrong or missing Spectator ID. Older rooms: the Host must open it once first.');
+    return false;
+  }
 }
 
 function connectToRoom(code) {
   if (!db) return;
-  if (roomUnsub) roomUnsub();
+  if (roomUnsub) { roomUnsub(); roomUnsub = null; }
+  if (secretsUnsub) { secretsUnsub(); secretsUnsub = null; }
+  stopHistory();
   roomCode = code;
-  const savedRoom = localStorage.getItem(STORAGE_ACTIVE_ROOM) || '';
-  const sameRoomAsLocal = savedRoom === code;
+  const seq = ++connectSeq;
+  if (!currentRole) { openAccessGate(false); return; }
+  if (!isHost()) blankSecrets();
+  const sameRoomAsLocal = (localStorage.getItem(STORAGE_ACTIVE_ROOM) || '') === code;
 
-  roomUnsub = db.collection('friendly_rooms').doc(code).onSnapshot(snap => {
-    syncErrorMsg = '';
-    if (!snap.exists) {
+  authReady.then(() => {
+    if (seq !== connectSeq) return;
+    if (isHost()) {
+      subscribeHistory(code);
+      secretsUnsub = roomRef(code).collection('private').doc('secrets').onSnapshot(snap => {
+        if (!snap.exists) return;
+        applySecrets(snap.data());
+        saveLocalState();
+        const el = document.activeElement;
+        if (!(el && el.matches && el.matches('input, textarea, select'))) renderAll();
+      }, () => {});
+    }
+
+    roomUnsub = roomRef(code).onSnapshot(snap => {
+      syncErrorMsg = '';
+      if (!snap.exists) {
+        isLiveRoom = false;
+        syncErrorMsg = `Room "${code}" not created by Host yet`;
+        renderAll();
+        return;
+      }
+      isLiveRoom = true;
+      const remote = snap.data() || {};
+      const legacy = Boolean(remote.meta && remote.meta.hostPin);
+      state.meta = { ...state.meta, ...(remote.meta || {}) };
+      state.roster = { ...state.roster, ...(remote.roster || {}) };
+      if (!isHost()) blankSecrets();
+
+      if (!initialRoomMerged && sameRoomAsLocal && !isLocalEmpty() && (isHost() || isCaptain())) {
+        initialRoomMerged = true;
+        const unsent = Object.keys(state.scores).filter(id => !(remote.scores || {})[id]);
+        // The Host's offline edits win. A captain only adds scores the room does not have yet.
+        state.scores = isHost() ? { ...(remote.scores || {}), ...state.scores } : { ...state.scores, ...(remote.scores || {}) };
+        state.courtOverrides = isHost() ? { ...(remote.courtOverrides || {}), ...state.courtOverrides } : (remote.courtOverrides || {});
+        state.activityLog = Array.isArray(remote.activityLog) ? remote.activityLog : state.activityLog;
+        if (isHost()) { if (!legacy) pushFullStateToFirestore(); }
+        else unsent.forEach(id => pushScoreToFirestore(id, state.scores[id]));
+      } else {
+        initialRoomMerged = true;
+        state.scores = remote.scores || {};
+        state.courtOverrides = remote.courtOverrides || {};
+        state.activityLog = Array.isArray(remote.activityLog) ? remote.activityLog : [];
+      }
+
+      state.activityLog.sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')));
+      ensureRosterSlots(state);
+      saveLocalState();
+      if (legacy && isHost()) upgradeLegacyRoom(code, remote);
+
+      const activeEl = document.activeElement;
+      const isTypingScore = activeEl && activeEl.matches && activeEl.matches('[data-score]');
+      if (isTypingScore) {
+        updateHeaderAndScoreboard();
+        renderLiveCourtBoard();
+        renderCatStrips();
+      } else {
+        renderAll();
+      }
+    }, err => {
       isLiveRoom = false;
-      syncErrorMsg = `Room "${code}" not created by Host yet`;
-      if (currentRole) renderAll();
-      return;
-    }
-
-    isLiveRoom = true;
-    const remote = snap.data() || {};
-    state.meta = { ...state.meta, ...(remote.meta || {}) };
-    state.roster = { ...state.roster, ...(remote.roster || {}) };
-
-    if (!initialRoomMerged && sameRoomAsLocal && Object.keys(state.scores || {}).length > 0) {
-      initialRoomMerged = true;
-      state.scores = { ...(remote.scores || {}), ...state.scores };
-      state.courtOverrides = { ...(remote.courtOverrides || {}), ...state.courtOverrides };
-      state.activityLog = Array.isArray(remote.activityLog) ? remote.activityLog : state.activityLog;
-      pushFullStateToFirestore();
-    } else {
-      initialRoomMerged = true;
-      state.scores = remote.scores || {};
-      state.courtOverrides = remote.courtOverrides || {};
-      state.activityLog = Array.isArray(remote.activityLog) ? remote.activityLog : [];
-    }
-
-    state.activityLog.sort((a, b) => String(b.ts || '').localeCompare(String(a.ts || '')));
-
-    ensureRosterSlots(state);
-    saveLocalState();
-
-    if (!currentRole) {
-      openAccessGate(false);
-      return;
-    }
-
-    const activeEl = document.activeElement;
-    const isTypingScore = activeEl && activeEl.matches && activeEl.matches('[data-score]');
-    if (isTypingScore) {
-      updateHeaderAndScoreboard();
-      renderLiveCourtBoard();
-      renderCatStrips();
-    } else {
+      if (err?.code === 'permission-denied') {
+        // The codes changed or this phone never joined: ask again.
+        sessionStorage.removeItem(`spkl_role_${code}`);
+        currentRole = '';
+        captainSide = '';
+        openAccessGate(false);
+        showToast('Please enter your access code again');
+        return;
+      }
+      syncErrorMsg = err?.code || 'Connection problem';
       renderAll();
-    }
-  }, err => {
-    isLiveRoom = false;
-    syncErrorMsg = err?.code || 'Firestore permission denied';
-    if (currentRole) renderAll();
-  });
+    });
+  }).catch(() => {});
 }
+
+function isLocalEmpty() { return Object.keys(state.scores || {}).length === 0; }
 
 function pushScoreToFirestore(matchId, scoreObj) {
   if (!db || !isLiveRoom || !roomCode) return;
   const payload = {};
   payload[`scores.${matchId}`] = scoreObj === null ? firebase.firestore.FieldValue.delete() : scoreObj;
-  db.collection('friendly_rooms').doc(roomCode).update(payload).catch(() => {});
+  roomRef(roomCode).update(payload).catch(writeFailed);
 }
 
 function pushCourtOverrideToFirestore(matchId, courtNum) {
   if (!db || !isLiveRoom || !roomCode) return;
   const payload = {};
   payload[`courtOverrides.${matchId}`] = courtNum === null ? firebase.firestore.FieldValue.delete() : courtNum;
-  db.collection('friendly_rooms').doc(roomCode).update(payload).catch(() => {});
+  roomRef(roomCode).update(payload).catch(writeFailed);
 }
 
 function pushFullStateToFirestore() {
   if (!db || !isLiveRoom || !roomCode) return;
-  db.collection('friendly_rooms').doc(roomCode).set(state, { merge: true }).catch(() => {});
+  if (isCaptain()) {
+    // Captains may only write their own club's pairs.
+    const payload = {};
+    Object.keys(state.roster).filter(k => k.startsWith(captainSide + '_'))
+      .forEach(k => { payload[`roster.${k}`] = state.roster[k]; });
+    roomRef(roomCode).update(payload).catch(writeFailed);
+    return;
+  }
+  if (!isHost()) return;
+  roomRef(roomCode).set(publicState(state), { merge: true }).catch(writeFailed);
+}
+
+/* ------------------------------ Club directory access ------------------- */
+function dirRef(id) { return db.collection('friendly_team_directory').doc(id); }
+
+async function authorizeDirAction(team) {
+  if (!db) {
+    const owned = getOwnedDirIds();
+    if (!team.pin || owned.has(team.id)) return true;
+    const typed = prompt(`Enter Edit PIN for "${team.name}":`);
+    if (typed === null) return false;
+    if (typed.trim() !== String(team.pin).trim()) { showToast('Incorrect Edit PIN'); return false; }
+    return true;
+  }
+  let user;
+  try { user = await authReady; } catch (e) { return false; }
+  if (!remoteDirIds.has(team.id) || team.ownerUid === user.uid) return true;
+  if (!team.hasPin && !team.pin) { showToast('Only the phone that listed this club can change it'); return false; }
+  const entered = prompt(`Enter Edit PIN for "${team.name}":`);
+  if (entered === null) return false;
+  try {
+    await dirRef(team.id).collection('editors').doc(user.uid).set({ pin: entered.trim() });
+    return true;
+  } catch (e) {
+    claimError(e, 'Incorrect Edit PIN');
+    return false;
+  }
+}
+
+async function publishTeamListing(item, existing, pin) {
+  try {
+    const user = await authReady;
+    const isRemote = existing && remoteDirIds.has(existing.id);
+    const ref = dirRef(item.id);
+    const pinRef = ref.collection('private').doc('pin');
+    // Older listings keep the PIN in the public record: move it first.
+    if (isRemote && !existing.ownerUid && existing.pin) await pinRef.set({ pin: String(existing.pin) });
+    const record = { ...item, ownerUid: (existing && existing.ownerUid) || user.uid, hasPin: Boolean(pin || existing?.hasPin || existing?.pin) };
+    delete record.pin;
+    await ref.set(record);
+    if (pin) await pinRef.set({ pin });
+    else if (!isRemote && existing?.pin) await pinRef.set({ pin: String(existing.pin) });
+  } catch (e) {
+    showToast('Club listing was not saved to the cloud');
+  }
+}
+
+function removeTeamListingFromCloud(id) {
+  authReady.then(() => dirRef(id).delete()).catch(() => showToast('Could not remove the listing from the cloud'));
+}
+
+function subscribePublicTeamDirectory() {
+  if (!db) return;
+  if (dirUnsub) { dirUnsub(); dirUnsub = null; }
+  authReady.then(() => {
+    dirUnsub = db.collection('friendly_team_directory').onSnapshot(snap => {
+      const remoteList = [];
+      remoteDirIds.clear();
+      snap.forEach(doc => { remoteDirIds.add(doc.id); remoteList.push({ id: doc.id, ...doc.data() }); });
+      if (remoteList.length) {
+        publicTeams = remoteList;
+        saveLocalTeamDirectory();
+        if ($('publicLobby').style.display !== 'none') renderPublicLobby();
+      }
+    }, () => {});
+  }).catch(() => {});
+}
+
+/* ------------------------------ History (hosts only) -------------------- */
+// Saved friendlies live under the room, where only hosts can read them.
+// A copy stays on this phone only until the room has it (or when there is no live room).
+let cloudHistory = [];
+let historyUnsub = null;
+const HISTORY_LIMIT = 30;
+
+function canCloudHistory() { return Boolean(db && roomCode && isLiveRoom && isHost()); }
+function historyRef(code) { return roomRef(code).collection('history'); }
+function cloneData(x) { return JSON.parse(JSON.stringify(x)); }
+function newHistoryId() { return `h_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`; }
+
+function setLocalHistory(list) {
+  try { localStorage.setItem(STORAGE_HISTORY, JSON.stringify(list.slice(0, HISTORY_LIMIT))); }
+  catch (e) { showToast('This phone has no space left for History'); }
+}
+function localHistory() {
+  const list = getHistory();
+  if (list.some(e => !e.id)) {
+    list.forEach(e => { if (!e.id) e.id = newHistoryId(); });
+    setLocalHistory(list);
+  }
+  return list;
+}
+
+function subscribeHistory(code) {
+  historyUnsub = historyRef(code).onSnapshot(snap => {
+    const list = [];
+    snap.forEach(doc => {
+      const d = doc.data();
+      try { list.push({ id: doc.id, savedAt: d.savedAt, savedAtMs: d.savedAtMs, snapshot: JSON.parse(d.data), cloud: true }); }
+      catch (e) {}
+    });
+    cloudHistory = list.sort((a, b) => b.savedAtMs - a.savedAtMs);
+    if (activeTab === 'manage') renderHistoryList();
+  }, () => {});
+}
+function stopHistory() {
+  if (historyUnsub) { historyUnsub(); historyUnsub = null; }
+  cloudHistory = [];
+}
+
+function historyEntries() {
+  const shared = canCloudHistory() ? cloudHistory : [];
+  return [...shared, ...localHistory().filter(l => !shared.some(c => c.id === l.id))];
+}
+
+function uploadHistory(entry) {
+  const code = roomCode;
+  return historyRef(code).doc(entry.id).set({
+    savedAt: entry.savedAt,
+    savedAtMs: entry.savedAtMs || Date.now(),
+    title: entry.snapshot?.meta?.title || 'Friendly',
+    data: JSON.stringify(publicState(entry.snapshot))
+  }).then(() => {
+    setLocalHistory(getHistory().filter(e => e.id !== entry.id));
+    cloudHistory.slice(HISTORY_LIMIT).forEach(old => historyRef(code).doc(old.id).delete().catch(() => {}));
+    if (activeTab === 'manage') renderHistoryList();
+  }).catch(() => showToast('History is saved on this phone only'));
+}
+
+function saveCurrentToHistory(silent) {
+  const entry = { id: newHistoryId(), savedAt: new Date().toLocaleString(), savedAtMs: Date.now(), snapshot: cloneData(state) };
+  setLocalHistory([entry, ...localHistory()]);
+  if (canCloudHistory()) uploadHistory(entry);
+  if (activeTab === 'manage') renderHistoryList();
+  if (!silent) showToast(canCloudHistory() ? 'Saved to History for all hosts' : 'Saved to History on this phone');
+}
+
+function renderHistoryList() {
+  const list = historyEntries();
+  if (!list.length) {
+    $('historyListBox').innerHTML = `<p style="font-size:12px;color:var(--muted);margin:0">No saved friendlies in History yet.</p>`;
+    return;
+  }
+  const btn = 'style="padding:6px 10px;font-size:11px" type="button"';
+  $('historyListBox').innerHTML = list.map(item => `
+    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap">
+      <div>
+        <strong style="font-size:12.5px">${esc(item.snapshot?.meta?.title || 'Friendly')}</strong>
+        <div style="font-size:11px;color:var(--muted)">Saved: ${esc(item.savedAt)} · ${item.cloud ? 'Shared with hosts' : 'This phone only'}</div>
+      </div>
+      <div style="display:flex;gap:6px">
+        ${!item.cloud && canCloudHistory() ? `<button class="btn-outline" ${btn} onclick="shareHistoryItem('${esc(item.id)}')">Share</button>` : ''}
+        <button class="btn-outline" ${btn} onclick="loadHistoryItem('${esc(item.id)}')">Load</button>
+        <button class="btn-danger" ${btn} onclick="deleteHistoryItem('${esc(item.id)}')">Delete</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function findHistory(id) { return historyEntries().find(e => e.id === id); }
+
+function shareHistoryItem(id) {
+  if (!canCloudHistory()) return;
+  const item = findHistory(id);
+  if (!item) return;
+  if (!confirm(`Share "${item.snapshot?.meta?.title || 'Friendly'}" with the hosts of room ${roomCode}?`)) return;
+  uploadHistory(item);
+}
+
+// Overwrite the live room with what is now on screen. update() replaces each map,
+// so scores that are not in the restored copy do not survive.
+function replaceRoomData() {
+  if (!db || !isLiveRoom || !roomCode || !isHost()) return;
+  const p = publicState(state);
+  roomRef(roomCode).update({
+    meta: p.meta, roster: p.roster, scores: p.scores || {},
+    courtOverrides: p.courtOverrides || {}, activityLog: p.activityLog || []
+  }).catch(writeFailed);
+}
+
+function restoreState(snapshot, note) {
+  saveCurrentToHistory(true);
+  const keep = secretsFromMeta(state.meta);
+  state = cloneData(snapshot);
+  state.scores = state.scores || {};
+  state.courtOverrides = state.courtOverrides || {};
+  applySecrets(keep);
+  ensureRosterSlots(state);
+  appendAuditLog('roster', note);
+  saveLocalState();
+  replaceRoomData();
+  renderAll();
+}
+
+function loadHistoryItem(id) {
+  if (!isHost()) return;
+  const item = findHistory(id);
+  if (!item) return;
+  if (!confirm(`Load "${item.snapshot?.meta?.title || 'Friendly'}" saved ${item.savedAt}?\n\nThis replaces the live scores and rosters for everyone in the room. The current ones are saved to History first.`)) return;
+  restoreState(item.snapshot, 'Loaded a friendly from History');
+  showToast('History loaded. The previous session is in History.');
+}
+
+function deleteHistoryItem(id) {
+  if (!isHost()) return;
+  const item = findHistory(id);
+  if (!item) return;
+  const who = item.cloud ? 'for all hosts' : 'from this phone';
+  if (!confirm(`Delete "${item.snapshot?.meta?.title || 'Friendly'}" saved ${item.savedAt} ${who}?\n\nThis cannot be undone.`)) return;
+  setLocalHistory(getHistory().filter(e => e.id !== id));
+  if (item.cloud) historyRef(roomCode).doc(id).delete().catch(writeFailed);
+  renderHistoryList();
+}
+
+function importBackupJson(ev) {
+  const file = ev.target.files?.[0];
+  if (!file) return;
+  const reader = new FileReader();
+  reader.onload = () => {
+    try {
+      const parsed = JSON.parse(reader.result);
+      if (!parsed.meta || !parsed.roster) throw new Error('Invalid file');
+      if (!confirm('Import this backup?\n\nIt replaces the live scores and rosters. The current ones are saved to History first.')) return;
+      restoreState(parsed, 'Imported JSON backup');
+      showToast('Backup imported successfully');
+    } catch (e) {
+      showToast('Invalid JSON backup file');
+    }
+  };
+  reader.readAsText(file);
+  ev.target.value = '';
 }
 
 function copyShareLink() {
@@ -4069,7 +4423,7 @@ function copyShareLink() {
     ? `${state.meta.title}\nRoom ID: ${roomCode}${specInfo}\nJoin Link: ${url.toString()}`
     : url.toString();
   navigator.clipboard?.writeText(msg)
-    .then(() => showToast(roomCode ? `Copied Room ${roomCode} link & Spectator ID` : 'App link copied'))
+    .then(() => showToast(roomCode ? `Copied Room ${roomCode} link` : 'App link copied'))
     .catch(() => showToast('Copy failed'));
 }
 
@@ -4081,8 +4435,9 @@ function canDismissAccessModal() {
 function openAccessGate(allowCancel) {
   $('gateTitle').textContent = state.meta.title || 'Enter Room Access ID';
   $('gateSub').textContent = roomCode ? `Live Room: ${roomCode} · Enter your Spectator ID, Captain ID, or Host PIN` : 'Choose your access role';
-  const specReq = Boolean((state.meta.spectatorCode || '').trim());
-  $('specHint').textContent = specReq ? 'Enter the Spectator ID provided by the Host.' : 'Tap Watch Live to view read-only scoreboard.';
+  // In cloud mode the phone does not know the codes, so the box is always shown.
+  const specReq = Boolean(db) || Boolean((state.meta.spectatorCode || '').trim());
+  $('specHint').textContent = specReq ? 'Enter the Spectator ID from the Host, or leave it blank if there is none.' : 'Tap Watch Live to view read-only scoreboard.';
   $('gateSpecInput').style.display = specReq ? 'block' : 'none';
   $('gateSpecInput').value = '';
   $('gateCaptInput').value = '';
@@ -4092,10 +4447,28 @@ function openAccessGate(allowCancel) {
 }
 
 function verifyRole(targetRole) {
+  if (db && roomCode) {
+    const spec = upperCode($('gateSpecInput').value), capt = upperCode($('gateCaptInput').value), pin = $('gateHostInput').value.trim();
+    let join = null;
+    if (targetRole === 'spectator') join = joinAsSpectator(roomCode, spec);
+    else if (targetRole === 'captain') {
+      if (!capt) { showToast('Enter your Captain ID'); return; }
+      join = joinAsCaptain(roomCode, capt);
+    } else {
+      if (!PIN_RE.test(pin)) { showToast('Enter your Host PIN'); return; }
+      join = joinAsHost(roomCode, pin);
+    }
+    join.then(ok => {
+      if (!ok) return;
+      closeModal('accessModal');
+      if (!isHost() && !isCaptain() && activeTab === 'manage') switchTab('matches');
+    });
+    return;
+  }
   const specExpected = (state.meta.spectatorCode || '').trim().toUpperCase();
   const capHomeExpected = (state.meta.captainHomeCode || state.meta.captainCode || '').trim().toUpperCase();
   const capAwayExpected = (state.meta.captainAwayCode || '').trim().toUpperCase();
-  const hostExpected = String(state.meta.hostPin || '1234').trim();
+  const hostExpected = String(state.meta.hostPin || (roomCode ? '' : '1234')).trim();
 
   if (targetRole === 'spectator') {
     if (specExpected && $('gateSpecInput').value.trim().toUpperCase() !== specExpected) {
@@ -4117,8 +4490,8 @@ function verifyRole(targetRole) {
       return;
     }
   } else if (targetRole === 'host') {
-    if ($('gateHostInput').value.trim() !== hostExpected) {
-      showToast('Invalid 4-digit Host PIN');
+    if (!hostExpected || $('gateHostInput').value.trim() !== hostExpected) {
+      showToast('Invalid Host PIN');
       return;
     }
     currentRole = 'host';
