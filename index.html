@@ -4082,9 +4082,9 @@ function connectToRoom(code) {
   authReady.then(() => {
     if (seq !== connectSeq) return;
     if (isHost()) {
-      subscribeHistory(code);
       secretsUnsub = roomRef(code).collection('private').doc('secrets').onSnapshot(snap => {
         if (!snap.exists) return;
+        startHistory(code);
         applySecrets(snap.data());
         saveLocalState();
         const el = document.activeElement;
@@ -4250,15 +4250,20 @@ function subscribePublicTeamDirectory() {
   }).catch(() => {});
 }
 
-/* ------------------------------ History (hosts only) -------------------- */
-// Saved friendlies live under the room, where only hosts can read them.
-// A copy stays on this phone only until the room has it (or when there is no live room).
+/* ------------------------------ History (all hosts) --------------------- */
+// Saved friendlies are kept in one shared list. Any signed-in host can view them.
+// Loading or deleting another room's entry needs that room's Host PIN.
+// A copy stays on this phone only until the cloud has it (or when there is no live room).
 let cloudHistory = [];
 let historyUnsub = null;
+let historyStarted = false;
+let historyError = false;
+let viewingHistoryId = '';
+const unlockedRooms = new Set();
 const HISTORY_LIMIT = 30;
 
 function canCloudHistory() { return Boolean(db && roomCode && isLiveRoom && isHost()); }
-function historyRef(code) { return roomRef(code).collection('history'); }
+function historyRef() { return db.collection('friendly_history'); }
 function cloneData(x) { return JSON.parse(JSON.stringify(x)); }
 function newHistoryId() { return `h_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`; }
 
@@ -4275,20 +4280,56 @@ function localHistory() {
   return list;
 }
 
-function subscribeHistory(code) {
-  historyUnsub = historyRef(code).onSnapshot(snap => {
-    const list = [];
+// Records that this phone is a host, which is what lets it read the shared list.
+function startHistory(code) {
+  if (historyStarted) return;
+  historyStarted = true;
+  const seq = connectSeq;
+  authReady
+    .then(user => db.collection('friendly_hosts').doc(user.uid).set({ roomId: code, at: Date.now() }))
+    .then(() => {
+      if (seq !== connectSeq) return;
+      moveOldHistory(code);
+      historyUnsub = historyRef().orderBy('savedAtMs', 'desc').limit(150).onSnapshot(snap => {
+        const list = [];
+        snap.forEach(doc => {
+          const d = doc.data();
+          // Entries can come from any room, so ignore anything that is not well formed.
+          if (!/^[\w-]+$/.test(doc.id) || !/^[\w-]+$/.test(d.roomId || '')) return;
+          try {
+            const snapshot = JSON.parse(d.data);
+            if (!snapshot?.meta || !snapshot.roster) return;
+            list.push({ id: doc.id, roomId: d.roomId, savedAt: String(d.savedAt), savedAtMs: Number(d.savedAtMs) || 0, snapshot, cloud: true });
+          } catch (e) {}
+        });
+        historyError = false;
+        cloudHistory = list.sort((a, b) => b.savedAtMs - a.savedAtMs);
+        if (activeTab === 'manage') renderHistoryList();
+      }, historyFailed);
+    })
+    .catch(historyFailed);
+}
+function historyFailed() {
+  historyError = true;
+  if (activeTab === 'manage') renderHistoryList();
+}
+// Entries saved by the previous version sit under the room. Move them to the shared list.
+function moveOldHistory(code) {
+  const old = roomRef(code).collection('history');
+  const off = old.onSnapshot(snap => {
+    off();
     snap.forEach(doc => {
-      const d = doc.data();
-      try { list.push({ id: doc.id, savedAt: d.savedAt, savedAtMs: d.savedAtMs, snapshot: JSON.parse(d.data), cloud: true }); }
-      catch (e) {}
+      historyRef().doc(doc.id).set({ ...doc.data(), roomId: code })
+        .then(() => old.doc(doc.id).delete()).catch(() => {});
     });
-    cloudHistory = list.sort((a, b) => b.savedAtMs - a.savedAtMs);
-    if (activeTab === 'manage') renderHistoryList();
   }, () => {});
 }
 function stopHistory() {
   if (historyUnsub) { historyUnsub(); historyUnsub = null; }
+  historyStarted = false;
+  historyError = false;
+  viewingHistoryId = '';
+  unlockedRooms.clear();
   cloudHistory = [];
 }
 
@@ -4299,14 +4340,16 @@ function historyEntries() {
 
 function uploadHistory(entry) {
   const code = roomCode;
-  return historyRef(code).doc(entry.id).set({
+  return historyRef().doc(entry.id).set({
+    roomId: code,
     savedAt: entry.savedAt,
     savedAtMs: entry.savedAtMs || Date.now(),
     title: entry.snapshot?.meta?.title || 'Friendly',
     data: JSON.stringify(publicState(entry.snapshot))
   }).then(() => {
     setLocalHistory(getHistory().filter(e => e.id !== entry.id));
-    cloudHistory.slice(HISTORY_LIMIT).forEach(old => historyRef(code).doc(old.id).delete().catch(() => {}));
+    cloudHistory.filter(e => e.roomId === code).slice(HISTORY_LIMIT)
+      .forEach(old => historyRef().doc(old.id).delete().catch(() => {}));
     if (activeTab === 'manage') renderHistoryList();
   }).catch(() => showToast('History is saved on this phone only'));
 }
@@ -4319,26 +4362,98 @@ function saveCurrentToHistory(silent) {
   if (!silent) showToast(canCloudHistory() ? 'Saved to History for all hosts' : 'Saved to History on this phone');
 }
 
+// Phone copies and this room's entries are yours. Others need their Host PIN first.
+function canChangeHistory(item) {
+  return !item.cloud || item.roomId === roomCode || unlockedRooms.has(item.roomId);
+}
+
+// Read-only results of a saved friendly. Borrows the schedule builder, then puts the live state back.
+function historyDetailHtml(item) {
+  const live = state;
+  try {
+    const snap = cloneData(item.snapshot);
+    snap.scores = snap.scores || {};
+    snap.courtOverrides = snap.courtOverrides || {};
+    snap.meta.categories = (snap.meta.categories || []).filter(c => ALL_CATS.includes(c));
+    snap.meta.pairCount = Math.min(16, Math.max(1, Number(snap.meta.pairCount) || 1));
+    snap.meta.courtCount = Math.min(16, Math.max(1, Number(snap.meta.courtCount) || 1));
+    state = snap;
+    const { allMatches } = buildFullSchedule();
+    const home = esc(snap.meta.homeTag || 'HOME'), away = esc(snap.meta.awayTag || 'AWAY');
+    let totalH = 0, totalA = 0;
+    const blocks = snap.meta.categories.map(cat => {
+      let h = 0, a = 0;
+      const rows = allMatches.filter(m => m.cat === cat).map(m => {
+        const r = matchResult(m.id);
+        if (r.status === 'pending') return '';
+        if (r.winner === 'home') h++;
+        if (r.winner === 'away') a++;
+        return `<div style="display:grid;grid-template-columns:1fr auto 1fr;gap:6px;padding:3px 0">
+          <span>${esc(pairLabel(m.homePairKey))}</span><strong>${r.h} - ${r.a}</strong><span style="text-align:right">${esc(pairLabel(m.awayPairKey))}</span></div>`;
+      }).join('');
+      totalH += h; totalA += a;
+      return `<div style="margin-top:8px"><strong>${esc(CAT_INFO[cat].name)}: ${home} ${h} - ${a} ${away}</strong>${rows || '<div style="color:var(--muted)">No scores entered</div>'}</div>`;
+    }).join('');
+    return `<div style="flex-basis:100%;font-size:11.5px;background:var(--bg);border-radius:8px;padding:8px 10px">
+      <strong>Matches won: ${home} ${totalH} - ${totalA} ${away}</strong>${blocks}</div>`;
+  } catch (e) {
+    return '<div style="flex-basis:100%;font-size:11.5px">This entry cannot be displayed.</div>';
+  } finally {
+    state = live;
+  }
+}
+
 function renderHistoryList() {
   const list = historyEntries();
+  const warn = historyError && canCloudHistory()
+    ? '<p style="font-size:11.5px;color:#b91c1c;margin:0 0 6px">Shared history is unavailable. Check that the new firestore.rules are published, then reopen the room.</p>' : '';
   if (!list.length) {
-    $('historyListBox').innerHTML = `<p style="font-size:12px;color:var(--muted);margin:0">No saved friendlies in History yet.</p>`;
+    $('historyListBox').innerHTML = warn + '<p style="font-size:12px;color:var(--muted);margin:0">No saved friendlies in History yet.</p>';
     return;
   }
   const btn = 'style="padding:6px 10px;font-size:11px" type="button"';
-  $('historyListBox').innerHTML = list.map(item => `
-    <div style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap">
+  $('historyListBox').innerHTML = warn + list.map(item => {
+    const where = !item.cloud ? 'This phone only' : item.roomId === roomCode ? 'This room' : `Room ${esc(item.roomId)}`;
+    const id = esc(item.id);
+    const open = viewingHistoryId === item.id;
+    return `
+    <div data-history="${id}" style="display:flex;justify-content:space-between;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--border);flex-wrap:wrap">
       <div>
         <strong style="font-size:12.5px">${esc(item.snapshot?.meta?.title || 'Friendly')}</strong>
-        <div style="font-size:11px;color:var(--muted)">Saved: ${esc(item.savedAt)} · ${item.cloud ? 'Shared with hosts' : 'This phone only'}</div>
+        <div style="font-size:11px;color:var(--muted)">Saved: ${esc(item.savedAt)} · ${where}</div>
       </div>
       <div style="display:flex;gap:6px">
-        ${!item.cloud && canCloudHistory() ? `<button class="btn-outline" ${btn} onclick="shareHistoryItem('${esc(item.id)}')">Share</button>` : ''}
-        <button class="btn-outline" ${btn} onclick="loadHistoryItem('${esc(item.id)}')">Load</button>
-        <button class="btn-danger" ${btn} onclick="deleteHistoryItem('${esc(item.id)}')">Delete</button>
+        <button class="btn-outline" ${btn} onclick="viewHistoryItem('${id}')">${open ? 'Hide' : 'View'}</button>
+        ${!item.cloud && canCloudHistory() ? `<button class="btn-outline" ${btn} onclick="shareHistoryItem('${id}')">Share</button>` : ''}
+        ${canChangeHistory(item)
+          ? `<button class="btn-outline" ${btn} onclick="loadHistoryItem('${id}')">Load</button>
+             <button class="btn-danger" ${btn} onclick="deleteHistoryItem('${id}')">Delete</button>`
+          : `<button class="btn-outline" ${btn} onclick="unlockHistoryRoom('${id}')">🔒 Unlock</button>`}
       </div>
-    </div>
-  `).join('');
+      ${open ? historyDetailHtml(item) : ''}
+    </div>`;
+  }).join('');
+}
+
+function viewHistoryItem(id) {
+  viewingHistoryId = viewingHistoryId === id ? '' : id;
+  renderHistoryList();
+}
+
+// The database accepts the claim only if the PIN is that room's Host PIN.
+async function unlockHistoryRoom(id) {
+  const item = findHistory(id);
+  if (!item || !canCloudHistory()) return;
+  const pin = (prompt(`Enter the Host PIN of room ${item.roomId} to load or delete its history:`) || '').trim();
+  if (!pin) return;
+  try {
+    await claimRole(item.roomId, 'h', pin);
+    unlockedRooms.add(item.roomId);
+    renderHistoryList();
+    showToast(`Room ${item.roomId} unlocked`);
+  } catch (err) {
+    claimError(err, 'Wrong Host PIN for that room');
+  }
 }
 
 function findHistory(id) { return historyEntries().find(e => e.id === id); }
@@ -4347,7 +4462,7 @@ function shareHistoryItem(id) {
   if (!canCloudHistory()) return;
   const item = findHistory(id);
   if (!item) return;
-  if (!confirm(`Share "${item.snapshot?.meta?.title || 'Friendly'}" with the hosts of room ${roomCode}?`)) return;
+  if (!confirm(`Share "${item.snapshot?.meta?.title || 'Friendly'}"? Every host will be able to view it.`)) return;
   uploadHistory(item);
 }
 
@@ -4379,7 +4494,7 @@ function restoreState(snapshot, note) {
 function loadHistoryItem(id) {
   if (!isHost()) return;
   const item = findHistory(id);
-  if (!item) return;
+  if (!item || !canChangeHistory(item)) return;
   if (!confirm(`Load "${item.snapshot?.meta?.title || 'Friendly'}" saved ${item.savedAt}?\n\nThis replaces the live scores and rosters for everyone in the room. The current ones are saved to History first.`)) return;
   restoreState(item.snapshot, 'Loaded a friendly from History');
   showToast('History loaded. The previous session is in History.');
@@ -4388,11 +4503,11 @@ function loadHistoryItem(id) {
 function deleteHistoryItem(id) {
   if (!isHost()) return;
   const item = findHistory(id);
-  if (!item) return;
+  if (!item || !canChangeHistory(item)) return;
   const who = item.cloud ? 'for all hosts' : 'from this phone';
   if (!confirm(`Delete "${item.snapshot?.meta?.title || 'Friendly'}" saved ${item.savedAt} ${who}?\n\nThis cannot be undone.`)) return;
   setLocalHistory(getHistory().filter(e => e.id !== id));
-  if (item.cloud) historyRef(roomCode).doc(id).delete().catch(writeFailed);
+  if (item.cloud) historyRef().doc(id).delete().catch(writeFailed);
   renderHistoryList();
 }
 
