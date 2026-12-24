@@ -219,6 +219,32 @@
     text-align: center;
   }
   .club-box { min-width: 0; }
+  .qk-side { display: block; width: 100%; margin: 6px 0; padding: 12px; border: 2px solid var(--border); border-radius: 12px; background: #fff; color: var(--navy); }
+  .qk-side span { display: block; font-size: 11px; font-weight: 800; color: var(--muted); }
+  .qk-side strong { font-size: 15px; }
+  .qk-side.on { border-color: #3f7d0f; background: #ecfccb; }
+  .qk-grid { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; }
+  .qk-grid button { min-height: 46px; font-size: 17px; font-weight: 900; border: 1.5px solid var(--border); border-radius: 10px; background: #fff; color: var(--navy); }
+  .qk-grid small { display: block; font-size: 9px; font-weight: 700; color: var(--muted); }
+  .my-next { background: #0B1F3A; color: #fff; border-radius: 14px; padding: 14px; margin-bottom: 10px; }
+  .my-when { font-size: 12px; font-weight: 800; color: #F5B700; text-transform: uppercase; }
+  .my-court { font-size: 36px; font-weight: 900; }
+  #tvScreen { position: fixed; inset: 0; z-index: 9000; background: #0B1F3A; color: #fff; overflow: auto; padding: 2vh 3vw 4vh; text-align: center; }
+  .tv-close { position: absolute; top: 10px; right: 10px; z-index: 1; padding: 8px 12px; border: 0; border-radius: 10px; background: rgba(255,255,255,.85); color: #0B1F3A; font-weight: 800; }
+  .tv-banner { width: 100%; max-height: 22vh; object-fit: cover; border-radius: 12px; }
+  #tvScreen h2 { font-size: clamp(18px, 2.6vw, 40px); margin: 1.5vh 0; color: #fff; }
+  .tv-main { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 2vw; }
+  .tv-club img { height: clamp(56px, 13vh, 160px); max-width: 100%; object-fit: contain; background: #fff; border-radius: 14px; padding: 4px; }
+  .tv-name { font-size: clamp(14px, 2.4vw, 36px); font-weight: 800; }
+  .tv-score { font-size: clamp(64px, 13vw, 210px); font-weight: 900; line-height: 1; }
+  .tv-club.home .tv-score { color: #84CC16; } .tv-club.away .tv-score { color: #F97316; }
+  .tv-mid { font-size: clamp(16px, 2.6vw, 40px); font-weight: 900; color: #F5B700; }
+  .tv-mid small { display: block; font-size: .5em; color: #CBD5E1; }
+  .tv-cats { display: flex; flex-wrap: wrap; justify-content: center; gap: 2vw; margin: 1.5vh 0; font-size: clamp(13px, 1.7vw, 26px); }
+  .tv-courts { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr)); gap: 10px; }
+  .tv-court { background: #132C4E; border-radius: 12px; padding: 10px; font-size: clamp(13px, 1.3vw, 22px); font-weight: 800; }
+  .tv-court b { display: block; color: #F5B700; } .tv-court small { display: block; color: #94A3B8; font-size: .7em; }
+  .tv-court .h { color: #A3E635; } .tv-court .a { color: #FDBA74; }
   .club-logo { width: 56px; height: 56px; object-fit: contain; margin: 0 auto 6px; background: #fff; border-radius: 12px; padding: 3px; }
   .room-banner { width: 100%; aspect-ratio: 3 / 1; max-height: 220px; object-fit: cover; border-radius: 12px; margin: 4px 0 10px; }
   .club-tag {
@@ -734,6 +760,11 @@
   <main>
     <!-- TAB 1: MATCHES -->
     <section id="view-matches" class="view-section active">
+      <div class="btn-row" style="margin:0 0 8px">
+        <button class="btn-navy" type="button" onclick="openMyMatches()">👤 My Matches</button>
+        <button class="btn-outline" type="button" onclick="openTv()">📺 TV Scoreboard</button>
+      </div>
+
       <!-- COLLAPSIBLE ON-COURT NOW / NEXT UP BOARD -->
       <div class="court-board" id="liveCourtBoard">
         <div class="cb-head" onclick="toggleCourtBoard()">
@@ -888,6 +919,14 @@
           </div>
         </div>
 
+        <div class="panel">
+          <h3>Score Check</h3>
+          <p style="margin:0 0 8px;font-size:12px;color:var(--muted)">Warns about unusual scores. It never blocks saving.</p>
+          <div class="field"><label>Games are played to</label><select id="inpScoreTarget"><option value="0">Off</option><option value="11">11</option><option value="15">15</option><option value="21">21</option></select></div>
+          <label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-size:13px"><input id="inpWinBy2" type="checkbox" style="width:18px;height:18px"><span>Must win by 2</span></label>
+          <button class="btn-navy" type="button" onclick="saveScoreRules()">Save Score Check</button>
+        </div>
+
         <!-- Event & Club Details -->
         <div class="panel">
           <h3>Event & Club Setup</h3>
@@ -1000,6 +1039,7 @@
           <input id="importFile" type="file" accept=".json,application/json" style="display:none" onchange="importBackupJson(event)">
         </div>
         <div id="headToHeadBox" style="margin-top:12px"></div>
+        <div id="playerRecordsBox" style="margin-top:8px"></div>
         <div id="historyListBox" style="margin-top:12px"></div>
       </div>
     </section>
@@ -1105,6 +1145,8 @@
       <summary style="font-size:13px;font-weight:800;cursor:pointer">Banner & club logos (optional)</summary>
       <div id="cfBrandBox"></div>
     </details>
+    <div class="field" style="margin-top:10px"><label>Games are played to (score check)</label><select id="cfScoreTarget"><option value="0">Off</option><option value="11">11</option><option value="15">15</option><option value="21">21</option></select></div>
+    <label style="display:flex;gap:8px;align-items:center;margin:8px 0;font-size:13px"><input id="cfWinBy2" type="checkbox" style="width:18px;height:18px"><span>Must win by 2</span></label>
     <label style="display:flex;gap:8px;align-items:center;margin:10px 0;font-size:13px">
       <input id="cfCaptainLogos" type="checkbox" style="width:18px;height:18px">
       <span>Allow captains to upload their club's logo</span>
@@ -1217,6 +1259,26 @@
 </div>
 
 <input id="brandFile" type="file" accept="image/*" style="display:none" onchange="brandFileChosen(this)">
+
+<div id="quickModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('quickModal')">
+  <div class="modal-card" style="text-align:center">
+    <h3 id="qkTitle">Quick Score</h3>
+    <div id="qkBody"></div>
+    <button class="btn-outline" type="button" style="margin-top:12px" onclick="closeModal('quickModal')">Cancel</button>
+  </div>
+</div>
+<div id="myModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('myModal')">
+  <div class="modal-card" style="text-align:center">
+    <h3>My Matches</h3>
+    <select id="mySelect" style="width:100%" onchange="chooseMe(this.value)"></select>
+    <div id="myBody" style="margin-top:10px"></div>
+    <button class="btn-outline" type="button" style="margin-top:12px" onclick="closeModal('myModal')">Close</button>
+  </div>
+</div>
+<div id="tvScreen" style="display:none">
+  <button type="button" class="tv-close" onclick="closeTv()">✕ Close</button>
+  <div id="tvBody"></div>
+</div>
 
 <!-- QR CODE MODAL -->
 <div id="qrModal" class="modal-backdrop" onclick="if(event.target===this)closeModal('qrModal')">
@@ -1635,6 +1697,7 @@ function exitToPublicLobby() {
   if (secretsUnsub) { secretsUnsub(); secretsUnsub = null; }
   stopHistory();
   stopBrand();
+  closeTv();
   brandRoom = '';
   brand = {};
   isLiveRoom = false;
@@ -1794,6 +1857,8 @@ function openCreateFriendlyModal() {
   }).join('');
   cfBrand = {};
   $('cfCaptainLogos').checked = false;
+  $('cfScoreTarget').value = '15';
+  $('cfWinBy2').checked = true;
   renderCreateBrand();
   $('cfHomeName').oninput = $('cfAwayName').oninput = renderCreateBrand;
   $('createFriendlyModal').classList.add('open');
@@ -1821,6 +1886,8 @@ function submitCreateFriendly() {
   state = {
     meta: {
       captainLogos,
+      scoreTarget: Number($('cfScoreTarget').value) || 0,
+      winBy2: $('cfWinBy2').checked,
       title: $('cfTitle').value.trim() || `${homeTag} vs ${awayTag} Friendly`,
       date: $('cfDate').value || todayISO(),
       subtitle: $('cfVenue').value.trim() || 'Inter-Club Friendly',
@@ -2146,7 +2213,7 @@ function matchResult(matchId) {
     winner: h > a ? 'home' : 'away',
     h,
     a,
-    warning: ''
+    warning: scoreRuleWarning(h, a)
   };
 }
 
@@ -2198,6 +2265,8 @@ function renderAll() {
   if (activeTab === 'leaders') renderLeaders();
   if (activeTab === 'log') renderActivityLog();
   if (activeTab === 'manage') renderManage();
+  renderTv();
+  if ($('myModal').classList.contains('open')) renderMyMatches();
 }
 
 function updateHeaderAndScoreboard() {
@@ -2464,6 +2533,7 @@ function matchCardHtml(m, editable) {
         <button type="button" class="court-badge ${m.isOverridden ? 'overridden' : ''}" onclick="openMatchModal('${m.id}')">
           ROUND ${m.wave} · COURT ${m.court} · SET ${m.set}${m.isOverridden ? ' ✎' : ''}
         </button>
+        ${editable ? `<button type="button" class="btn-mini btn-gold" style="white-space:nowrap;flex:none" onclick="openQuickScore('${m.id}')">⚡ Quick</button>` : ''}
         <span class="status-badge ${statusCls}" id="st-${m.id}">${statusTxt}</span>
       </div>
       <div class="mc-body">
@@ -2672,6 +2742,8 @@ function saveMatchModal() {
   const hVal = $('mmHomeScore').value;
   const aVal = $('mmAwayScore').value;
   const actor = getActorInfo();
+  const odd = hVal !== '' && aVal !== '' && Number(hVal) !== Number(aVal) ? scoreRuleWarning(Number(hVal), Number(aVal)) : '';
+  if (odd && !confirm(`${odd}. Save ${hVal}–${aVal} anyway?`)) return;
 
   if (hVal === '' && aVal === '') delete state.scores[editingMatchId];
   else state.scores[editingMatchId] = {
@@ -3442,6 +3514,7 @@ function renderManage() {
 
   $('hostOnlyManageBlocks').style.display = isHost() ? 'block' : 'none';
   $('hostOnlyHistoryBlock').style.display = isHost() ? 'block' : 'none';
+  syncScoreRuleInputs();
 
   if (isHost()) {
     $('credentialSummaryCards').innerHTML = `
@@ -4022,7 +4095,9 @@ function setRole(code, role, side) {
   url.searchParams.set('room', code);
   history.replaceState({}, '', url.toString());
 }
+const ROOM_SETTINGS = ['scoreTarget', 'winBy2', 'h2hSkip', 'captainLogos'];
 function adoptRemote(data) {
+  ROOM_SETTINGS.forEach(k => delete state.meta[k]);
   state.meta = { ...state.meta, ...(data.meta || {}) };
   state.roster = { ...state.roster, ...(data.roster || {}) };
   state.scores = data.scores || {};
@@ -4192,6 +4267,7 @@ function connectToRoom(code) {
       isLiveRoom = true;
       const remote = snap.data() || {};
       const legacy = Boolean(remote.meta && remote.meta.hostPin);
+      ROOM_SETTINGS.forEach(k => delete state.meta[k]);
       state.meta = { ...state.meta, ...(remote.meta || {}) };
       state.roster = { ...state.roster, ...(remote.roster || {}) };
       if (!isHost()) blankSecrets();
@@ -4493,8 +4569,9 @@ function historyDetailHtml(item) {
 }
 
 function renderHistoryList() {
-  renderHeadToHead();
   const list = historyEntries();
+  const groups = friendlyGroups();
+  renderHeadToHead(groups);
   const warn = historyError && canCloudHistory()
     ? '<p style="font-size:11.5px;color:#b91c1c;margin:0 0 6px">Shared history is unavailable. Check that the new firestore.rules are published, then reopen the room.</p>' : '';
   if (!list.length) {
@@ -4520,6 +4597,7 @@ function renderHistoryList() {
              <button class="btn-danger" ${btn} onclick="deleteHistoryItem('${id}')">Delete</button>`
           : `<button class="btn-outline" ${btn} onclick="unlockHistoryRoom('${id}')">🔒 Unlock</button>`}
       </div>
+      ${h2hControl(item, groups)}
       ${open ? historyDetailHtml(item) : ''}
     </div>`;
   }).join('');
@@ -4571,8 +4649,10 @@ function restoreState(snapshot, note) {
   saveCurrentToHistory(true);
   const keep = secretsFromMeta(state.meta);
   const captainLogos = state.meta.captainLogos === true; // a room setting, not part of the loaded friendly
+  const rules = { scoreTarget: state.meta.scoreTarget || 0, winBy2: state.meta.winBy2 === true }; // also room settings
   state = cloneData(snapshot);
   state.meta.captainLogos = captainLogos;
+  Object.assign(state.meta, rules);
   state.scores = state.scores || {};
   state.courtOverrides = state.courtOverrides || {};
   applySecrets(keep);
@@ -6065,10 +6145,13 @@ function joinFromScan(code, scan) {
   return scan.claim === 'c' ? joinAsCaptain(code, scan.value) : joinAsSpectator(code, scan.value);
 }
 
-/* ------------------------------ Head-to-head ---------------------------- */
+/* ------------------------------ Head-to-head & records ------------------ */
 // Result of one saved friendly. Borrows the schedule builder, then puts the live state back.
+const resultCache = new WeakMap();
 function friendlyResult(snapshot) {
+  if (snapshot !== state && resultCache.has(snapshot)) return resultCache.get(snapshot);
   const live = state;
+  let out = null;
   try {
     const snap = cloneData(snapshot);
     snap.scores = snap.scores || {};
@@ -6079,59 +6162,114 @@ function friendlyResult(snapshot) {
     state = snap;
     const { allMatches } = buildFullSchedule();
     const r = { home: String(snap.meta.homeName || 'Home').trim(), away: String(snap.meta.awayName || 'Away').trim(),
-      date: String(snap.meta.date || ''), hw: 0, aw: 0, hp: 0, ap: 0, done: 0, total: allMatches.length, closed: Boolean(snap.meta.closed) };
+      date: String(snap.meta.date || ''), hw: 0, aw: 0, hp: 0, ap: 0, done: 0, total: allMatches.length,
+      closed: Boolean(snap.meta.closed), players: [] };
     allMatches.forEach(m => {
-      const x = matchResult(m.id);
-      if (x.status !== 'completed') return;
-      r.done++; r.hp += x.h; r.ap += x.a;
-      if (x.winner === 'home') r.hw++; else r.aw++;
+      const s = matchResult(m.id);
+      if (s.status !== 'completed') return;
+      r.done++; r.hp += s.h; r.ap += s.a;
+      if (s.winner === 'home') r.hw++; else r.aw++;
+      [['home', m.homePairKey, s.h, s.a], ['away', m.awayPairKey, s.a, s.h]].forEach(([side, key, pf, pa]) => {
+        const pair = snap.roster[key] || {};
+        [pair.p1, pair.p2].forEach(name => {
+          const n = String(name || '').trim();
+          // Unnamed placeholder players ("Home Mix 1A") are not people.
+          if (n && !/^(home|away) .+ \d+[ab]$/i.test(n)) r.players.push({ side, name: n, win: s.winner === side, pf, pa });
+        });
+      });
     });
-    return r;
+    out = r;
   } catch (e) {
-    return null;
+    out = null;
   } finally {
     state = live;
   }
+  if (snapshot !== live) resultCache.set(snapshot, out);
+  return out;
 }
 
-// One friendly is often saved several times, so keep only the newest finished copy
-// of each date and pair of clubs.
-function headToHead() {
-  const clean = s => s.toLowerCase().replace(/\s+/g, ' ');
-  const entries = [{ snapshot: state, savedAtMs: Infinity }, ...historyEntries()]
+const cleanName = s => String(s || '').toLowerCase().replace(/\s+/g, ' ').trim();
+
+// One friendly is often saved several times. Copies of the same room, date and clubs form one
+// group, and the newest finished copy is the one that counts.
+function friendlyGroups() {
+  const entries = [{ snapshot: state, savedAtMs: Infinity, live: true }, ...historyEntries()]
     .sort((a, b) => (b.savedAtMs || 0) - (a.savedAtMs || 0));
-  const seen = new Set();
-  const clubs = new Map();
-  const mine = clean(String(state.meta.homeName || '').trim());
+  const groups = new Map();
   entries.forEach(e => {
     const r = friendlyResult(e.snapshot);
     if (!r || !r.done) return;
     // Sessions archived by older versions were saved before they were marked closed.
     const archived = (e.snapshot.activityLog || []).some(l => String(l.summary || '').startsWith('Closed & archived'));
     if (!(r.closed || archived || r.done === r.total)) return;
-    const names = [clean(r.home), clean(r.away)];
-    // Different rooms on the same day are different friendlies. Repeat saves of one room are not.
-    const room = e.roomId || (e.snapshot === state ? roomCode : '') || '';
-    const key = `${room}|${r.date}|${[...names].sort().join('|')}`;
-    if (seen.has(key)) return;
-    seen.add(key);
+    const room = e.roomId || (e.live ? roomCode : '') || '';
+    const key = `${room}|${r.date}|${[cleanName(r.home), cleanName(r.away)].sort().join('|')}`;
+    if (!groups.has(key)) groups.set(key, { key, r, e, room, copies: [] });
+    groups.get(key).copies.push(e);
+  });
+  groups.forEach(g => { g.counted = !g.e.snapshot.meta.h2hSkip; });
+  return [...groups.values()];
+}
+function canChangeGroup(g) { return isHost() && (g.e.live || canChangeHistory(g.e)); }
+
+// Switches a friendly on or off for head-to-head and player records.
+function setCounted(i, on) {
+  const g = friendlyGroups()[i];
+  if (!g || !canChangeGroup(g)) return;
+  g.copies.forEach(e => {
+    if (!e.live && !canChangeHistory(e)) return;
+    e.snapshot.meta.h2hSkip = !on;
+    if (e.live) {
+      saveLocalState();
+      if (db && isLiveRoom) roomRef(roomCode).update({ 'meta.h2hSkip': !on }).catch(writeFailed);
+    } else if (e.cloud) {
+      historyRef().doc(e.id).update({ data: JSON.stringify(publicState(e.snapshot)) }).catch(writeFailed);
+    } else {
+      setLocalHistory(getHistory().map(x => x.id === e.id ? { ...x, snapshot: e.snapshot } : x));
+    }
+    resultCache.delete(e.snapshot);
+  });
+  renderHistoryList();
+  showToast(on ? 'Counted in head-to-head' : 'Left out of head-to-head');
+}
+function countBox(i, g) {
+  const can = canChangeGroup(g);
+  return `<label style="display:flex;gap:6px;align-items:center;font-size:11.5px">
+    <input type="checkbox" style="width:16px;height:16px" ${g.counted ? 'checked' : ''} ${can ? '' : 'disabled'} onchange="setCounted(${i},this.checked)">
+    <span>Count in head-to-head${can ? '' : ' (unlock to change)'}</span></label>`;
+}
+// The switch shown on a History entry.
+function h2hControl(item, groups) {
+  const i = groups.findIndex(g => g.copies.some(e => e.id === item.id));
+  return `<div style="flex-basis:100%">${i < 0 ? '<span style="font-size:11px;color:var(--muted)">Not finished, so not counted in head-to-head</span>' : countBox(i, groups[i])}</div>`;
+}
+
+function headToHead(groups = friendlyGroups()) {
+  const clubs = new Map();
+  const mine = cleanName(state.meta.homeName);
+  groups.forEach((grp, index) => {
+    const r = grp.r;
+    const names = [cleanName(r.home), cleanName(r.away)];
     // Show each pairing from this room's home club when it took part.
     const flip = names[1] === mine || (names[0] !== mine && names[0] > names[1]);
     const g = flip
-      ? { date: r.date, us: r.away, them: r.home, w: r.aw, l: r.hw, pf: r.ap, pa: r.hp, all: r.done === r.total }
-      : { date: r.date, us: r.home, them: r.away, w: r.hw, l: r.aw, pf: r.hp, pa: r.ap, all: r.done === r.total };
+      ? { us: r.away, them: r.home, w: r.aw, l: r.hw, pf: r.ap, pa: r.hp }
+      : { us: r.home, them: r.away, w: r.hw, l: r.aw, pf: r.hp, pa: r.ap };
+    Object.assign(g, { date: r.date, all: r.done === r.total, index, group: grp });
     g.result = g.w > g.l ? 'W' : g.w < g.l ? 'L' : (g.all && g.pf !== g.pa ? (g.pf > g.pa ? 'W' : 'L') : 'D');
-    const pairing = `${clean(g.us)}|${clean(g.them)}`;
+    const pairing = `${cleanName(g.us)}|${cleanName(g.them)}`;
     if (!clubs.has(pairing)) clubs.set(pairing, { us: g.us, them: g.them, games: [] });
     clubs.get(pairing).games.push(g);
   });
   return [...clubs.values()].map(c => {
     c.games.sort((a, b) => b.date.localeCompare(a.date));
-    ['W', 'L', 'D'].forEach(k => { c[k] = c.games.filter(g => g.result === k).length; });
-    c.mw = c.games.reduce((n, g) => n + g.w, 0);
-    c.ml = c.games.reduce((n, g) => n + g.l, 0);
+    const on = c.games.filter(g => g.group.counted);
+    ['W', 'L', 'D'].forEach(k => { c[k] = on.filter(g => g.result === k).length; });
+    c.mw = on.reduce((n, g) => n + g.w, 0);
+    c.ml = on.reduce((n, g) => n + g.l, 0);
+    c.counted = on.length;
     return c;
-  }).sort((a, b) => b.games.length - a.games.length);
+  }).sort((a, b) => b.counted - a.counted);
 }
 
 let headToHeadOpen = '';
@@ -6140,27 +6278,77 @@ function toggleHeadToHead(i) {
   headToHeadOpen = headToHeadOpen === key ? '' : key;
   renderHeadToHead();
 }
-function renderHeadToHead() {
+function sourceLabel(g) {
+  return g.e.live ? 'This room, current scores' : !g.e.cloud ? `Phone copy saved ${g.e.savedAt}` : `${g.room === roomCode ? 'This room' : 'Room ' + g.room}, saved ${g.e.savedAt}`;
+}
+function renderHeadToHead(groups = friendlyGroups()) {
   const box = $('headToHeadBox');
   if (!box) return;
-  const list = headToHead();
+  const list = headToHead(groups);
   const intro = '<h4 style="margin:0 0 4px;font-size:13px;color:var(--navy)">Head-to-Head</h4>';
   if (!list.length) {
     box.innerHTML = intro + '<p style="font-size:11.5px;color:var(--muted);margin:0">No finished friendlies yet. One counts when every match has a score, or the session is closed and saved to History.</p>';
-    return;
-  }
-  box.innerHTML = intro + list.map((c, i) => `
-    <div style="background:var(--bg);border-radius:10px;padding:8px 10px;margin-bottom:6px">
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
-        <div style="font-size:12.5px"><strong>${logoTag(clubLogo(c.us), 22)}${esc(c.us)} vs ${logoTag(clubLogo(c.them), 22)}${esc(c.them)}</strong>
-          <div style="font-size:11.5px">Friendlies: <strong>${c.W} won · ${c.L} lost${c.D ? ` · ${c.D} drawn` : ''}</strong></div>
-          <div style="font-size:11px;color:var(--muted)">Matches: ${c.mw} - ${c.ml}</div>
+  } else {
+    box.innerHTML = intro + list.map((c, i) => `
+      <div style="background:var(--bg);border-radius:10px;padding:8px 10px;margin-bottom:6px">
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:8px">
+          <div style="font-size:12.5px"><strong>${logoTag(clubLogo(c.us), 22)}${esc(c.us)} vs ${logoTag(clubLogo(c.them), 22)}${esc(c.them)}</strong>
+            <div style="font-size:11.5px">Friendlies: <strong>${c.W} won · ${c.L} lost${c.D ? ` · ${c.D} drawn` : ''}</strong></div>
+            <div style="font-size:11px;color:var(--muted)">Matches: ${c.mw} - ${c.ml}</div>
+          </div>
+          <button type="button" class="btn-outline" style="padding:6px 10px;font-size:11px" onclick="toggleHeadToHead(${i})">${headToHeadOpen === String(i) ? 'Hide' : 'Details'}</button>
         </div>
-        <button type="button" class="btn-outline" style="padding:6px 10px;font-size:11px" onclick="toggleHeadToHead(${i})">${headToHeadOpen === String(i) ? 'Hide' : 'Details'}</button>
-      </div>
-      ${headToHeadOpen === String(i) ? c.games.map(g => `<div style="display:flex;justify-content:space-between;font-size:11.5px;padding:3px 0;border-top:1px solid var(--border)">
-        <span>${esc(g.date || 'No date')}</span><span><strong>${g.w} - ${g.l}</strong> · ${g.result === 'W' ? 'Won' : g.result === 'L' ? 'Lost' : 'Draw'}</span></div>`).join('') : ''}
-    </div>`).join('');
+        ${headToHeadOpen === String(i) ? c.games.map(g => `<div style="font-size:11.5px;padding:5px 0;border-top:1px solid var(--border);${g.group.counted ? '' : 'opacity:.6'}">
+          <div style="display:flex;justify-content:space-between"><span>${esc(g.date || 'No date')}</span><span><strong>${g.w} - ${g.l}</strong> · ${!g.group.counted ? 'Not counted' : g.result === 'W' ? 'Won' : g.result === 'L' ? 'Lost' : 'Draw'}</span></div>
+          <div style="color:var(--muted);font-size:10.5px">${esc(sourceLabel(g.group))}</div>
+          ${countBox(g.index, g.group)}</div>`).join('') : ''}
+      </div>`).join('');
+  }
+  renderPlayerRecords(groups);
+}
+
+// Wins and losses of each named player across the counted friendlies.
+function playerRecords(groups = friendlyGroups()) {
+  const clubs = new Map();
+  groups.forEach(g => {
+    if (!g.counted) return;
+    g.r.players.forEach(p => {
+      const club = p.side === 'home' ? g.r.home : g.r.away;
+      if (!clubs.has(cleanName(club))) clubs.set(cleanName(club), { club, players: new Map() });
+      const list = clubs.get(cleanName(club)).players;
+      const id = cleanName(p.name);
+      if (!list.has(id)) list.set(id, { name: p.name, w: 0, l: 0, diff: 0, events: new Set() });
+      const x = list.get(id);
+      if (p.win) x.w++; else x.l++;
+      x.diff += p.pf - p.pa;
+      x.events.add(g.key);
+    });
+  });
+  const mine = cleanName(state.meta.homeName);
+  return [...clubs.values()].map(c => ({
+    club: c.club,
+    players: [...c.players.values()].sort((a, b) => b.w - a.w || b.diff - a.diff || a.name.localeCompare(b.name))
+  })).sort((a, b) => (cleanName(b.club) === mine) - (cleanName(a.club) === mine) || a.club.localeCompare(b.club));
+}
+let recordsOpen = false;
+let recordsClub = '';
+function renderPlayerRecords(groups) {
+  const box = $('playerRecordsBox');
+  if (!box) return;
+  const list = playerRecords(groups);
+  const pick = list.find(c => cleanName(c.club) === recordsClub) || list[0];
+  const cell = 'padding:4px 6px;text-align:right;border-top:1px solid var(--border)';
+  box.innerHTML = `<details ${recordsOpen ? 'open' : ''} ontoggle="recordsOpen=this.open">
+    <summary style="font-weight:800;font-size:13px;color:var(--navy);cursor:pointer">Player Records</summary>
+    ${!pick ? '<p style="font-size:11.5px;color:var(--muted)">No records yet. They need finished friendlies with real player names.</p>' : `
+      <select style="margin:8px 0;width:100%" onchange="recordsClub=this.value;renderPlayerRecords()">
+        ${list.map(c => `<option value="${esc(cleanName(c.club))}" ${c === pick ? 'selected' : ''}>${esc(c.club)} (${c.players.length})</option>`).join('')}
+      </select>
+      <table style="width:100%;border-collapse:collapse;font-size:12px">
+        <thead><tr><th style="text-align:left;padding:4px 6px">Player</th><th style="${cell}">Events</th><th style="${cell}">W</th><th style="${cell}">L</th><th style="${cell}">Win%</th><th style="${cell}">+/−</th></tr></thead>
+        <tbody>${pick.players.map(p => `<tr><td style="padding:4px 6px;border-top:1px solid var(--border)">${esc(p.name)}</td><td style="${cell}">${p.events.size}</td><td style="${cell}">${p.w}</td><td style="${cell}">${p.l}</td><td style="${cell}">${Math.round(100 * p.w / (p.w + p.l))}</td><td style="${cell}">${p.diff > 0 ? '+' : ''}${p.diff}</td></tr>`).join('')}</tbody>
+      </table>`}
+  </details>`;
 }
 
 /* ------------------------------ Banner & logos -------------------------- */
@@ -6374,6 +6562,183 @@ async function uploadCreateBrand(code, chosen) {
   for (const slot of BRAND_SLOTS) {
     if (chosen[slot] && roomCode === code) await saveBrand(slot, chosen[slot], Boolean(db));
   }
+}
+
+/* ------------------------------ Score check ----------------------------- */
+// Advisory only: the score is still saved.
+function scoreRuleWarning(h, a) {
+  const target = Number(state.meta.scoreTarget) || 0;
+  if (!target) return '';
+  const win = Math.max(h, a), lose = Math.min(h, a);
+  if (win < target) return `Check: the winner should reach ${target}`;
+  if (!state.meta.winBy2) return win > target ? `Check: games end at ${target}` : '';
+  if (win === target && win - lose < 2) return 'Check: a game must be won by 2';
+  if (win > target && win - lose !== 2) return `Check: past ${target}, the game ends at a 2-point lead`;
+  return '';
+}
+function saveScoreRules() {
+  if (!isHost()) return;
+  state.meta.scoreTarget = Number($('inpScoreTarget').value) || 0;
+  state.meta.winBy2 = $('inpWinBy2').checked;
+  saveLocalState();
+  if (db && isLiveRoom) roomRef(roomCode).update({ 'meta.scoreTarget': state.meta.scoreTarget, 'meta.winBy2': state.meta.winBy2 }).catch(writeFailed);
+  renderAll();
+  showToast('Score check saved');
+}
+function syncScoreRuleInputs() {
+  if (document.activeElement === $('inpScoreTarget')) return;
+  $('inpScoreTarget').value = String(state.meta.scoreTarget || 0);
+  $('inpWinBy2').checked = state.meta.winBy2 === true;
+}
+
+/* ------------------------------ Quick score ----------------------------- */
+let qkMatch = '', qkWinner = '', qkTarget = 15;
+function findMatch(id) { return buildFullSchedule().allMatches.find(m => m.id === id); }
+function openQuickScore(id) {
+  if (!canEditScores()) { showToast('You cannot enter scores now'); return; }
+  qkMatch = id;
+  qkWinner = '';
+  qkTarget = Number(state.meta.scoreTarget) || qkTarget;
+  renderQuickScore();
+  $('quickModal').classList.add('open');
+}
+function qkPick(side) { qkWinner = side; renderQuickScore(); }
+function qkSetTarget(t) { qkTarget = t; renderQuickScore(); }
+// The winner's score follows from the loser's.
+function qkWinnerScore(lose) {
+  const winBy2 = state.meta.scoreTarget ? state.meta.winBy2 === true : true;
+  return winBy2 ? Math.max(qkTarget, lose + 2) : qkTarget;
+}
+function renderQuickScore() {
+  const m = findMatch(qkMatch);
+  if (!m) return;
+  $('qkTitle').textContent = `Round ${m.wave} · Court ${m.court}`;
+  const side = (s, key, tag) => `<button type="button" class="qk-side ${qkWinner === s ? 'on' : ''}" onclick="qkPick('${s}')">
+    <span>${esc(tag)}</span><strong>${esc(pairLabel(key))}</strong></button>`;
+  const winBy2 = state.meta.scoreTarget ? state.meta.winBy2 === true : true;
+  const top = winBy2 ? qkTarget + 4 : qkTarget - 1;
+  $('qkBody').innerHTML = `
+    <p class="modal-sub" style="margin:0 0 6px">1. Tap the winner</p>
+    ${side('home', m.homePairKey, pairTag('home', m.cat, m.homeSlot))}
+    ${side('away', m.awayPairKey, pairTag('away', m.cat, m.awaySlot))}
+    ${state.meta.scoreTarget ? '' : `<div class="btn-row" style="justify-content:center">Game to ${[11, 15, 21].map(t => `<button type="button" class="${t === qkTarget ? 'btn-navy' : 'btn-outline'}" style="padding:6px 12px" onclick="qkSetTarget(${t})">${t}</button>`).join('')}</div>`}
+    ${qkWinner ? `<p class="modal-sub" style="margin:10px 0 6px">2. Tap the loser's points</p>
+      <div class="qk-grid">${Array.from({ length: top + 1 }, (_, n) => `<button type="button" onclick="qkSave(${n})">${n}${qkWinnerScore(n) > qkTarget ? `<small>to ${qkWinnerScore(n)}</small>` : ''}</button>`).join('')}</div>` : ''}`;
+}
+function qkSave(lose) {
+  if (!canEditScores() || !qkWinner) return;
+  const id = qkMatch;
+  const prevScore = state.scores[id] ? { ...state.scores[id] } : null;
+  const win = qkWinnerScore(lose);
+  state.scores[id] = { h: qkWinner === 'home' ? win : lose, a: qkWinner === 'away' ? win : lose,
+    updatedBy: getActorInfo().badge, updatedAt: nowTimeHM() };
+  const s = state.scores[id];
+  appendAuditLog('score', `Updated score on ${formatMatchShort(id)}`, `${prevScore ? `${prevScore.h}–${prevScore.a}` : 'Pending'} → ${s.h}–${s.a}`);
+  saveLocalState();
+  pushScoreToFirestore(id, s);
+  closeModal('quickModal');
+  renderAll();
+  showToast(`Saved ${s.h}–${s.a}`, { matchId: id, prevScore });
+}
+
+/* ------------------------------ My matches ------------------------------ */
+function myKey() { return `spkl_me_${roomCode}`; }
+function playerList() {
+  const out = { home: new Map(), away: new Map() };
+  buildFullSchedule().allMatches.forEach(m => {
+    [['home', m.homePairKey], ['away', m.awayPairKey]].forEach(([side, key]) => {
+      const p = state.roster[key] || {};
+      [p.p1, p.p2].forEach(n => { if (String(n || '').trim()) out[side].set(cleanName(n), n.trim()); });
+    });
+  });
+  return out;
+}
+function openMyMatches() { renderMyMatches(); $('myModal').classList.add('open'); }
+function chooseMe(v) { try { localStorage.setItem(myKey(), v); } catch (e) {} renderMyMatches(); }
+function myChoice() { try { return localStorage.getItem(myKey()) || ''; } catch (e) { return ''; } }
+function renderMyMatches() {
+  const players = playerList();
+  const [side, id] = myChoice().split('|');
+  const known = players[side]?.has(id);
+  $('mySelect').innerHTML = '<option value="">Choose your name…</option>' + ['home', 'away'].map(s =>
+    `<optgroup label="${esc(s === 'home' ? state.meta.homeName : state.meta.awayName)}">${[...players[s]].sort((a, b) => a[1].localeCompare(b[1]))
+      .map(([k, n]) => `<option value="${esc(s + '|' + k)}" ${s === side && k === id ? 'selected' : ''}>${esc(n)}</option>`).join('')}</optgroup>`).join('');
+  if (!known) { $('myBody').innerHTML = ''; return; }
+
+  const { allMatches } = buildFullSchedule();
+  const inPair = key => { const p = state.roster[key] || {}; return cleanName(p.p1) === id || cleanName(p.p2) === id; };
+  const mine = allMatches.filter(m => inPair(side === 'home' ? m.homePairKey : m.awayPairKey)).sort((a, b) => a.wave - b.wave || a.court - b.court);
+  const pending = mine.filter(m => matchResult(m.id).status !== 'completed');
+  const nowRound = Math.min(...allMatches.filter(m => matchResult(m.id).status !== 'completed').map(m => m.wave));
+  const describe = m => {
+    const own = state.roster[side === 'home' ? m.homePairKey : m.awayPairKey] || {};
+    const partner = cleanName(own.p1) === id ? own.p2 : own.p1;
+    return { partner: partner || '—', opp: pairLabel(side === 'home' ? m.awayPairKey : m.homePairKey) };
+  };
+  const clash = pending.filter((m, i) => pending[i - 1]?.wave === m.wave || pending[i + 1]?.wave === m.wave);
+  let html = '';
+  if (pending.length) {
+    const m = pending[0], d = describe(m), away = m.wave - nowRound;
+    html += `<div class="my-next">
+      <div class="my-when">${away <= 0 ? 'Your match is on now' : `Next match in ${away} round${away > 1 ? 's' : ''}`}</div>
+      <div class="my-court">Court ${m.court}</div>
+      <div>Round ${m.wave} · ${esc(CAT_INFO[m.cat]?.name || m.cat)}</div>
+      <div style="margin-top:6px">With <strong>${esc(d.partner)}</strong></div>
+      <div>Against <strong>${esc(d.opp)}</strong></div></div>`;
+  } else html += '<div class="my-next"><div class="my-when">All your matches are done</div></div>';
+  if (clash.length) html += `<p style="color:#b91c1c;font-size:12px">You have two matches in round ${[...new Set(clash.map(m => m.wave))].join(', ')}. Tell your captain.</p>`;
+  html += mine.map(m => {
+    const r = matchResult(m.id), d = describe(m);
+    const res = r.status === 'completed' ? `${r.winner === side ? 'Won' : 'Lost'} ${side === 'home' ? r.h : r.a}-${side === 'home' ? r.a : r.h}` : `Court ${m.court}`;
+    return `<div style="display:flex;justify-content:space-between;gap:8px;font-size:12px;padding:5px 0;border-top:1px solid var(--border);text-align:left">
+      <span><strong>R${m.wave}</strong> vs ${esc(d.opp)}</span><span style="white-space:nowrap">${res}</span></div>`;
+  }).join('');
+  $('myBody').innerHTML = html;
+}
+
+/* ------------------------------ TV scoreboard --------------------------- */
+let tvLock = null;
+function openTv() {
+  $('tvScreen').style.display = 'block';
+  document.body.style.overflow = 'hidden';
+  renderTv();
+  $('tvScreen').requestFullscreen?.().catch(() => {});
+  navigator.wakeLock?.request('screen').then(l => { tvLock = l; }).catch(() => {});
+}
+function closeTv() {
+  $('tvScreen').style.display = 'none';
+  document.body.style.overflow = '';
+  if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+  tvLock?.release().catch(() => {});
+  tvLock = null;
+}
+document.addEventListener('keydown', e => { if (e.key === 'Escape' && $('tvScreen').style.display === 'block') closeTv(); });
+function renderTv() {
+  if ($('tvScreen').style.display !== 'block') return;
+  const m = state.meta;
+  const { allMatches } = buildFullSchedule();
+  let h = 0, a = 0, done = 0;
+  const cats = {};
+  allMatches.forEach(x => {
+    cats[x.cat] = cats[x.cat] || [0, 0];
+    const r = matchResult(x.id);
+    if (r.status !== 'completed') return;
+    done++;
+    if (r.winner === 'home') { h++; cats[x.cat][0]++; } else { a++; cats[x.cat][1]++; }
+  });
+  const next = {};
+  allMatches.filter(x => matchResult(x.id).status !== 'completed').sort((x, y) => x.wave - y.wave)
+    .forEach(x => { if (!next[x.court]) next[x.court] = x; });
+  const club = (cls, logo, name, wins) => `<div class="tv-club ${cls}">${logo ? `<img alt="" src="${logo}">` : ''}<div class="tv-name">${esc(name)}</div><div class="tv-score">${wins}</div></div>`;
+  $('tvBody').innerHTML = `
+    ${brand.banner ? `<img class="tv-banner" alt="" src="${brand.banner}">` : ''}
+    <h2>${esc(m.title)}</h2>
+    <div class="tv-main">${club('home', brand.home, m.homeName, h)}<div class="tv-mid">${done} / ${allMatches.length}<small>played · first to ${Math.floor(allMatches.length / 2) + 1}</small></div>${club('away', brand.away, m.awayName, a)}</div>
+    <div class="tv-cats">${m.categories.map(c => `<span>${esc(CAT_INFO[c]?.name || c)} <b>${cats[c]?.[0] || 0} - ${cats[c]?.[1] || 0}</b></span>`).join('')}</div>
+    <div class="tv-courts">${Object.keys(next).sort((x, y) => x - y).map(court => {
+      const x = next[court];
+      return `<div class="tv-court"><b>Court ${court}</b><small>Round ${x.wave}</small><div class="h">${esc(pairLabel(x.homePairKey))}</div><small>vs</small><div class="a">${esc(pairLabel(x.awayPairKey))}</div></div>`;
+    }).join('') || '<div class="tv-court"><b>All matches played</b></div>'}</div>`;
 }
 
 (function setupPwa() {
